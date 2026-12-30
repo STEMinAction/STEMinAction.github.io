@@ -773,6 +773,279 @@
     ctx.restore();
   }
 
+  function drawGoalBack(goalFrontX, groundY, goalDepth, goalHeight, netRipple) {
+    const topFrontX = goalFrontX;
+    const topFrontY = groundY - goalHeight;
+    const topBackX = goalFrontX + goalDepth * 0.72 + netRipple;
+    const topBackY = topFrontY + 8;
+    const bottomBackX = goalFrontX + goalDepth + netRipple * 1.25;
+    const bottomBackY = groundY;
+
+    ctx.save();
+    // Subtle dark interior shade inside the goal mouth
+    const shade = ctx.createLinearGradient(topFrontX, 0, bottomBackX, 0);
+    shade.addColorStop(0, "rgba(15, 23, 42, 0.06)");
+    shade.addColorStop(1, "rgba(15, 23, 42, 0.16)");
+    ctx.fillStyle = shade;
+    ctx.beginPath();
+    ctx.moveTo(topFrontX, topFrontY);
+    ctx.lineTo(topBackX, topBackY);
+    ctx.lineTo(bottomBackX, bottomBackY);
+    ctx.lineTo(topFrontX, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Mesh net lines (crisp light white/gray grid inside the net frame)
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.62)";
+    ctx.lineWidth = 1;
+
+    // Horizontal net cords
+    const hRows = 6;
+    for (let i = 1; i < hRows; i++) {
+      const f = i / hRows;
+      const lx = topFrontX;
+      const ly = lerp(topFrontY, groundY, f);
+      const rx = lerp(topBackX, bottomBackX, f);
+      const ry = lerp(topBackY, bottomBackY, f);
+      // Slight billow outward on impact
+      const midX = lerp(lx, rx, 0.5) + netRipple * Math.sin(f * Math.PI);
+      const midY = lerp(ly, ry, 0.5);
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.quadraticCurveTo(midX, midY, rx, ry);
+      ctx.stroke();
+    }
+
+    // Vertical net cords
+    const vCols = 6;
+    for (let i = 1; i < vCols; i++) {
+      const f = i / vCols;
+      const tx = lerp(topFrontX, topBackX, f);
+      const ty = lerp(topFrontY, topBackY, f);
+      const bx = lerp(topFrontX, bottomBackX, f);
+      const by = lerp(groundY, bottomBackY, f);
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(bx + netRipple * f * 0.45, by);
+      ctx.stroke();
+    }
+
+    // Back diagonal stanchion & ground bar
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 3;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(topFrontX, topFrontY);
+    ctx.lineTo(topBackX, topBackY);
+    ctx.lineTo(bottomBackX, bottomBackY);
+    ctx.lineTo(topFrontX, groundY);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGoalFront(goalFrontX, groundY, goalHeight) {
+    const topY = groundY - goalHeight;
+    ctx.save();
+    // Subtle dark outline so white goalpost pops clearly against bright sky
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.25)";
+    ctx.lineWidth = 7.5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(goalFrontX, groundY);
+    ctx.lineTo(goalFrontX, topY);
+    ctx.stroke();
+
+    // Crisp white goalpost
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(goalFrontX, groundY);
+    ctx.lineTo(goalFrontX, topY);
+    ctx.stroke();
+
+    // Crossbar end-cap circle (side view of the crossbar pipe)
+    ctx.fillStyle = "#ffffff";
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.arc(goalFrontX, topY, 3.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function computeKeeperPose(keeperBaseX, groundY) {
+    const jumpWindow = Math.min(0.62, Math.max(0.32, metrics.totalTime * 0.34));
+    const jumpStart = Math.max(0.12, metrics.totalTime - jumpWindow);
+
+    if (state.phase === "runup" || state.phase === "ready" || state.t < jumpStart) {
+      // Alert ready crouch inside goal mouth, bouncing gently during flight
+      const bob = state.phase === "flight" ? Math.sin(state.t * 10) * 1.4 : 0;
+      return {
+        x: keeperBaseX,
+        groundY,
+        airY: 0,
+        lean: -0.14, // slight lean left facing the striker
+        bobY: 2.5 + bob,
+        frontLeg: { thigh: -0.42, knee: -0.58 },
+        backLeg: { thigh: 0.32, knee: -0.52 },
+        frontArm: { upper: -1.15, elbow: -0.65 },
+        backArm: { upper: -0.9, elbow: -0.55 },
+      };
+    }
+
+    if (state.phase === "landed" || state.t >= metrics.totalTime) {
+      // Just landed after missing — glancing back toward the ball in the net
+      return {
+        x: keeperBaseX - 5,
+        groundY,
+        airY: 0,
+        lean: 0.12,
+        bobY: 3.5,
+        frontLeg: { thigh: -0.48, knee: -0.62 },
+        backLeg: { thigh: 0.25, knee: -0.45 },
+        frontArm: { upper: -0.25, elbow: -0.35 },
+        backArm: { upper: 0.22, elbow: -0.28 },
+      };
+    }
+
+    // Dramatic dive/jump reaching upward toward the incoming ball (still just short!)
+    const jp = Math.min(1, Math.max(0, (state.t - jumpStart) / jumpWindow));
+    const arc = Math.sin(jp * Math.PI);
+    const maxJumpPx = 30;
+    return {
+      x: keeperBaseX - arc * 7,
+      groundY,
+      airY: arc * maxJumpPx,
+      lean: lerp(-0.14, -0.38, arc),
+      bobY: 0,
+      frontLeg: { thigh: lerp(-0.42, -0.18, arc), knee: lerp(-0.58, -0.35, arc) },
+      backLeg: { thigh: lerp(0.32, 0.45, arc), knee: lerp(-0.52, -0.28, arc) },
+      frontArm: { upper: lerp(-1.15, -2.55, arc), elbow: lerp(-0.65, -0.12, arc) },
+      backArm: { upper: lerp(-0.9, -2.25, arc), elbow: lerp(-0.55, -0.15, arc) },
+    };
+  }
+
+  function drawGoalkeeper(keeper) {
+    // Facing LEFT toward the incoming soccer ball (distinct amber jersey + white goalie gloves)
+    const hipX = keeper.x;
+    const hipY = keeper.groundY - 26 - keeper.airY + keeper.bobY;
+
+    const upperLeg = 13.5;
+    const lowerLeg = 13;
+
+    const calcLeg = (thighAng, kneeBend) => {
+      const kx = hipX + Math.sin(thighAng) * upperLeg;
+      const ky = hipY + Math.cos(thighAng) * upperLeg;
+      const shinAng = thighAng - kneeBend;
+      const fx = kx + Math.sin(shinAng) * lowerLeg;
+      const fy = ky + Math.cos(shinAng) * lowerLeg;
+      return { kx, ky, fx, fy };
+    };
+
+    const shoulderX = hipX + Math.sin(keeper.lean) * 20;
+    const shoulderY = hipY - Math.cos(keeper.lean) * 20;
+
+    const calcArm = (upperAng, elbowBend) => {
+      const ex = shoulderX + Math.sin(upperAng) * 10.5;
+      const ey = shoulderY + Math.cos(upperAng) * 10.5;
+      const foreAng = upperAng + elbowBend;
+      const hx = ex + Math.sin(foreAng) * 10;
+      const hy = ey + Math.cos(foreAng) * 10;
+      return { ex, ey, hx, hy };
+    };
+
+    const backLeg = calcLeg(keeper.backLeg.thigh, keeper.backLeg.knee);
+    const frontLeg = calcLeg(keeper.frontLeg.thigh, keeper.frontLeg.knee);
+    const backArm = calcArm(keeper.backArm.upper, keeper.backArm.elbow);
+    const frontArm = calcArm(keeper.frontArm.upper, keeper.frontArm.elbow);
+
+    const drawGlove = (gx, gy) => {
+      ctx.save();
+      ctx.fillStyle = "#ffffff";
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.arc(gx, gy, 4.1, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    ctx.save();
+    // Ground shadow shrinks slightly while airborne
+    const shScale = Math.max(0.55, 1 - keeper.airY / 65);
+    const shAlpha = Math.max(0.1, 0.22 * shScale);
+    ctx.fillStyle = `rgba(15, 23, 42, ${shAlpha})`;
+    ctx.beginPath();
+    ctx.ellipse(keeper.x, keeper.groundY + 1.5, 15 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Back arm & glove
+    drawLimb(shoulderX, shoulderY + 2, backArm.ex, backArm.ey, backArm.hx, backArm.hy, "#e2b188", 4.5);
+    drawGlove(backArm.hx, backArm.hy);
+
+    // Back leg
+    drawLeg(hipX + 1, hipY, backLeg, "#e2b188", "#0f172a");
+
+    // Torso (amber goalkeeper jersey)
+    ctx.save();
+    ctx.translate(hipX, hipY);
+    ctx.rotate(keeper.lean);
+
+    // Shorts
+    ctx.fillStyle = "#1e293b";
+    drawRoundedRect(-7.5, -5, 15, 10, 3);
+    ctx.fill();
+
+    // Jersey
+    ctx.fillStyle = "#f59e0b";
+    drawRoundedRect(-8, -23.5, 16, 19.5, 4.5);
+    ctx.fill();
+
+    // Subtle highlight stripe
+    ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+    ctx.fillRect(-3, -22.5, 4, 17.5);
+
+    // Head
+    ctx.fillStyle = "#f1c29b";
+    ctx.beginPath();
+    ctx.arc(-1.2, -32.8, 7.4, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair facing left
+    ctx.fillStyle = "#451a03";
+    ctx.beginPath();
+    ctx.arc(-0.3, -34.8, 7.6, Math.PI * 0.98, Math.PI * 2.08);
+    ctx.closePath();
+    ctx.fill();
+
+    // Eye looking left toward ball
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(-4.9, -32.4, 1.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Front leg
+    drawLeg(hipX - 1, hipY, frontLeg, "#f1c29b", "#0f172a");
+
+    // Front arm & sleeve (safe lerp!) & glove
+    drawLimb(shoulderX, shoulderY + 2, frontArm.ex, frontArm.ey, frontArm.hx, frontArm.hy, "#f1c29b", 4.7);
+    drawSegment(
+      shoulderX,
+      shoulderY + 2,
+      lerp(shoulderX, frontArm.ex, 0.58),
+      lerp(shoulderY + 2, frontArm.ey, 0.58),
+      "#f59e0b",
+      6.0
+    );
+    drawGlove(frontArm.hx, frontArm.hy);
+
+    ctx.restore();
+  }
+
   function draw() {
     ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
@@ -944,9 +1217,30 @@
       drawPillLabel(`Hmax = ${metrics.maxHeight.toFixed(1)} m`, ax, Math.max(24, ay - 18), "#047857");
     }
 
-    // 8. Landing training cone & range label
+    // 8. Soccer goal (back net behind keeper & ball) + range label
     const landX = toX(metrics.range);
-    drawTrainingCone(landX, groundY);
+    const goalHeight = 76;
+    const goalDepth = 48;
+    const goalFrontX = Math.max(launchX + 44, landX - 24);
+    const netRipple = state.phase === "landed" ? 5 : 0;
+
+    drawGoalBack(goalFrontX, groundY, goalDepth, goalHeight, netRipple);
+
+    // Goalkeeper jumps & tries to block, ball still sails in!
+    const keeper = computeKeeperPose(goalFrontX + 12, groundY);
+    drawGoalkeeper(keeper);
+
+    // Exact landing spot marker dot on goal line (for R readout)
+    ctx.save();
+    ctx.fillStyle = "#1d4ed8";
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(landX, groundY + 1, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+
     drawPillLabel(`R = ${metrics.range.toFixed(1)} m`, landX, groundY + 46, "#1d4ed8", "rgba(255, 255, 255, 0.94)");
 
     // 9. Running / kicking soccer player
@@ -1007,6 +1301,14 @@
     // 12. Spinning realistic soccer ball
     const ballSpin = inst.t * (metrics.v0x * 0.55);
     drawSoccerBall(ballX, ballY, ballRadius, ballSpin);
+
+    // Goal front goalpost (drawn after ball so crossbar depth reads cleanly)
+    drawGoalFront(goalFrontX, groundY, goalHeight);
+
+    // Celebratory GOAL! badge once the ball lands inside the net
+    if (state.phase === "landed") {
+      drawPillLabel("GOAL!", goalFrontX + goalDepth * 0.36, groundY - goalHeight - 16, "#047857", "rgba(236, 253, 245, 0.96)");
+    }
 
     // 13. Top-right live status pill
     const statusText =
