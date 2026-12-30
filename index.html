@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STEMinAction — Interactive AP Physics &amp; Calculus Animations</title>
+  <meta name="description" content="Bring AP Physics and AP Calculus problems to life with interactive animations, live equation breakdowns, and short-form video walkthroughs for high school students." />
+
+  <!-- Open Graph tags for clean link previews on TikTok, Discord, iMessage, etc. -->
+  <meta property="og:title" content="STEMinAction — See AP Physics &amp; Calculus Come Alive" />
+  <meta property="og:description" content="Interactive animations for AP-style physics and calculus questions. Adjust variables, watch the equations update live, and master the concepts." />
+  <meta property="og:type" content="website" />
+
+  <!-- Clean geometric font pairing (with fast system fallbacks) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+
+  <!--
+    ANALYTICS (enable when ready to track visitors for your CV!)
+
+    Option A — GoatCounter (free for non-commercial/educational sites, works with GitHub Pages):
+    1. Sign up at https://www.goatcounter.com and pick a code (e.g. "steminaction").
+    2. Uncomment the line below and replace YOUR-CODE with your GoatCounter code:
+    <script data-goatcounter="https://YOUR-CODE.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+
+    Option B — Cloudflare Web Analytics (free, automatic if hosted on Cloudflare Pages):
+    Paste the <script> beacon tag Cloudflare gives you right here.
+  -->
+</head>
+<body>
+  <!-- Navigation -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="STEMinAction Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
+            <rect width="32" height="32" rx="8" fill="#0f172a"/>
+            <path d="M6 23C10 11 19 8 26 12" stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="20" cy="10.2" r="3" fill="#fb923c"/>
+            <path d="M6 23H26" stroke="#94a3b8" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="2 2.5"/>
+          </svg>
+        </span>
+        <span class="brand-name">STEM<span class="brand-accent">in</span>Action</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#p1-kin-01">Live Sim</a>
+        <a href="#library">Problems</a>
+        <a href="#about">About</a>
+        <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="nav-cta">
+          TikTok ↗
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Free AP Physics &amp; Calculus Lab</p>
+          <h1>Don&rsquo;t just solve the equation. <span class="text-gradient">Watch it move.</span></h1>
+          <p class="hero-sub">
+            STEMinAction turns original AP-style problems into interactive animations.
+            Tweak launch angles, speeds, and forces to see how every term in the equation changes reality.
+          </p>
+          <div class="hero-actions">
+            <a href="#p1-kin-01" class="btn btn-primary">Try Problem P1-KIN-01</a>
+            <a href="#library" class="btn btn-secondary">Browse Problems</a>
+          </div>
+          <p class="hero-note">Coming from TikTok? Scroll down to explore the exact problem from the video.</p>
+        </div>
+
+        <div class="hero-stats" aria-label="Initiative highlights">
+          <div class="stat-card">
+            <span class="stat-value">100%</span>
+            <span class="stat-label">Free &amp; mobile-ready</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">AP</span>
+            <span class="stat-label">Physics &amp; Calc style</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">Live</span>
+            <span class="stat-label">Equation-synced sims</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">Short</span>
+            <span class="stat-label">TikTok walkthroughs</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Interactive Simulation -->
+    <section id="p1-kin-01" class="sim-section">
+      <div class="container">
+        <div class="problem-header">
+          <div>
+            <div class="badge-row">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="badge badge-slate">Kinematics</span>
+              <span class="badge badge-mono">P1-KIN-01</span>
+            </div>
+            <h2>Projectile Launch from a Ledge</h2>
+          </div>
+          <button type="button" id="copyLinkBtn" class="btn btn-ghost btn-sm" title="Copy direct link to this problem">
+            Copy Link
+          </button>
+        </div>
+
+        <article class="problem-prompt">
+          <p>
+            A robotics club launches a small test ball from a ledge <strong>15 m</strong> above level ground
+            at a speed of <strong>20 m/s</strong> and an angle of <strong>30&deg;</strong> above the horizontal.
+            Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+          </p>
+          <p class="prompt-question">
+            <strong>Find:</strong> (a) the maximum height above the ground, (b) the total time in the air,
+            and (c) the horizontal distance from the base of the ledge to where the ball lands.
+            <em>Then adjust the sliders below to test your intuition!</em>
+          </p>
+        </article>
+
+        <!-- Simulation Stage -->
+        <div class="sim-workspace">
+          <div class="stage-card">
+            <div class="canvas-wrap">
+              <canvas id="simCanvas" width="900" height="440" aria-label="Interactive projectile motion animation"></canvas>
+            </div>
+
+            <!-- Playback Controls -->
+            <div class="playback-bar">
+              <div class="playback-buttons">
+                <button type="button" id="playPauseBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                <button type="button" id="resetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+              </div>
+
+              <div class="playback-options">
+                <label class="inline-control" for="speedSelect">
+                  <span>Speed</span>
+                  <select id="speedSelect">
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="1.5">1.5×</option>
+                    <option value="2">2×</option>
+                  </select>
+                </label>
+
+                <label class="toggle-control">
+                  <input type="checkbox" id="vectorsToggle" checked />
+                  <span>Velocity vectors</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Timeline Scrubber -->
+            <div class="scrubber-row">
+              <label for="timeScrubber" class="mono-label">t = <span id="timeReadout">0.00</span> s</label>
+              <input type="range" id="timeScrubber" min="0" max="3" step="0.01" value="0" aria-label="Simulation time scrubber" />
+              <span class="mono-label muted" id="totalTimeScrubberLabel">3.00 s</span>
+            </div>
+
+            <!-- Live Instantaneous Readouts -->
+            <div class="telemetry-grid">
+              <div class="telemetry-item">
+                <span class="telemetry-label">x(t)</span>
+                <span class="telemetry-value color-blue" id="liveX">0.0 m</span>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">y(t)</span>
+                <span class="telemetry-value color-orange" id="liveY">15.0 m</span>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">vₓ (const)</span>
+                <span class="telemetry-value color-blue" id="liveVx">17.3 m/s</span>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">vᵧ(t)</span>
+                <span class="telemetry-value color-orange" id="liveVy">10.0 m/s</span>
+              </div>
+              <div class="telemetry-item">
+                <span class="telemetry-label">Speed |v|</span>
+                <span class="telemetry-value" id="liveSpeed">20.0 m/s</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Controls & Live Equations Sidebar -->
+          <aside class="controls-card">
+            <div class="controls-header">
+              <h3>Parameters</h3>
+              <button type="button" id="presetBtn" class="link-btn">Reset to P1-KIN-01</button>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="v0Slider">Initial Speed (v₀)</label>
+                <span class="mono-pill" id="v0Val">20 m/s</span>
+              </div>
+              <input type="range" id="v0Slider" min="5" max="35" step="1" value="20" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="angleSlider">Launch Angle (θ)</label>
+                <span class="mono-pill" id="angleVal">30°</span>
+              </div>
+              <input type="range" id="angleSlider" min="0" max="85" step="1" value="30" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="y0Slider">Launch Height (y₀)</label>
+                <span class="mono-pill" id="y0Val">15 m</span>
+              </div>
+              <input type="range" id="y0Slider" min="0" max="25" step="1" value="15" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="gravitySelect">Gravity (g)</label>
+                <span class="mono-pill" id="gVal">10.0 m/s²</span>
+              </div>
+              <select id="gravitySelect" class="full-select">
+                <option value="10" selected>AP Estimate — 10.0 m/s²</option>
+                <option value="9.8">Earth Exact — 9.8 m/s²</option>
+                <option value="3.7">Mars — 3.7 m/s²</option>
+                <option value="1.6">Moon — 1.6 m/s²</option>
+              </select>
+            </div>
+
+            <hr class="divider" />
+
+            <h3>Predicted Values</h3>
+            <div class="predictions-grid">
+              <div class="pred-box">
+                <span class="pred-label">Max Height (H<sub>max</sub>)</span>
+                <span class="pred-value color-green" id="predMaxH">20.0 m</span>
+                <span class="pred-sub" id="predPeakT">at t = 1.00 s</span>
+              </div>
+              <div class="pred-box">
+                <span class="pred-label">Flight Time (T)</span>
+                <span class="pred-value" id="predTime">3.00 s</span>
+                <span class="pred-sub" id="predImpactV">v = 26.5 m/s</span>
+              </div>
+              <div class="pred-box pred-wide">
+                <span class="pred-label">Horizontal Range (R)</span>
+                <span class="pred-value color-blue" id="predRange">52.0 m</span>
+                <span class="pred-sub" id="predCompSummary">v₀ₓ = 17.3 m/s · v₀ᵧ = 10.0 m/s</span>
+              </div>
+            </div>
+
+            <div class="equation-box" aria-label="Live substituted kinematic equations">
+              <div class="eq-line" id="eqX">x(t) = 17.3t</div>
+              <div class="eq-line" id="eqY">y(t) = 15 + 10.0t − 5.0t²</div>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Quick Check + Collapsible AP Solution -->
+        <div class="below-sim-grid">
+          <div class="info-card">
+            <h3>Quick Check (Before You Check the Solution)</h3>
+            <p class="quiz-prompt">
+              At the very <strong>highest point</strong> of the ball&rsquo;s flight in P1-KIN-01, what is its speed?
+            </p>
+            <div class="quiz-options" id="quizOptions">
+              <button type="button" class="quiz-btn" data-correct="false">0 m/s</button>
+              <button type="button" class="quiz-btn" data-correct="false">10.0 m/s</button>
+              <button type="button" class="quiz-btn" data-correct="true">17.3 m/s</button>
+              <button type="button" class="quiz-btn" data-correct="false">20.0 m/s</button>
+            </div>
+            <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
+          </div>
+
+          <details class="info-card solution-details" id="solutionDetails">
+            <summary>Show Step-by-Step Solution (P1-KIN-01)</summary>
+            <div class="solution-body">
+              <p><strong>1. Split initial velocity into components:</strong></p>
+              <p class="mono-block">
+                v₀ₓ = 20 cos(30°) = 10√3 ≈ 17.3 m/s<br />
+                v₀ᵧ = 20 sin(30°) = 10.0 m/s
+              </p>
+
+              <p><strong>2. Maximum height (where vᵧ = 0):</strong></p>
+              <p class="mono-block">
+                0 = v₀ᵧ − g·t<sub>peak</sub> → t<sub>peak</sub> = 10 / 10 = 1.0 s<br />
+                H<sub>max</sub> = 15 + 10(1) − ½(10)(1)² = <strong>20.0 m</strong>
+              </p>
+
+              <p><strong>3. Total flight time (when y = 0):</strong></p>
+              <p class="mono-block">
+                0 = 15 + 10T − 5T² → T² − 2T − 3 = 0<br />
+                (T − 3)(T + 1) = 0 → <strong>T = 3.0 s</strong>
+              </p>
+
+              <p><strong>4. Horizontal range:</strong></p>
+              <p class="mono-block">
+                R = v₀ₓ · T = 17.32 × 3.0 = 30√3 ≈ <strong>52.0 m</strong>
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Problem Library -->
+    <section id="library" class="library-section">
+      <div class="container">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Roadmap</p>
+            <h2>Problem Library</h2>
+          </div>
+
+          <div class="filter-pills" role="group" aria-label="Filter problems by course">
+            <button type="button" class="pill active" data-filter="all">All</button>
+            <button type="button" class="pill" data-filter="physics">AP Physics</button>
+            <button type="button" class="pill" data-filter="calculus">AP Calculus</button>
+          </div>
+        </div>
+
+        <div class="card-grid" id="problemGrid">
+          <a href="#p1-kin-01" class="problem-card live" data-course="physics">
+            <div class="card-top">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="status-dot live">Live</span>
+            </div>
+            <h3>Projectile Launch from a Ledge</h3>
+            <p>Explore horizontal vs. vertical motion, velocity vectors, and parabolic trajectories with live equations.</p>
+            <span class="card-code">P1-KIN-01</span>
+          </a>
+
+          <div class="problem-card soon" data-course="physics">
+            <div class="card-top">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="status-dot">Coming Soon</span>
+            </div>
+            <h3>Block on an Inclined Plane</h3>
+            <p>Watch free-body force arrows update as you change ramp angle and kinetic friction μₖ.</p>
+            <span class="card-code">P1-DYN-01</span>
+          </div>
+
+          <div class="problem-card soon" data-course="physics">
+            <div class="card-top">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="status-dot">Coming Soon</span>
+            </div>
+            <h3>Elastic vs. Inelastic Collisions</h3>
+            <p>Compare momentum and kinetic energy conservation side-by-side in real time.</p>
+            <span class="card-code">P1-MOM-01</span>
+          </div>
+
+          <div class="problem-card soon" data-course="calculus">
+            <div class="card-top">
+              <span class="badge badge-orange">AP Calculus AB/BC</span>
+              <span class="status-dot">Coming Soon</span>
+            </div>
+            <h3>Secant Lines → Tangent Derivative</h3>
+            <p>Slide Δx toward 0 and watch average rate of change lock onto instantaneous slope.</p>
+            <span class="card-code">CA-DER-01</span>
+          </div>
+
+          <div class="problem-card soon" data-course="calculus">
+            <div class="card-top">
+              <span class="badge badge-orange">AP Calculus AB/BC</span>
+              <span class="status-dot">Coming Soon</span>
+            </div>
+            <h3>Riemann Sums to Definite Integral</h3>
+            <p>Crank up the number of rectangles (n) and watch approximation error shrink toward zero.</p>
+            <span class="card-code">CA-INT-01</span>
+          </div>
+
+          <div class="problem-card cta-card" data-course="all">
+            <h3>Have a tricky AP problem?</h3>
+            <p>Send a concept or unit you want animated next — student requests shape every new release.</p>
+            <!-- Replace the href below with your Google Form or Tally link -->
+            <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+              Suggest on TikTok ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+      <div class="container about-box">
+        <div>
+          <p class="eyebrow">Mission</p>
+          <h2>Built to make AP STEM click visually.</h2>
+          <p>
+            Too many high school students memorize formulas without ever seeing what they describe.
+            <strong>STEMinAction</strong> pairs concise, original AP-style questions with interactive simulations
+            and short-form video walkthroughs so anyone can explore physics and calculus for free.
+          </p>
+        </div>
+        <div class="about-actions">
+          <!-- Update these links once your accounts are created -->
+          <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+            Follow @STEMinAction
+          </a>
+          <a href="mailto:hello@example.com" class="btn btn-secondary">
+            Get in Touch
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>
+        <strong>STEMinAction</strong> — Free interactive STEM learning.
+        All problems are original AP-style exercises and are not affiliated with or endorsed by the College Board.
+      </p>
+      <p class="footer-meta">© <span id="year"></span> STEMinAction</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
