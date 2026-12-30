@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=6" />
+  <link rel="stylesheet" href="styles.css?v=7" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -77,11 +77,24 @@
       </div>
     </section>
 
-    <!-- Featured Interactive Simulation -->
-    <section id="p1-kin-01" class="sim-section">
+    <!-- Top-Level Kinematics Topic Switcher -->
+    <div id="kinematics-hub" class="topic-hub">
+      <div class="container">
+        <div class="topic-bar" role="tablist" aria-label="Kinematics Topics">
+          <button type="button" class="topic-tab active" data-topic-target="p1-kin-01" role="tab" aria-selected="true">⚽ Projectiles (Ch 3)</button>
+          <button type="button" class="topic-tab" data-topic-target="lab-1d" role="tab" aria-selected="false">🚗 1D Motion (Ch 2)</button>
+          <button type="button" class="topic-tab" data-topic-target="lab-graphs" role="tab" aria-selected="false">📈 Motion Graphs (Ch 2)</button>
+          <button type="button" class="topic-tab" data-topic-target="lab-vectors" role="tab" aria-selected="false">🧭 Vectors &amp; River (Ch 3)</button>
+          <button type="button" class="topic-tab" data-topic-target="lab-units" role="tab" aria-selected="false">📏 Units &amp; Sig Figs (Ch 1)</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Featured Interactive Simulation (Projectiles) -->
+    <section id="p1-kin-01" class="sim-section topic-panel">
       <div class="container">
         <!-- Problem Switcher -->
-        <div class="problem-switcher" role="tablist" aria-label="Choose an AP Physics kinematics problem">
+        <div class="problem-switcher" role="tablist" aria-label="Choose an AP Physics projectile problem">
           <button type="button" class="prob-tab active" data-problem="P1-KIN-01" role="tab" aria-selected="true">
             <span class="tab-code">P1-KIN-01</span>
             <span class="tab-name">Find H, T &amp; R</span>
@@ -97,6 +110,10 @@
           <button type="button" class="prob-tab" data-problem="P1-KIN-04" role="tab" aria-selected="false">
             <span class="tab-code">P1-KIN-04</span>
             <span class="tab-name">Hillside Kick</span>
+          </button>
+          <button type="button" class="prob-tab" data-problem="P1-KIN-05" role="tab" aria-selected="false">
+            <span class="tab-code">P1-KIN-05</span>
+            <span class="tab-name">Horizontal Cliff</span>
           </button>
         </div>
 
@@ -299,6 +316,215 @@
       </div>
     </section>
 
+    <!-- 1D Kinematics Lab (Ch 2 Algebra) -->
+    <section id="lab-1d" class="sim-section topic-panel" hidden>
+      <div class="container">
+        <div class="problem-switcher" role="tablist" aria-label="1D Kinematics problem types">
+          <button type="button" class="prob-tab active" data-k1-problem="1D-01"><span class="tab-code">1D-01</span><span class="tab-name">Constant Accel</span></button>
+          <button type="button" class="prob-tab" data-k1-problem="1D-02"><span class="tab-code">1D-02</span><span class="tab-name">Braking &amp; Stop</span></button>
+          <button type="button" class="prob-tab" data-k1-problem="1D-03"><span class="tab-code">1D-03</span><span class="tab-name">Catch-Up Chase</span></button>
+          <button type="button" class="prob-tab" data-k1-problem="1D-04"><span class="tab-code">1D-04</span><span class="tab-name">Two-Stone Drop</span></button>
+        </div>
+        <div class="problem-header">
+          <div>
+            <div class="badge-row">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="badge badge-slate">1D Motion · Ch 2</span>
+              <span class="badge badge-mono" id="k1CodeBadge">1D-01</span>
+            </div>
+            <h2 id="k1Title">Constant Acceleration — Highway Sprint</h2>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="k1NewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button>
+          </div>
+        </div>
+        <article class="problem-prompt"><div id="k1Prompt"></div></article>
+        <div class="sim-workspace">
+          <div class="stage-card">
+            <div class="canvas-wrap"><canvas id="kin1dCanvas" width="900" height="380" aria-label="1D kinematics animation"></canvas></div>
+            <div class="playback-bar">
+              <div class="playback-buttons">
+                <button type="button" id="k1PlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                <button type="button" id="k1ResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+              </div>
+            </div>
+            <div class="scrubber-row">
+              <label for="k1Scrubber" class="mono-label">t = <span id="k1TimeOut">0.00</span> s</label>
+              <input type="range" id="k1Scrubber" min="0" max="6" step="0.01" value="0" />
+              <span class="mono-label muted" id="k1TotalOut">6.00 s</span>
+            </div>
+            <div class="telemetry-grid" id="k1Telemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+          </div>
+          <aside class="controls-card">
+            <h3>Parameters</h3>
+            <div id="k1Controls"></div>
+            <hr class="divider" />
+            <h3>Predicted Values</h3>
+            <div class="predictions-grid" id="k1PredGrid"></div>
+            <div class="equation-box" id="k1EqBox"></div>
+          </aside>
+        </div>
+        <div class="below-sim-grid">
+          <div class="info-card">
+            <h3>Quick Check</h3>
+            <p class="quiz-prompt" id="k1QuizPrompt"></p>
+            <div class="quiz-options" id="k1QuizOpts"></div>
+            <p class="quiz-feedback" id="k1QuizFb" aria-live="polite"></p>
+          </div>
+          <details class="info-card solution-details" id="k1SolDetails">
+            <summary id="k1SolSummary">Show Step-by-Step Solution</summary>
+            <div class="solution-body" id="k1SolBody"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Motion Graphs Lab (Ch 2 Graphs) -->
+    <section id="lab-graphs" class="sim-section topic-panel" hidden>
+      <div class="container">
+        <div class="problem-switcher" role="tablist" aria-label="Motion graph problem types">
+          <button type="button" class="prob-tab active" data-gr-problem="GR-01"><span class="tab-code">GR-01</span><span class="tab-name">x–t Slope = v</span></button>
+          <button type="button" class="prob-tab" data-gr-problem="GR-02"><span class="tab-code">GR-02</span><span class="tab-name">v–t Area = Δx</span></button>
+          <button type="button" class="prob-tab" data-gr-problem="GR-03"><span class="tab-code">GR-03</span><span class="tab-name">x–t → v–t Match</span></button>
+        </div>
+        <div class="problem-header">
+          <div>
+            <div class="badge-row">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="badge badge-slate">Graphs · Ch 2</span>
+              <span class="badge badge-mono" id="grCodeBadge">GR-01</span>
+            </div>
+            <h2 id="grTitle">Position vs. Time (x–t) — Slope = Velocity</h2>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="grNewBtn" class="btn btn-primary btn-sm">↻ New Scale</button>
+          </div>
+        </div>
+        <article class="problem-prompt"><div id="grPrompt"></div></article>
+        <div class="stage-card">
+          <div class="canvas-wrap"><canvas id="graphsCanvas" width="900" height="410" aria-label="Interactive motion graphs"></canvas></div>
+          <div class="playback-bar">
+            <div class="playback-buttons">
+              <button type="button" id="grPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+              <button type="button" id="grResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+            </div>
+          </div>
+          <div class="scrubber-row">
+            <label for="grScrubber" class="mono-label">t = <span id="grTimeOut">0.00</span> s</label>
+            <input type="range" id="grScrubber" min="0" max="10" step="0.05" value="0" />
+            <span class="mono-label muted" id="grTotalOut">10.00 s</span>
+          </div>
+          <div class="telemetry-grid" id="grTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+        </div>
+        <div class="below-sim-grid">
+          <div class="info-card">
+            <h3>Quick Check</h3>
+            <p class="quiz-prompt" id="grQuizPrompt"></p>
+            <div class="quiz-options" id="grQuizOpts"></div>
+            <p class="quiz-feedback" id="grQuizFb" aria-live="polite"></p>
+          </div>
+          <details class="info-card solution-details" id="grSolDetails">
+            <summary id="grSolSummary">Show Explanation</summary>
+            <div class="solution-body" id="grSolBody"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Vectors & River Crossing Lab (Ch 3) -->
+    <section id="lab-vectors" class="sim-section topic-panel" hidden>
+      <div class="container">
+        <div class="problem-switcher" role="tablist" aria-label="Vector and relative motion problem types">
+          <button type="button" class="prob-tab active" data-vec-problem="VEC-01"><span class="tab-code">VEC-01</span><span class="tab-name">River Crossing</span></button>
+          <button type="button" class="prob-tab" data-vec-problem="VEC-02"><span class="tab-code">VEC-02</span><span class="tab-name">Vector Addition</span></button>
+          <button type="button" class="prob-tab" data-vec-problem="VEC-03"><span class="tab-code">VEC-03</span><span class="tab-name">Plane → Car Drop</span></button>
+        </div>
+        <div class="problem-header">
+          <div>
+            <div class="badge-row">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="badge badge-slate">Vectors &amp; Relative · Ch 3</span>
+              <span class="badge badge-mono" id="vecCodeBadge">VEC-01</span>
+            </div>
+            <h2 id="vecTitle">River Crossing — Swimmer &amp; Current</h2>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="vecNewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button>
+          </div>
+        </div>
+        <article class="problem-prompt"><div id="vecPrompt"></div></article>
+        <div class="sim-workspace">
+          <div class="stage-card">
+            <div class="canvas-wrap"><canvas id="vectorsCanvas" width="900" height="390" aria-label="Vectors and relative motion animation"></canvas></div>
+            <div class="playback-bar">
+              <div class="playback-buttons">
+                <button type="button" id="vecPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                <button type="button" id="vecResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+              </div>
+            </div>
+            <div class="telemetry-grid" id="vecTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+          </div>
+          <aside class="controls-card">
+            <h3>Parameters</h3>
+            <div id="vecControls"></div>
+            <hr class="divider" />
+            <h3>Predicted Values</h3>
+            <div class="predictions-grid" id="vecPredGrid"></div>
+          </aside>
+        </div>
+        <div class="below-sim-grid">
+          <div class="info-card">
+            <h3>Quick Check</h3>
+            <p class="quiz-prompt" id="vecQuizPrompt"></p>
+            <div class="quiz-options" id="vecQuizOpts"></div>
+            <p class="quiz-feedback" id="vecQuizFb" aria-live="polite"></p>
+          </div>
+          <details class="info-card solution-details" id="vecSolDetails">
+            <summary id="vecSolSummary">Show Step-by-Step Solution</summary>
+            <div class="solution-body" id="vecSolBody"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Units, Dimensional Analysis & Sig Figs Lab (Ch 1) -->
+    <section id="lab-units" class="sim-section topic-panel" hidden>
+      <div class="container">
+        <div class="problem-switcher" role="tablist" aria-label="Units and scientific notation practice types">
+          <button type="button" class="prob-tab active" data-unit-problem="UNIT-01"><span class="tab-code">UNIT-01</span><span class="tab-name">SI Prefixes</span></button>
+          <button type="button" class="prob-tab" data-unit-problem="UNIT-02"><span class="tab-code">UNIT-02</span><span class="tab-name">Unit Cancellation</span></button>
+          <button type="button" class="prob-tab" data-unit-problem="UNIT-03"><span class="tab-code">UNIT-03</span><span class="tab-name">Sci. Notation &amp; Sig Figs</span></button>
+        </div>
+        <div class="problem-header">
+          <div>
+            <div class="badge-row">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="badge badge-slate">Foundations · Ch 1</span>
+              <span class="badge badge-mono" id="unitCodeBadge">UNIT-01</span>
+            </div>
+            <h2 id="unitTitle">SI Prefixes &amp; Powers of 10</h2>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="unitNewBtn" class="btn btn-primary btn-sm">↻ Next Question</button>
+          </div>
+        </div>
+        <article class="problem-prompt"><div id="unitPrompt"></div></article>
+        <div class="unit-visual" id="unitVisual"></div>
+        <div class="below-sim-grid">
+          <div class="info-card">
+            <h3>Practice Check</h3>
+            <p class="quiz-prompt" id="unitQuizPrompt"></p>
+            <div class="quiz-options" id="unitQuizOpts"></div>
+            <p class="quiz-feedback" id="unitQuizFb" aria-live="polite"></p>
+          </div>
+          <details class="info-card solution-details" id="unitSolDetails">
+            <summary id="unitSolSummary">Show Breakdown</summary>
+            <div class="solution-body" id="unitSolBody"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
     <!-- Problem Library -->
     <section id="library" class="library-section">
       <div class="container">
@@ -356,6 +582,41 @@
             <span class="card-code">P1-KIN-04</span>
           </a>
 
+          <a href="#p1-kin-05" class="problem-card live" data-course="physics" data-open-topic="p1-kin-01" data-open-code="P1-KIN-05">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>Horizontal Cliff Launch (θ = 0°)</h3>
+            <p>See why horizontal speed never changes fall time T = √(2y₀/g) when kicking off a cliff.</p>
+            <span class="card-code">P1-KIN-05</span>
+          </a>
+
+          <a href="#1d-03" class="problem-card live" data-course="physics" data-open-topic="lab-1d" data-open-code="1D-03">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>1D Motion &amp; Catch-Up Chase</h3>
+            <p>Highway acceleration, braking signs, speeder vs. patrol chase, and two-stone roof drop.</p>
+            <span class="card-code">1D-01 → 1D-04</span>
+          </a>
+
+          <a href="#gr-02" class="problem-card live" data-course="physics" data-open-topic="lab-graphs" data-open-code="GR-02">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>Motion Graphs (x–t &amp; v–t)</h3>
+            <p>Live tangent slopes, shaded signed area under v–t, and smooth x–t to v–t curve matching.</p>
+            <span class="card-code">GR-01 → GR-03</span>
+          </a>
+
+          <a href="#vec-01" class="problem-card live" data-course="physics" data-open-topic="lab-vectors" data-open-code="VEC-01">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>Vectors, River Crossing &amp; Drops</h3>
+            <p>Swimmer + flowing river current, head-to-tail vector addition, and helicopter-to-car drops.</p>
+            <span class="card-code">VEC-01 → VEC-03</span>
+          </a>
+
+          <a href="#unit-02" class="problem-card live" data-course="physics" data-open-topic="lab-units" data-open-code="UNIT-02">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>Units, Dimensional Analysis &amp; Sig Figs</h3>
+            <p>Interactive SI prefix ladder, zig-zag unit cancellation bars, and scientific notation drills.</p>
+            <span class="card-code">UNIT-01 → UNIT-03</span>
+          </a>
+
           <div class="problem-card soon" data-course="physics">
             <div class="card-top">
               <span class="badge badge-blue">AP Physics 1</span>
@@ -365,6 +626,41 @@
             <p>Watch free-body force arrows update as you change ramp angle and kinetic friction μₖ.</p>
             <span class="card-code">P1-DYN-01</span>
           </div>
+
+          <a href="#p1-kin-05" class="problem-card live" data-course="physics" data-open-topic="p1-kin-01" data-open-code="P1-KIN-05">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>Horizontal Cliff Launch (θ = 0°)</h3>
+            <p>See why horizontal speed never changes fall time T = √(2y₀/g) when kicking off a cliff.</p>
+            <span class="card-code">P1-KIN-05</span>
+          </a>
+
+          <a href="#1d-03" class="problem-card live" data-course="physics" data-open-topic="lab-1d" data-open-code="1D-03">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>1D Motion &amp; Catch-Up Chase</h3>
+            <p>Highway acceleration, braking signs, speeder vs. patrol chase, and two-stone roof drop.</p>
+            <span class="card-code">1D-01 → 1D-04</span>
+          </a>
+
+          <a href="#gr-02" class="problem-card live" data-course="physics" data-open-topic="lab-graphs" data-open-code="GR-02">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>Motion Graphs (x–t &amp; v–t)</h3>
+            <p>Live tangent slopes, shaded signed area under v–t, and smooth x–t to v–t curve matching.</p>
+            <span class="card-code">GR-01 → GR-03</span>
+          </a>
+
+          <a href="#vec-01" class="problem-card live" data-course="physics" data-open-topic="lab-vectors" data-open-code="VEC-01">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>Vectors, River Crossing &amp; Drops</h3>
+            <p>Swimmer + flowing river current, head-to-tail vector addition, and helicopter-to-car drops.</p>
+            <span class="card-code">VEC-01 → VEC-03</span>
+          </a>
+
+          <a href="#unit-02" class="problem-card live" data-course="physics" data-open-topic="lab-units" data-open-code="UNIT-02">
+            <div class="card-top"><span class="badge badge-blue">AP Physics 1</span><span class="status-dot live">Live</span></div>
+            <h3>Units, Dimensional Analysis &amp; Sig Figs</h3>
+            <p>Interactive SI prefix ladder, zig-zag unit cancellation bars, and scientific notation drills.</p>
+            <span class="card-code">UNIT-01 → UNIT-03</span>
+          </a>
 
           <div class="problem-card soon" data-course="physics">
             <div class="card-top">
@@ -443,6 +739,11 @@
     </div>
   </footer>
 
-  <script src="app.js?v=12"></script>
+  <script src="app.js?v=13"></script>
+  <script src="labs/kinematics1d.js?v=1"></script>
+  <script src="labs/graphs.js?v=1"></script>
+  <script src="labs/vectors.js?v=1"></script>
+  <script src="labs/units.js?v=1"></script>
+  <script src="labs/router.js?v=1"></script>
 </body>
 </html>
