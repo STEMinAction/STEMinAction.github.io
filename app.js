@@ -1221,7 +1221,7 @@
     const landX = toX(metrics.range);
     const goalHeight = 102;
     const goalDepth = 64;
-    const goalFrontX = Math.max(launchX + 48, landX - 30);
+    const goalFrontX = Math.max(launchX + 48, landX - goalDepth + 12);
     const netRipple = state.phase === "landed" ? 6 : 0;
 
     drawGoalBack(goalFrontX, groundY, goalDepth, goalHeight, netRipple);
