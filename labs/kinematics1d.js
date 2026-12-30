@@ -151,8 +151,8 @@
       ctx.arc(wx, -3, 2.8, 0, Math.PI * 2);
       ctx.fill();
     });
-    if (label) drawPill(label, 0, -45, "#0f172a");
     ctx.restore();
+    if (label) drawPill(label, x, y - 45, "#0f172a");
   }
 
   function buildProblemDefs(code, custom = null) {
@@ -672,9 +672,11 @@
   function tick(ts) {
     if (!state.playing) return;
     if (state.lastTs === null) state.lastTs = ts;
-    const dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+    const dtReal = Math.min(0.05, (ts - state.lastTs) / 1000);
     state.lastTs = ts;
-    state.t += dt;
+    // Keep long problems (like a 24 s chase) snappy (~5.5 s watch time) while displaying exact physics time t
+    const timeScale = state.totalTime > 8 ? state.totalTime / 5.5 : 1;
+    state.t += dtReal * timeScale;
     if (state.t >= state.totalTime) {
       state.t = state.totalTime;
       state.playing = false;

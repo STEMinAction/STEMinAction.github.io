@@ -841,11 +841,30 @@ a {
   background: #ffffff;
 }
 
-#simCanvas {
+.canvas-wrap canvas {
   display: block;
   width: 100%;
   height: auto;
+}
+
+#simCanvas {
   aspect-ratio: 900 / 440;
+}
+
+#kin1dCanvas {
+  aspect-ratio: 900 / 380;
+}
+
+#graphsCanvas {
+  aspect-ratio: 900 / 410;
+}
+
+#vectorsCanvas {
+  aspect-ratio: 900 / 390;
+}
+
+#calcCanvas {
+  aspect-ratio: 900 / 400;
 }
 
 .playback-bar {
