@@ -1,4 +1,4 @@
-// STEMinAction — Interactive Projectile Motion Simulation (P1-KIN-01)
+// STEMinAction — Interactive Soccer Kick Projectile Simulation (P1-KIN-01)
 // Plain ES6 JavaScript, zero build step required for GitHub Pages / Cloudflare Pages.
 
 (() => {
@@ -50,21 +50,26 @@
   const eqX = document.getElementById("eqX");
   const eqY = document.getElementById("eqY");
 
-  // Simulation state (default matches problem P1-KIN-01)
-  const DEFAULT_PARAMS = { v0: 20, angle: 30, y0: 15, g: 10 };
+  // Simulation state (default matches problem P1-KIN-01: soccer free kick)
+  const DEFAULT_PARAMS = { v0: 20, angle: 30, y0: 0, g: 10 };
+  const RUNUP_DURATION = 0.72; // Pre-kick sprint duration (seconds)
+
   const state = {
     ...DEFAULT_PARAMS,
     t: 0,
+    phase: "ready", // "ready" | "runup" | "flight" | "landed"
+    runupProgress: 0, // 0..1
     playing: false,
     speed: 1,
     showVectors: true,
     lastFrameTs: null,
+    ambientClock: 0,
   };
 
   let hasTrackedPlay = false;
   let metrics = computeMetrics(state);
 
-  // Canvas logical coordinate system (scaled for crisp Retina displays)
+  // Logical canvas dimensions (scaled for crisp Retina displays)
   const LOGICAL_W = 900;
   const LOGICAL_H = 440;
 
@@ -112,13 +117,11 @@
   }
 
   function updateUI() {
-    // Slider labels
     v0Val.textContent = `${state.v0} m/s`;
     angleVal.textContent = `${state.angle}°`;
     y0Val.textContent = `${state.y0} m`;
     gVal.textContent = `${state.g.toFixed(1)} m/s²`;
 
-    // Predicted values
     predMaxH.textContent = `${metrics.maxHeight.toFixed(1)} m`;
     predPeakT.textContent = `at t = ${metrics.peakTime.toFixed(2)} s`;
     predTime.textContent = `${metrics.totalTime.toFixed(2)} s`;
@@ -126,19 +129,16 @@
     predRange.textContent = `${metrics.range.toFixed(1)} m`;
     predCompSummary.textContent = `v₀ₓ = ${metrics.v0x.toFixed(1)} m/s · v₀ᵧ = ${metrics.v0y.toFixed(1)} m/s`;
 
-    // Live equations
     const halfG = (0.5 * state.g).toFixed(1);
     const y0Part = state.y0 > 0 ? `${state.y0} + ` : "";
     eqX.textContent = `x(t) = ${metrics.v0x.toFixed(1)}t`;
     eqY.textContent = `y(t) = ${y0Part}${metrics.v0y.toFixed(1)}t − ${halfG}t²`;
 
-    // Time scrubber bounds
     timeScrubber.max = Math.max(0.1, metrics.totalTime).toFixed(2);
     timeScrubber.value = state.t.toFixed(2);
     timeReadout.textContent = state.t.toFixed(2);
     totalTimeScrubberLabel.textContent = `${metrics.totalTime.toFixed(2)} s`;
 
-    // Instantaneous telemetry
     const inst = getInstantState(state.t);
     liveX.textContent = `${inst.x.toFixed(1)} m`;
     liveY.textContent = `${inst.y.toFixed(1)} m`;
@@ -146,7 +146,11 @@
     liveVy.textContent = `${formatSigned(inst.vy)} m/s`;
     liveSpeed.textContent = `${inst.speed.toFixed(1)} m/s`;
 
-    playPauseBtn.textContent = state.playing ? "❚❚ Pause" : state.t >= metrics.totalTime ? "↻ Replay" : "▶ Play";
+    playPauseBtn.textContent = state.playing
+      ? "❚❚ Pause"
+      : state.phase === "landed" || state.t >= metrics.totalTime
+      ? "↻ Replay"
+      : "▶ Play";
   }
 
   function pickNiceStep(maxVal, targetTicks) {
@@ -159,21 +163,68 @@
     return 10 * mag;
   }
 
-  function drawArrow(x1, y1, x2, y2, color, lineWidth = 2.4, label = "") {
+  function drawRoundedRect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function drawPillLabel(text, x, y, textColor = "#0f172a", bgColor = "rgba(255, 255, 255, 0.9)", align = "center") {
+    ctx.save();
+    ctx.font = "700 11.5px 'JetBrains Mono', ui-monospace, monospace";
+    const tw = ctx.measureText(text).width;
+    const padX = 6;
+    const h = 19;
+    const w = tw + padX * 2;
+    let rx = x - w / 2;
+    if (align === "left") rx = x;
+    else if (align === "right") rx = x - w;
+    const ry = y - h / 2;
+
+    drawRoundedRect(rx, ry, w, h, 5);
+    ctx.fillStyle = bgColor;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.1)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.fillStyle = textColor;
+    ctx.textAlign = "left";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, rx + padX, ry + h / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, lineWidth = 2.5, label = "") {
     const dx = x2 - x1;
     const dy = y2 - y1;
     const len = Math.hypot(dx, dy);
-    if (len < 3) return;
+    if (len < 4) return;
 
-    const headLen = Math.min(10, Math.max(6, len * 0.28));
+    const headLen = Math.min(11, Math.max(7, len * 0.28));
     const ang = Math.atan2(dy, dx);
 
     ctx.save();
+    // Subtle white halo behind arrow for crisp legibility over hills/clouds
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+    ctx.lineWidth = lineWidth + 2.6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.lineWidth = lineWidth;
-    ctx.lineCap = "round";
-
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
@@ -185,12 +236,582 @@
     ctx.lineTo(x2 - headLen * Math.cos(ang + Math.PI / 6), y2 - headLen * Math.sin(ang + Math.PI / 6));
     ctx.closePath();
     ctx.fill();
+    ctx.restore();
 
     if (label) {
-      ctx.font = "600 12px 'JetBrains Mono', ui-monospace, monospace";
-      const offsetX = Math.cos(ang) >= 0 ? 6 : -24;
-      const offsetY = Math.sin(ang) >= 0 ? 14 : -6;
-      ctx.fillText(label, x2 + offsetX, y2 + offsetY);
+      const offsetX = Math.cos(ang) >= 0 ? 18 : -18;
+      const offsetY = Math.sin(ang) >= 0 ? 14 : -13;
+      drawPillLabel(label, x2 + offsetX, y2 + offsetY, color, "rgba(255, 255, 255, 0.92)", "center");
+    }
+  }
+
+  function drawCloud(cx, cy, scale) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.arc(20, -6, 24, 0, Math.PI * 2);
+    ctx.arc(44, 0, 18, 0, Math.PI * 2);
+    ctx.arc(22, 6, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEnvironment(groundY, padLeft, plotW, padTop, plotH) {
+    // Sky gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+    sky.addColorStop(0, "#bae0ff");
+    sky.addColorStop(0.62, "#e3f2ff");
+    sky.addColorStop(1, "#f7fbff");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, LOGICAL_W, groundY);
+
+    // Warm sun + soft glow
+    const sunX = 770;
+    const sunY = 78;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, 72);
+    sunGlow.addColorStop(0, "rgba(254, 240, 138, 0.95)");
+    sunGlow.addColorStop(0.35, "rgba(253, 224, 71, 0.42)");
+    sunGlow.addColorStop(1, "rgba(253, 224, 71, 0)");
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 72, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Gently drifting clouds
+    const drift = (state.ambientClock * 8) % (LOGICAL_W + 220);
+    drawCloud(((170 + drift) % (LOGICAL_W + 220)) - 110, 68, 0.88);
+    drawCloud(((510 + drift * 0.65) % (LOGICAL_W + 220)) - 110, 96, 0.72);
+    drawCloud(((720 + drift * 0.4) % (LOGICAL_W + 220)) - 110, 56, 0.56);
+
+    // Distant rolling hills
+    ctx.fillStyle = "#cfe3d4";
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.quadraticCurveTo(160, groundY - 68, 360, groundY - 26);
+    ctx.quadraticCurveTo(590, groundY - 82, 810, groundY - 30);
+    ctx.lineTo(LOGICAL_W, groundY - 18);
+    ctx.lineTo(LOGICAL_W, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Subtle stadium stand silhouettes on horizon
+    ctx.fillStyle = "rgba(100, 116, 139, 0.14)";
+    ctx.fillRect(190, groundY - 40, 210, 40);
+    ctx.fillStyle = "rgba(100, 116, 139, 0.2)";
+    ctx.fillRect(184, groundY - 46, 222, 6);
+
+    // Stadium floodlight poles (very subtle depth cue)
+    ctx.strokeStyle = "rgba(71, 85, 105, 0.28)";
+    ctx.lineWidth = 2;
+    [160, 430].forEach((px) => {
+      ctx.beginPath();
+      ctx.moveTo(px, groundY - 28);
+      ctx.lineTo(px, groundY - 78);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+      ctx.fillRect(px - 7, groundY - 82, 14, 5);
+    });
+
+    // Closer manicured hill edge
+    ctx.fillStyle = "#96cc99";
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.quadraticCurveTo(220, groundY - 26, 480, groundY - 10);
+    ctx.quadraticCurveTo(730, groundY - 30, LOGICAL_W, groundY - 8);
+    ctx.lineTo(LOGICAL_W, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Turf pitch surface + soil cross-section
+    const turfH = 18;
+    const stripeCount = 12;
+    const stripeW = LOGICAL_W / stripeCount;
+    for (let i = 0; i < stripeCount; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#4eaa55" : "#449b4a";
+      ctx.fillRect(i * stripeW, groundY, stripeW + 1, turfH);
+    }
+    // Crisp white pitch line along top edge
+    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
+    ctx.fillRect(0, groundY, LOGICAL_W, 2.5);
+
+    // Soil base beneath turf (clean backdrop for x-axis ticks & labels)
+    const soilGrad = ctx.createLinearGradient(0, groundY + turfH, 0, LOGICAL_H);
+    soilGrad.addColorStop(0, "#6d4c33");
+    soilGrad.addColorStop(1, "#4f3624");
+    ctx.fillStyle = soilGrad;
+    ctx.fillRect(0, groundY + turfH, LOGICAL_W, LOGICAL_H - groundY - turfH);
+
+    // Small decorative grass tufts along soil seam
+    ctx.fillStyle = "#3f8e45";
+    ctx.fillRect(0, groundY + turfH - 2, LOGICAL_W, 3);
+  }
+
+  function drawHillsidePlatform(groundY, launchX, launchY) {
+    // Grassy elevated terrace beneath the player whenever y0 > 0
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(0, launchY);
+    ctx.lineTo(launchX + 12, launchY);
+    ctx.quadraticCurveTo(launchX + 26, launchY + 4, launchX + 34, launchY + 24);
+    ctx.quadraticCurveTo(launchX + 46, groundY - 8, launchX + 64, groundY);
+    ctx.closePath();
+    const cliffGrad = ctx.createLinearGradient(0, launchY, 0, groundY);
+    cliffGrad.addColorStop(0, "#8a6242");
+    cliffGrad.addColorStop(1, "#5c3f29");
+    ctx.fillStyle = cliffGrad;
+    ctx.fill();
+
+    // Lush green grass cap along the top of the terrace
+    ctx.beginPath();
+    ctx.moveTo(0, launchY);
+    ctx.lineTo(launchX + 12, launchY);
+    ctx.quadraticCurveTo(launchX + 20, launchY + 2, launchX + 24, launchY + 10);
+    ctx.lineTo(0, launchY + 10);
+    ctx.closePath();
+    ctx.fillStyle = "#4eaa55";
+    ctx.fill();
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+    ctx.fillRect(0, launchY, launchX + 12, 2);
+    ctx.restore();
+  }
+
+  function drawTrainingCone(x, groundY) {
+    ctx.save();
+    // Tiny shadow
+    ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
+    ctx.beginPath();
+    ctx.ellipse(x, groundY + 2, 11, 3.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cone base
+    ctx.fillStyle = "#c2410c";
+    ctx.fillRect(x - 9, groundY - 2, 18, 4);
+
+    // Cone body
+    ctx.fillStyle = "#ea580c";
+    ctx.beginPath();
+    ctx.moveTo(x - 7, groundY - 2);
+    ctx.lineTo(x + 7, groundY - 2);
+    ctx.lineTo(x + 2, groundY - 19);
+    ctx.lineTo(x - 2, groundY - 19);
+    ctx.closePath();
+    ctx.fill();
+
+    // Reflective white stripe
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.moveTo(x - 4.7, groundY - 8.5);
+    ctx.lineTo(x + 4.7, groundY - 8.5);
+    ctx.lineTo(x + 3.6, groundY - 12.5);
+    ctx.lineTo(x - 3.6, groundY - 12.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawDustPuff(x, y, progress, scale = 1) {
+    if (progress <= 0 || progress >= 1) return;
+    const alpha = (1 - progress) * 0.55;
+    ctx.save();
+    ctx.fillStyle = `rgba(241, 245, 249, ${alpha})`;
+    const spread = progress * 22 * scale;
+    ctx.beginPath();
+    ctx.arc(x - spread * 0.9, y - progress * 8 * scale, (4 + progress * 6) * scale, 0, Math.PI * 2);
+    ctx.arc(x - spread * 0.45, y - progress * 14 * scale, (3 + progress * 5) * scale, 0, Math.PI * 2);
+    ctx.arc(x - spread * 0.15, y - progress * 5 * scale, (3.5 + progress * 4) * scale, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawSoccerBall(cx, cy, radius, spinRad) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Clip to circle for crisp panels + 3D shading
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.save();
+    ctx.clip();
+
+    // Base sphere shading
+    const ballGrad = ctx.createRadialGradient(-radius * 0.35, -radius * 0.35, radius * 0.12, 0, 0, radius);
+    ballGrad.addColorStop(0, "#ffffff");
+    ballGrad.addColorStop(0.68, "#f1f5f9");
+    ballGrad.addColorStop(1, "#cbd5e1");
+    ctx.fillStyle = ballGrad;
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+
+    // Rotating classic soccer panels
+    ctx.rotate(spinRad);
+    ctx.fillStyle = "#1e293b";
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 0.8;
+
+    const drawPent = (px, py, pr, rot) => {
+      ctx.beginPath();
+      for (let i = 0; i < 5; i++) {
+        const a = rot + (i * Math.PI * 2) / 5;
+        const vx = px + Math.cos(a) * pr;
+        const vy = py + Math.sin(a) * pr;
+        if (i === 0) ctx.moveTo(vx, vy);
+        else ctx.lineTo(vx, vy);
+      }
+      ctx.closePath();
+      ctx.fill();
+    };
+
+    // Center pentagon
+    drawPent(0, 0, radius * 0.38, -Math.PI / 2);
+
+    // Outer seam lines & partial outer pentagons
+    for (let i = 0; i < 5; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI * 2) / 5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * radius * 0.38, Math.sin(a) * radius * 0.38);
+      ctx.lineTo(Math.cos(a) * radius * 0.78, Math.sin(a) * radius * 0.78);
+      ctx.stroke();
+
+      drawPent(Math.cos(a) * radius * 0.94, Math.sin(a) * radius * 0.94, radius * 0.32, a);
+    }
+    ctx.restore();
+
+    // Subtle specular highlight
+    ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+    ctx.beginPath();
+    ctx.ellipse(-radius * 0.32, -radius * 0.34, radius * 0.25, radius * 0.14, -0.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Crisp outer rim
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawLimb(x1, y1, kneeX, kneeY, x2, y2, color, width, shoe = false, shoeColor = "#0f172a") {
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(kneeX, kneeY);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+
+    if (shoe) {
+      // Cleat angled cleanly forward
+      const ang = Math.atan2(y2 - kneeY, x2 - kneeX);
+      ctx.save();
+      ctx.translate(x2, y2);
+      ctx.rotate(Math.max(-0.55, Math.min(0.45, ang - Math.PI / 2 + 0.1)));
+      ctx.fillStyle = shoeColor;
+      ctx.beginPath();
+      ctx.ellipse(3.5, 0, 6.2, 3.1, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, -1, 4.5, 1.4);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawSoccerPlayer(x, groundY, pose) {
+    // pose: { lean, bobY, backLeg, frontLeg, backArm, frontArm } where angles are relative to straight down
+    const hipX = x;
+    const hipY = groundY - 26 + pose.bobY;
+
+    const upperLeg = 14;
+    const lowerLeg = 13.5;
+
+    const calcLeg = (thighAng, kneeBend) => {
+      const kx = hipX + Math.sin(thighAng) * upperLeg;
+      const ky = hipY + Math.cos(thighAng) * upperLeg;
+      const shinAng = thighAng - kneeBend;
+      const fx = kx + Math.sin(shinAng) * lowerLeg;
+      const fy = ky + Math.cos(shinAng) * lowerLeg;
+      return { kx, ky, fx, fy };
+    };
+
+    const shoulderX = hipX + Math.sin(pose.lean) * 21;
+    const shoulderY = hipY - Math.cos(pose.lean) * 21;
+
+    const calcArm = (upperAng, elbowBend) => {
+      const ex = shoulderX + Math.sin(upperAng) * 10.5;
+      const ey = shoulderY + Math.cos(upperAng) * 10.5;
+      const foreAng = upperAng + elbowBend;
+      const hx = ex + Math.sin(foreAng) * 10;
+      const hy = ey + Math.cos(foreAng) * 10;
+      return { ex, ey, hx, hy };
+    };
+
+    const backLeg = calcLeg(pose.backLeg.thigh, pose.backLeg.knee);
+    const frontLeg = calcLeg(pose.frontLeg.thigh, pose.frontLeg.knee);
+    const backArm = calcArm(pose.backArm.upper, pose.backArm.elbow);
+    const frontArm = calcArm(pose.frontArm.upper, pose.frontArm.elbow);
+
+    ctx.save();
+    // Ground contact shadow beneath player
+    ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+    ctx.beginPath();
+    ctx.ellipse(x, groundY + 1.5, 16, 4, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Back arm
+    drawLimb(shoulderX, shoulderY + 2, backArm.ex, backArm.ey, backArm.hx, backArm.hy, "#e2b188", 4.6);
+
+    // Back leg (shorts + sock)
+    drawLimb(hipX - 1, hipY, backLeg.kx, backLeg.ky, backLeg.fx, backLeg.fy, "#1e3a8a", 6.2);
+    drawLimb(
+      (hipX + backLeg.kx) * 0.5,
+      (hipY + backLeg.ky) * 0.5,
+      backLeg.kx,
+      backLeg.ky,
+      backLeg.fx,
+      backLeg.fy,
+      "#e2b188",
+      5
+    );
+    drawLimb(
+      (backLeg.kx + backLeg.fx) * 0.52,
+      (backLeg.ky + backLeg.fy) * 0.52,
+      (backLeg.kx + backLeg.fx) * 0.65,
+      (backLeg.ky + backLeg.fy) * 0.65,
+      backLeg.fx,
+      backLeg.fy,
+      "#f1f5f9",
+      4.9,
+      true,
+      "#0f172a"
+    );
+
+    // Torso (STEMinAction cobalt soccer jersey)
+    ctx.save();
+    ctx.translate(hipX, hipY);
+    ctx.rotate(pose.lean);
+
+    // Shorts
+    ctx.fillStyle = "#0f172a";
+    drawRoundedRect(-7.5, -5, 15, 10, 3);
+    ctx.fill();
+
+    // Jersey
+    ctx.fillStyle = "#2563eb";
+    drawRoundedRect(-8, -24, 16, 20, 4.5);
+    ctx.fill();
+
+    // Crisp diagonal stripe on jersey
+    ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+    ctx.fillRect(-2, -23, 4, 18);
+
+    // Orange collar trim
+    ctx.fillStyle = "#fb923c";
+    ctx.fillRect(-6, -24, 12, 2.5);
+
+    // Head
+    ctx.fillStyle = "#f1c29b";
+    ctx.beginPath();
+    ctx.arc(1.2, -33.5, 7.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Hair
+    ctx.fillStyle = "#1e293b";
+    ctx.beginPath();
+    ctx.arc(0.3, -35.6, 7.8, Math.PI * 0.92, Math.PI * 2.02);
+    ctx.closePath();
+    ctx.fill();
+
+    // Focused eye looking toward pitch
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(5.1, -33.2, 1.15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Front leg (kicking leg)
+    drawLimb(hipX + 1, hipY, frontLeg.kx, frontLeg.ky, frontLeg.fx, frontLeg.fy, "#1e3a8a", 6.4);
+    drawLimb(
+      (hipX + frontLeg.kx) * 0.5,
+      (hipY + frontLeg.ky) * 0.5,
+      frontLeg.kx,
+      frontLeg.ky,
+      frontLeg.fx,
+      frontLeg.fy,
+      "#f1c29b",
+      5.2
+    );
+    drawLimb(
+      (frontLeg.kx + frontLeg.fx) * 0.52,
+      (frontLeg.ky + frontLeg.fy) * 0.52,
+      (frontLeg.kx + frontLeg.fx) * 0.65,
+      (frontLeg.ky + frontLeg.fy) * 0.65,
+      frontLeg.fx,
+      frontLeg.fy,
+      "#ffffff",
+      5.1,
+      true,
+      "#ea580c" // Vibrant orange cleat on kicking foot!
+    );
+
+    // Front arm
+    drawLimb(shoulderX, shoulderY + 2, frontArm.ex, frontArm.ey, frontArm.hx, frontArm.hy, "#f1c29b", 4.8);
+    // Jersey sleeve
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 6.2;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(shoulderX, shoulderY + 2);
+    ctx.lineTo((shoulderX + frontArm.ex) * 0.62, (shoulderY + 2 + frontArm.ey) * 0.62);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function lerp(a, b, t) {
+    return a + (b - a) * Math.min(1, Math.max(0, t));
+  }
+
+  function computePlayerPose(launchX, launchGroundY) {
+    // Player stands slightly behind x=0 (the ball spot) when kicking
+    const kickStandX = launchX - 20;
+
+    if (state.phase === "runup") {
+      const p = state.runupProgress;
+      const startX = launchX - 78;
+      const px = lerp(startX, kickStandX, p);
+
+      // Dynamic stride cycle that blends into kick wind-up on final 22%
+      const stridePhase = p * Math.PI * 5.2;
+      const swing = Math.sin(stridePhase);
+      const bobY = -Math.abs(Math.cos(stridePhase)) * 3.8;
+
+      if (p < 0.78) {
+        return {
+          x: px,
+          groundY: launchGroundY,
+          dust: p,
+          pose: {
+            lean: 0.28,
+            bobY,
+            frontLeg: { thigh: swing * 0.68, knee: Math.max(0.1, -swing * 0.75 + 0.35) },
+            backLeg: { thigh: -swing * 0.68, knee: Math.max(0.1, swing * 0.75 + 0.35) },
+            frontArm: { upper: -swing * 0.72, elbow: 0.9 },
+            backArm: { upper: swing * 0.72, elbow: 0.9 },
+          },
+        };
+      }
+
+      // Wind-up right before strike
+      const w = (p - 0.78) / 0.22;
+      return {
+        x: px,
+        groundY: launchGroundY,
+        dust: p,
+        pose: {
+          lean: lerp(0.28, 0.14, w),
+          bobY: lerp(bobY, 0.5, w),
+          frontLeg: { thigh: lerp(swing * 0.5, -0.78, w), knee: lerp(0.55, 0.85, w) },
+          backLeg: { thigh: lerp(-swing * 0.5, 0.22, w), knee: lerp(0.4, 0.12, w) },
+          frontArm: { upper: lerp(-0.5, -0.75, w), elbow: 0.55 },
+          backArm: { upper: lerp(0.5, 0.72, w), elbow: 0.45 },
+        },
+      };
+    }
+
+    if (state.phase === "ready" || state.t === 0) {
+      // Planted beside the ball, leg cocked back ready to kick
+      return {
+        x: kickStandX,
+        groundY: launchGroundY,
+        dust: 0,
+        pose: {
+          lean: 0.16,
+          bobY: 0,
+          frontLeg: { thigh: -0.72, knee: 0.78 },
+          backLeg: { thigh: 0.2, knee: 0.1 },
+          frontArm: { upper: -0.7, elbow: 0.5 },
+          backArm: { upper: 0.68, elbow: 0.45 },
+        },
+      };
+    }
+
+    // Kick whip & follow-through (0 < t <= 0.48s), then relaxed watch pose
+    const kickP = Math.min(1, state.t / 0.26);
+    const relaxP = Math.max(0, Math.min(1, (state.t - 0.28) / 0.5));
+    const kickTargetThigh = Math.min(1.18, 0.88 + (state.angle / 85) * 0.34);
+
+    if (state.t < 0.28) {
+      return {
+        x: kickStandX + kickP * 4,
+        groundY: launchGroundY,
+        dust: 0,
+        pose: {
+          lean: lerp(0.16, -0.18, kickP),
+          bobY: lerp(0, -1.5, kickP),
+          frontLeg: { thigh: lerp(-0.72, kickTargetThigh, kickP), knee: lerp(0.78, 0.12, kickP) },
+          backLeg: { thigh: lerp(0.2, -0.24, kickP), knee: lerp(0.1, 0.16, kickP) },
+          frontArm: { upper: lerp(-0.7, -0.88, kickP), elbow: 0.35 },
+          backArm: { upper: lerp(0.68, 0.85, kickP), elbow: 0.35 },
+        },
+      };
+    }
+
+    return {
+      x: kickStandX + 4,
+      groundY: launchGroundY,
+      dust: 0,
+      pose: {
+        lean: lerp(-0.18, 0.02, relaxP),
+        bobY: lerp(-1.5, 0, relaxP),
+        frontLeg: { thigh: lerp(kickTargetThigh, 0.14, relaxP), knee: lerp(0.12, 0.06, relaxP) },
+        backLeg: { thigh: lerp(-0.24, -0.12, relaxP), knee: lerp(0.16, 0.06, relaxP) },
+        frontArm: { upper: lerp(-0.88, 0.15, relaxP), elbow: lerp(0.35, 0.25, relaxP) },
+        backArm: { upper: lerp(0.85, -0.18, relaxP), elbow: lerp(0.35, 0.2, relaxP) },
+      },
+    };
+  }
+
+  function drawKickBurst(x, y, t) {
+    if (t <= 0 || t > 0.3) return;
+    const p = t / 0.3;
+    const radius = 14 + p * 34;
+    const alpha = (1 - p) * 0.85;
+    ctx.save();
+    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+    ctx.lineWidth = 3 * (1 - p * 0.5);
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Small radiating action lines
+    ctx.strokeStyle = `rgba(251, 146, 60, ${alpha})`;
+    ctx.lineWidth = 2.2;
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 + 0.3;
+      const r1 = 10 + p * 18;
+      const r2 = r1 + 9 * (1 - p * 0.4);
+      ctx.beginPath();
+      ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+      ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2);
+      ctx.stroke();
     }
     ctx.restore();
   }
@@ -198,93 +819,118 @@
   function draw() {
     ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-    // Subtle canvas background
-    ctx.fillStyle = "#fcfdff";
-    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
-
-    const padLeft = 64;
-    const padRight = 38;
-    const padTop = 36;
-    const padBottom = 52;
+    const padLeft = 108; // Extra runway on the left so the player sprints in cleanly
+    const padRight = 46;
+    const padTop = 44;
+    const padBottom = 56;
     const plotW = LOGICAL_W - padLeft - padRight;
     const plotH = LOGICAL_H - padTop - padBottom;
 
-    // Fit full trajectory with generous margin (keep at least 10 m on each axis)
-    const maxWorldX = Math.max(12, metrics.range * 1.15);
-    const maxWorldY = Math.max(10, metrics.maxHeight * 1.28);
+    // Fit full trajectory with nice headroom
+    const maxWorldX = Math.max(12, metrics.range * 1.16);
+    const maxWorldY = Math.max(8, metrics.maxHeight * 1.48);
 
     const toX = (wx) => padLeft + (wx / maxWorldX) * plotW;
     const toY = (wy) => padTop + plotH - (wy / maxWorldY) * plotH;
+    const groundY = toY(0);
 
-    // Grid lines
+    // 1. Real-life sky, clouds, hills, stadium pitch
+    drawEnvironment(groundY, padLeft, plotW, padTop, plotH);
+
+    // 2. Subtle physics coordinate grid overlay
     const xStep = pickNiceStep(maxWorldX, 7);
     const yStep = pickNiceStep(maxWorldY, 5);
 
     ctx.save();
-    ctx.strokeStyle = "#e2e8f0";
+    ctx.strokeStyle = "rgba(30, 64, 175, 0.08)";
     ctx.lineWidth = 1;
-    ctx.font = "500 11px 'JetBrains Mono', ui-monospace, monospace";
-    ctx.fillStyle = "#64748b";
+    ctx.font = "600 11px 'JetBrains Mono', ui-monospace, monospace";
 
     for (let x = 0; x <= maxWorldX; x += xStep) {
       const cx = toX(x);
       ctx.beginPath();
       ctx.moveTo(cx, padTop);
-      ctx.lineTo(cx, padTop + plotH);
+      ctx.lineTo(cx, groundY);
       ctx.stroke();
+
+      // Tiny white yard tick on turf edge
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.7)";
+      ctx.beginPath();
+      ctx.moveTo(cx, groundY);
+      ctx.lineTo(cx, groundY + 6);
+      ctx.stroke();
+      ctx.strokeStyle = "rgba(30, 64, 175, 0.08)";
+
+      ctx.fillStyle = "rgba(248, 250, 252, 0.9)";
       ctx.textAlign = "center";
-      ctx.fillText(`${Math.round(x)}`, cx, padTop + plotH + 18);
+      ctx.fillText(`${Math.round(x)}`, cx, groundY + 30);
     }
 
     for (let y = 0; y <= maxWorldY; y += yStep) {
       const cy = toY(y);
-      ctx.beginPath();
-      ctx.moveTo(padLeft, cy);
-      ctx.lineTo(padLeft + plotW, cy);
-      ctx.stroke();
+      if (y > 0) {
+        ctx.beginPath();
+        ctx.moveTo(padLeft, cy);
+        ctx.lineTo(padLeft + plotW, cy);
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#334155";
       ctx.textAlign = "right";
       ctx.fillText(`${Math.round(y)}`, padLeft - 10, cy + 4);
     }
 
     // Axis titles
-    ctx.fillStyle = "#475569";
+    ctx.fillStyle = "rgba(241, 245, 249, 0.92)";
     ctx.font = "600 12px 'Inter', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("Horizontal distance x (m)", padLeft + plotW / 2, LOGICAL_H - 12);
+    ctx.fillText("Horizontal distance x (m)", padLeft + plotW / 2, LOGICAL_H - 10);
 
     ctx.save();
-    ctx.translate(18, padTop + plotH / 2);
+    ctx.translate(22, padTop + plotH / 2);
     ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = "#334155";
     ctx.fillText("Height y (m)", 0, 0);
     ctx.restore();
     ctx.restore();
 
-    // Ground strip
-    const groundY = toY(0);
-    ctx.fillStyle = "#e2e8f0";
-    ctx.fillRect(padLeft - 24, groundY, plotW + 34, 8);
-    ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(padLeft - 24, groundY);
-    ctx.lineTo(padLeft + plotW + 10, groundY);
-    ctx.stroke();
-
-    // Ledge / launch platform if y0 > 0
+    // 3. Elevated grassy hillside when y0 > 0
+    const launchX = toX(0);
+    const launchY = toY(state.y0);
     if (state.y0 > 0) {
-      const ledgeTop = toY(state.y0);
-      ctx.fillStyle = "#cbd5e1";
-      ctx.fillRect(padLeft - 24, ledgeTop, 24, groundY - ledgeTop);
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 2;
-      ctx.strokeRect(padLeft - 24, ledgeTop, 24, groundY - ledgeTop);
+      drawHillsidePlatform(groundY, launchX, launchY);
     }
 
-    // Predicted full trajectory (dashed)
+    // 4. Angle arc indicator at kick spot (θ)
+    if (state.angle > 0) {
+      ctx.save();
+      const arcR = 32;
+      const rad = (state.angle * Math.PI) / 180;
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.4)";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(launchX, launchY);
+      ctx.lineTo(launchX + arcR + 14, launchY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.strokeStyle = "#ea580c";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.arc(launchX, launchY, arcR, -rad, 0);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 10.5px 'JetBrains Mono', ui-monospace, monospace";
+      ctx.fillText(`${state.angle}°`, launchX + arcR + 6, launchY - 6);
+      ctx.restore();
+    }
+
+    // 5. Predicted full trajectory (dashed blue curve)
     ctx.save();
-    ctx.strokeStyle = "#93c5fd";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = "rgba(37, 99, 235, 0.62)";
+    ctx.lineWidth = 2.4;
+    ctx.setLineDash([7, 6]);
     ctx.beginPath();
     const samples = 90;
     for (let i = 0; i <= samples; i++) {
@@ -297,11 +943,12 @@
     ctx.stroke();
     ctx.restore();
 
-    // Traveled trajectory (solid)
+    // 6. Traveled trajectory (solid blue curve)
     const inst = getInstantState(state.t);
     ctx.save();
     ctx.strokeStyle = "#2563eb";
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = 3.5;
+    ctx.lineCap = "round";
     ctx.beginPath();
     const trailSteps = 60;
     for (let i = 0; i <= trailSteps; i++) {
@@ -314,12 +961,13 @@
     ctx.stroke();
     ctx.restore();
 
-    // Apex marker (H_max)
+    // 7. Apex marker (Hmax)
     if (state.angle > 0) {
       const ax = toX(metrics.peakX);
       const ay = toY(metrics.maxHeight);
       ctx.save();
-      ctx.strokeStyle = "rgba(5, 150, 105, 0.45)";
+      ctx.strokeStyle = "rgba(5, 150, 105, 0.6)";
+      ctx.lineWidth = 1.6;
       ctx.setLineDash([4, 4]);
       ctx.beginPath();
       ctx.moveTo(ax, ay);
@@ -328,78 +976,87 @@
       ctx.setLineDash([]);
 
       ctx.fillStyle = "#059669";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(ax, ay, 4.5, 0, Math.PI * 2);
+      ctx.arc(ax, ay, 5, 0, Math.PI * 2);
       ctx.fill();
+      ctx.stroke();
+      ctx.restore();
 
-      ctx.font = "600 11px 'JetBrains Mono', ui-monospace, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText(`Hmax ${metrics.maxHeight.toFixed(1)}m`, ax, Math.max(18, ay - 10));
+      drawPillLabel(`Hmax = ${metrics.maxHeight.toFixed(1)} m`, ax, Math.max(24, ay - 18), "#047857");
+    }
+
+    // 8. Landing training cone & range label
+    const landX = toX(metrics.range);
+    drawTrainingCone(landX, groundY);
+    drawPillLabel(`R = ${metrics.range.toFixed(1)} m`, landX, groundY + 46, "#1d4ed8", "rgba(255, 255, 255, 0.94)");
+
+    // 9. Running / kicking soccer player
+    const playerData = computePlayerPose(launchX, launchY);
+    if (state.phase === "runup") {
+      drawDustPuff(playerData.x - 10, playerData.groundY, (playerData.dust * 2.2) % 1, 0.9);
+    }
+    drawSoccerPlayer(playerData.x, playerData.groundY, playerData.pose);
+
+    // 10. Ball ground shadow (shrinks & fades as the ball rises)
+    const ballRadius = 10.5;
+    const ballX = toX(inst.x);
+    const groundLift = Math.max(0, 1 - inst.y / 1.8) * (ballRadius * 0.72);
+    const ballY = toY(inst.y) - groundLift;
+    const heightRatio = Math.min(1, inst.y / Math.max(5, metrics.maxHeight * 1.15));
+    const shadowAlpha = 0.32 * (1 - heightRatio * 0.72);
+    const shadowRx = ballRadius * (1.15 - heightRatio * 0.45);
+    ctx.save();
+    ctx.fillStyle = `rgba(15, 23, 42, ${shadowAlpha})`;
+    ctx.beginPath();
+    ctx.ellipse(ballX, groundY + 1.5, shadowRx, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Subtle vertical height guide line beneath the flying ball
+    if (inst.y > 0.3) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.16)";
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(ballX, ballY + ballRadius);
+      ctx.lineTo(ballX, groundY);
+      ctx.stroke();
       ctx.restore();
     }
 
-    // Landing marker (Range)
-    const landX = toX(metrics.range);
-    ctx.save();
-    ctx.fillStyle = "#1d4ed8";
-    ctx.beginPath();
-    ctx.arc(landX, groundY, 4.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.font = "600 11px 'JetBrains Mono', ui-monospace, monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(`R = ${metrics.range.toFixed(1)}m`, landX, groundY + 34);
-    ctx.restore();
-
-    // Projectile current coordinates
-    const ballX = toX(inst.x);
-    const ballY = toY(inst.y);
-
-    // Drop guide lines to axes
-    ctx.save();
-    ctx.strokeStyle = "rgba(15, 23, 42, 0.14)";
-    ctx.lineWidth = 1;
-    ctx.setLineDash([3, 4]);
-    ctx.beginPath();
-    ctx.moveTo(ballX, ballY);
-    ctx.lineTo(ballX, groundY);
-    ctx.stroke();
-    ctx.restore();
-
-    // Velocity vector arrows (optional)
-    if (state.showVectors) {
-      const vecScale = 2.4;
-      const vxEnd = ballX + inst.vx * vecScale;
-      const vyEnd = ballY - inst.vy * vecScale;
-      drawArrow(ballX, ballY, vxEnd, ballY, "#2563eb", 2.2, "vₓ");
-      drawArrow(ballX, ballY, ballX, vyEnd, "#ea580c", 2.2, "vᵧ");
-      drawArrow(ballX, ballY, vxEnd, vyEnd, "#0f172a", 2.5, "v");
+    // Brief kick impact burst right after t = 0
+    if (state.phase !== "runup" && state.t > 0 && state.t < 0.3) {
+      drawKickBurst(launchX, launchY - ballRadius * 0.72, state.t);
     }
 
-    // Projectile sphere
-    ctx.save();
-    ctx.fillStyle = "#ea580c";
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(ballX, ballY, 9, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    // Brief landing puff
+    if (state.phase === "landed") {
+      drawDustPuff(landX, groundY, Math.min(0.85, (state.ambientClock % 1.2) / 1.2) * 0.45 + 0.2, 0.75);
+    }
 
-    // Corner legend
-    ctx.save();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
-    const lx = LOGICAL_W - 210;
-    const ly = 14;
-    ctx.fillRect(lx, ly, 188, 28);
-    ctx.strokeRect(lx, ly, 188, 28);
-    ctx.font = "600 11px 'JetBrains Mono', ui-monospace, monospace";
-    ctx.fillStyle = "#0f172a";
-    ctx.textAlign = "left";
-    ctx.fillText(`t = ${inst.t.toFixed(2)}s  |  g = ${state.g.toFixed(1)} m/s²`, lx + 10, ly + 18);
-    ctx.restore();
+    // 11. Velocity vector arrows (kept crisp above pitch/sky)
+    if (state.showVectors) {
+      const vecScale = 2.55;
+      const vxEnd = ballX + inst.vx * vecScale;
+      const vyEnd = ballY - inst.vy * vecScale;
+      drawArrow(ballX, ballY, vxEnd, ballY, "#2563eb", 2.4, "vₓ");
+      drawArrow(ballX, ballY, ballX, vyEnd, "#ea580c", 2.4, "vᵧ");
+      drawArrow(ballX, ballY, vxEnd, vyEnd, "#0f172a", 2.7, "v");
+    }
+
+    // 12. Spinning realistic soccer ball
+    const ballSpin = inst.t * (metrics.v0x * 0.55);
+    drawSoccerBall(ballX, ballY, ballRadius, ballSpin);
+
+    // 13. Top-right live status pill
+    const statusText =
+      state.phase === "runup"
+        ? `Run-up  |  g = ${state.g.toFixed(1)} m/s²`
+        : `t = ${inst.t.toFixed(2)}s  |  g = ${state.g.toFixed(1)} m/s²`;
+    drawPillLabel(statusText, LOGICAL_W - 18, 22, "#0f172a", "rgba(255, 255, 255, 0.92)", "right");
   }
 
   function render() {
@@ -416,12 +1073,27 @@
     if (state.lastFrameTs === null) {
       state.lastFrameTs = ts;
     }
-    const dt = Math.min(0.05, (ts - state.lastFrameTs) / 1000) * state.speed;
+    const dtReal = Math.min(0.05, (ts - state.lastFrameTs) / 1000);
+    const dt = dtReal * state.speed;
     state.lastFrameTs = ts;
-    state.t += dt;
+    state.ambientClock += dt;
 
+    if (state.phase === "runup") {
+      state.runupProgress += dt / RUNUP_DURATION;
+      if (state.runupProgress >= 1) {
+        state.runupProgress = 1;
+        state.phase = "flight";
+        state.t = 0.001; // Trigger crisp impact burst immediately
+      }
+      render();
+      requestAnimationFrame(tick);
+      return;
+    }
+
+    state.t += dt;
     if (state.t >= metrics.totalTime) {
       state.t = metrics.totalTime;
+      state.phase = "landed";
       state.playing = false;
       state.lastFrameTs = null;
       render();
@@ -439,9 +1111,16 @@
       render();
       return;
     }
-    if (state.t >= metrics.totalTime) {
+
+    // Start from the sprint run-up when playing from the beginning or replaying
+    if (state.phase === "ready" || state.phase === "landed" || state.t >= metrics.totalTime || state.t === 0) {
       state.t = 0;
+      state.runupProgress = 0;
+      state.phase = "runup";
+    } else {
+      state.phase = "flight";
     }
+
     state.playing = true;
     state.lastFrameTs = null;
     if (!hasTrackedPlay) {
@@ -455,6 +1134,8 @@
   function resetTime() {
     state.playing = false;
     state.t = 0;
+    state.runupProgress = 0;
+    state.phase = "ready";
     state.lastFrameTs = null;
     render();
   }
@@ -466,6 +1147,8 @@
     state.g = Number(gravitySelect.value);
     metrics = computeMetrics(state);
     state.t = 0;
+    state.runupProgress = 0;
+    state.phase = "ready";
     state.playing = false;
     state.lastFrameTs = null;
     render();
@@ -488,6 +1171,7 @@
     state.playing = false;
     state.lastFrameTs = null;
     state.t = Math.min(metrics.totalTime, Number(timeScrubber.value));
+    state.phase = state.t === 0 ? "ready" : state.t >= metrics.totalTime ? "landed" : "flight";
     render();
   });
 

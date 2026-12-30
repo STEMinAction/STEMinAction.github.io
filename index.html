@@ -87,7 +87,7 @@
               <span class="badge badge-slate">Kinematics</span>
               <span class="badge badge-mono">P1-KIN-01</span>
             </div>
-            <h2>Projectile Launch from a Ledge</h2>
+            <h2>Soccer Free Kick Across the Pitch</h2>
           </div>
           <button type="button" id="copyLinkBtn" class="btn btn-ghost btn-sm" title="Copy direct link to this problem">
             Copy Link
@@ -96,14 +96,14 @@
 
         <article class="problem-prompt">
           <p>
-            A robotics club launches a small test ball from a ledge <strong>15 m</strong> above level ground
-            at a speed of <strong>20 m/s</strong> and an angle of <strong>30&deg;</strong> above the horizontal.
+            During a match, a soccer player sprints up and kicks a ball from level ground at a speed of
+            <strong>20 m/s</strong> and an angle of <strong>30&deg;</strong> above the horizontal.
             Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
           </p>
           <p class="prompt-question">
-            <strong>Find:</strong> (a) the maximum height above the ground, (b) the total time in the air,
-            and (c) the horizontal distance from the base of the ledge to where the ball lands.
-            <em>Then adjust the sliders below to test your intuition!</em>
+            <strong>Find:</strong> (a) the maximum height the ball reaches, (b) the total time in the air,
+            and (c) the horizontal distance where the ball lands.
+            <em>Then tweak the sliders to kick from a hillside or even on the Moon!</em>
           </p>
         </article>
 
@@ -111,7 +111,7 @@
         <div class="sim-workspace">
           <div class="stage-card">
             <div class="canvas-wrap">
-              <canvas id="simCanvas" width="900" height="440" aria-label="Interactive projectile motion animation"></canvas>
+              <canvas id="simCanvas" width="900" height="440" aria-label="Interactive soccer player kicking a ball projectile motion animation"></canvas>
             </div>
 
             <!-- Playback Controls -->
@@ -142,8 +142,8 @@
             <!-- Timeline Scrubber -->
             <div class="scrubber-row">
               <label for="timeScrubber" class="mono-label">t = <span id="timeReadout">0.00</span> s</label>
-              <input type="range" id="timeScrubber" min="0" max="3" step="0.01" value="0" aria-label="Simulation time scrubber" />
-              <span class="mono-label muted" id="totalTimeScrubberLabel">3.00 s</span>
+              <input type="range" id="timeScrubber" min="0" max="2" step="0.01" value="0" aria-label="Simulation time scrubber" />
+              <span class="mono-label muted" id="totalTimeScrubberLabel">2.00 s</span>
             </div>
 
             <!-- Live Instantaneous Readouts -->
@@ -154,7 +154,7 @@
               </div>
               <div class="telemetry-item">
                 <span class="telemetry-label">y(t)</span>
-                <span class="telemetry-value color-orange" id="liveY">15.0 m</span>
+                <span class="telemetry-value color-orange" id="liveY">0.0 m</span>
               </div>
               <div class="telemetry-item">
                 <span class="telemetry-label">vₓ (const)</span>
@@ -197,9 +197,9 @@
             <div class="slider-group">
               <div class="slider-label-row">
                 <label for="y0Slider">Launch Height (y₀)</label>
-                <span class="mono-pill" id="y0Val">15 m</span>
+                <span class="mono-pill" id="y0Val">0 m</span>
               </div>
-              <input type="range" id="y0Slider" min="0" max="25" step="1" value="15" />
+              <input type="range" id="y0Slider" min="0" max="25" step="1" value="0" />
             </div>
 
             <div class="slider-group">
@@ -221,24 +221,24 @@
             <div class="predictions-grid">
               <div class="pred-box">
                 <span class="pred-label">Max Height (H<sub>max</sub>)</span>
-                <span class="pred-value color-green" id="predMaxH">20.0 m</span>
+                <span class="pred-value color-green" id="predMaxH">5.0 m</span>
                 <span class="pred-sub" id="predPeakT">at t = 1.00 s</span>
               </div>
               <div class="pred-box">
                 <span class="pred-label">Flight Time (T)</span>
-                <span class="pred-value" id="predTime">3.00 s</span>
-                <span class="pred-sub" id="predImpactV">v = 26.5 m/s</span>
+                <span class="pred-value" id="predTime">2.00 s</span>
+                <span class="pred-sub" id="predImpactV">impact |v| = 20.0 m/s</span>
               </div>
               <div class="pred-box pred-wide">
                 <span class="pred-label">Horizontal Range (R)</span>
-                <span class="pred-value color-blue" id="predRange">52.0 m</span>
+                <span class="pred-value color-blue" id="predRange">34.6 m</span>
                 <span class="pred-sub" id="predCompSummary">v₀ₓ = 17.3 m/s · v₀ᵧ = 10.0 m/s</span>
               </div>
             </div>
 
             <div class="equation-box" aria-label="Live substituted kinematic equations">
               <div class="eq-line" id="eqX">x(t) = 17.3t</div>
-              <div class="eq-line" id="eqY">y(t) = 15 + 10.0t − 5.0t²</div>
+              <div class="eq-line" id="eqY">y(t) = 10.0t − 5.0t²</div>
             </div>
           </aside>
         </div>
@@ -271,18 +271,18 @@
               <p><strong>2. Maximum height (where vᵧ = 0):</strong></p>
               <p class="mono-block">
                 0 = v₀ᵧ − g·t<sub>peak</sub> → t<sub>peak</sub> = 10 / 10 = 1.0 s<br />
-                H<sub>max</sub> = 15 + 10(1) − ½(10)(1)² = <strong>20.0 m</strong>
+                H<sub>max</sub> = 0 + 10(1) − ½(10)(1)² = <strong>5.0 m</strong>
               </p>
 
               <p><strong>3. Total flight time (when y = 0):</strong></p>
               <p class="mono-block">
-                0 = 15 + 10T − 5T² → T² − 2T − 3 = 0<br />
-                (T − 3)(T + 1) = 0 → <strong>T = 3.0 s</strong>
+                0 = 10T − 5T² → 5T(2 − T) = 0<br />
+                Ignoring T = 0 (launch) → <strong>T = 2.0 s</strong>
               </p>
 
               <p><strong>4. Horizontal range:</strong></p>
               <p class="mono-block">
-                R = v₀ₓ · T = 17.32 × 3.0 = 30√3 ≈ <strong>52.0 m</strong>
+                R = v₀ₓ · T = 17.32 × 2.0 = 20√3 ≈ <strong>34.6 m</strong>
               </p>
             </div>
           </details>
@@ -312,8 +312,8 @@
               <span class="badge badge-blue">AP Physics 1</span>
               <span class="status-dot live">Live</span>
             </div>
-            <h3>Projectile Launch from a Ledge</h3>
-            <p>Explore horizontal vs. vertical motion, velocity vectors, and parabolic trajectories with live equations.</p>
+            <h3>Soccer Free Kick Across the Pitch</h3>
+            <p>Watch a player sprint in and kick a ball while live velocity vectors and parabolic equations update in real time.</p>
             <span class="card-code">P1-KIN-01</span>
           </a>
 
