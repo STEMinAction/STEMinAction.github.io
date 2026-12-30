@@ -234,6 +234,85 @@ a {
   padding: 2rem 0 3.5rem;
 }
 
+.problem-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.15rem;
+}
+
+.prob-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.52rem 0.85rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+
+.prob-tab:hover {
+  border-color: var(--blue);
+  color: var(--ink);
+}
+
+.prob-tab.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.tab-code {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.12rem 0.42rem;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.prob-tab.active .tab-code {
+  background: rgba(255, 255, 255, 0.16);
+  color: #93c5fd;
+}
+
+.alt-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.alt-actions[hidden] {
+  display: none;
+}
+
+.alt-pill {
+  padding: 0.36rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--blue);
+  background: var(--blue-soft);
+  color: var(--blue-dark);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.alt-pill:hover,
+.alt-pill.active {
+  background: var(--blue);
+  color: #ffffff;
+}
+
 .problem-header {
   display: flex;
   align-items: flex-end;

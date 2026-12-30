@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -80,14 +80,34 @@
     <!-- Featured Interactive Simulation -->
     <section id="p1-kin-01" class="sim-section">
       <div class="container">
+        <!-- Problem Switcher -->
+        <div class="problem-switcher" role="tablist" aria-label="Choose an AP Physics kinematics problem">
+          <button type="button" class="prob-tab active" data-problem="P1-KIN-01" role="tab" aria-selected="true">
+            <span class="tab-code">P1-KIN-01</span>
+            <span class="tab-name">Find H, T &amp; R</span>
+          </button>
+          <button type="button" class="prob-tab" data-problem="P1-KIN-02" role="tab" aria-selected="false">
+            <span class="tab-code">P1-KIN-02</span>
+            <span class="tab-name">Find Speed (v₀)</span>
+          </button>
+          <button type="button" class="prob-tab" data-problem="P1-KIN-03" role="tab" aria-selected="false">
+            <span class="tab-code">P1-KIN-03</span>
+            <span class="tab-name">Find Angle (θ)</span>
+          </button>
+          <button type="button" class="prob-tab" data-problem="P1-KIN-04" role="tab" aria-selected="false">
+            <span class="tab-code">P1-KIN-04</span>
+            <span class="tab-name">Hillside Kick</span>
+          </button>
+        </div>
+
         <div class="problem-header">
           <div>
             <div class="badge-row">
               <span class="badge badge-blue">AP Physics 1</span>
               <span class="badge badge-slate">Kinematics</span>
-              <span class="badge badge-mono">P1-KIN-01</span>
+              <span class="badge badge-mono" id="problemCodeBadge">P1-KIN-01</span>
             </div>
-            <h2>Soccer Free Kick Across the Pitch</h2>
+            <h2 id="problemTitle">Soccer Free Kick Across the Pitch</h2>
           </div>
           <button type="button" id="copyLinkBtn" class="btn btn-ghost btn-sm" title="Copy direct link to this problem">
             Copy Link
@@ -95,16 +115,19 @@
         </div>
 
         <article class="problem-prompt">
-          <p>
-            During a match, a soccer player sprints up and kicks a ball from level ground at a speed of
-            <strong>20 m/s</strong> and an angle of <strong>30&deg;</strong> above the horizontal.
-            Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
-          </p>
-          <p class="prompt-question">
-            <strong>Find:</strong> (a) the maximum height the ball reaches, (b) the total time in the air,
-            and (c) the horizontal distance where the ball lands.
-            <em>Then tweak the sliders to kick from a hillside or even on the Moon!</em>
-          </p>
+          <div id="problemPromptBody">
+            <p>
+              During a match, a soccer player sprints up and kicks a ball from level ground at a speed of
+              <strong>20 m/s</strong> and an angle of <strong>30&deg;</strong> above the horizontal.
+              Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+            </p>
+            <p class="prompt-question">
+              <strong>Find:</strong> (a) the maximum height the ball reaches, (b) the total time in the air,
+              and (c) the horizontal distance where the ball lands.
+              <em>Then tweak the sliders to kick from a hillside or even on the Moon!</em>
+            </p>
+          </div>
+          <div class="alt-actions" id="altActions" hidden></div>
         </article>
 
         <!-- Simulation Stage -->
@@ -256,44 +279,16 @@
         <div class="below-sim-grid">
           <div class="info-card">
             <h3>Quick Check (Before You Check the Solution)</h3>
-            <p class="quiz-prompt">
+            <p class="quiz-prompt" id="quizPrompt">
               At the very <strong>highest point</strong> of the ball&rsquo;s flight in P1-KIN-01, what is its speed?
             </p>
-            <div class="quiz-options" id="quizOptions">
-              <button type="button" class="quiz-btn" data-correct="false">0 m/s</button>
-              <button type="button" class="quiz-btn" data-correct="false">10.0 m/s</button>
-              <button type="button" class="quiz-btn" data-correct="true">17.3 m/s</button>
-              <button type="button" class="quiz-btn" data-correct="false">20.0 m/s</button>
-            </div>
+            <div class="quiz-options" id="quizOptions"></div>
             <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
           </div>
 
           <details class="info-card solution-details" id="solutionDetails">
-            <summary>Show Step-by-Step Solution (P1-KIN-01)</summary>
-            <div class="solution-body">
-              <p><strong>1. Split initial velocity into components:</strong></p>
-              <p class="mono-block">
-                v₀ₓ = 20 cos(30°) = 10√3 ≈ 17.3 m/s<br />
-                v₀ᵧ = 20 sin(30°) = 10.0 m/s
-              </p>
-
-              <p><strong>2. Maximum height (where vᵧ = 0):</strong></p>
-              <p class="mono-block">
-                0 = v₀ᵧ − g·t<sub>peak</sub> → t<sub>peak</sub> = 10 / 10 = 1.0 s<br />
-                H<sub>max</sub> = 0 + 10(1) − ½(10)(1)² = <strong>5.0 m</strong>
-              </p>
-
-              <p><strong>3. Total flight time (when y = 0):</strong></p>
-              <p class="mono-block">
-                0 = 10T − 5T² → 5T(2 − T) = 0<br />
-                Ignoring T = 0 (launch) → <strong>T = 2.0 s</strong>
-              </p>
-
-              <p><strong>4. Horizontal range:</strong></p>
-              <p class="mono-block">
-                R = v₀ₓ · T = 17.32 × 2.0 = 20√3 ≈ <strong>34.6 m</strong>
-              </p>
-            </div>
+            <summary id="solutionSummary">Show Step-by-Step Solution (P1-KIN-01)</summary>
+            <div class="solution-body" id="solutionBody"></div>
           </details>
         </div>
       </div>
@@ -316,14 +311,44 @@
         </div>
 
         <div class="card-grid" id="problemGrid">
-          <a href="#p1-kin-01" class="problem-card live" data-course="physics">
+          <a href="#p1-kin-01" class="problem-card live" data-course="physics" data-load-problem="P1-KIN-01">
             <div class="card-top">
               <span class="badge badge-blue">AP Physics 1</span>
               <span class="status-dot live">Live</span>
             </div>
-            <h3>Soccer Free Kick Across the Pitch</h3>
+            <h3>Soccer Free Kick (Find H, T &amp; R)</h3>
             <p>Watch a player sprint in and kick a ball while live velocity vectors and parabolic equations update in real time.</p>
             <span class="card-code">P1-KIN-01</span>
+          </a>
+
+          <a href="#p1-kin-02" class="problem-card live" data-course="physics" data-load-problem="P1-KIN-02">
+            <div class="card-top">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="status-dot live">Live</span>
+            </div>
+            <h3>Hit the Target (Find Speed v₀)</h3>
+            <p>Given a fixed goal distance of 40 m and launch angle 45°, solve for the exact kick speed required.</p>
+            <span class="card-code">P1-KIN-02</span>
+          </a>
+
+          <a href="#p1-kin-03" class="problem-card live" data-course="physics" data-load-problem="P1-KIN-03">
+            <div class="card-top">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="status-dot live">Live</span>
+            </div>
+            <h3>Same Range, Two Angles (Find θ)</h3>
+            <p>Kick at 25 m/s to reach 60 m — compare the low drive (36.9°) and high lob (53.1°) hitting the exact same spot.</p>
+            <span class="card-code">P1-KIN-03</span>
+          </a>
+
+          <a href="#p1-kin-04" class="problem-card live" data-course="physics" data-load-problem="P1-KIN-04">
+            <div class="card-top">
+              <span class="badge badge-blue">AP Physics 1</span>
+              <span class="status-dot live">Live</span>
+            </div>
+            <h3>Hillside Kick (Elevated Launch)</h3>
+            <p>Launch from 15 m above the pitch and solve the quadratic for total flight time and horizontal range.</p>
+            <span class="card-code">P1-KIN-04</span>
           </a>
 
           <div class="problem-card soon" data-course="physics">
@@ -413,6 +438,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=10"></script>
+  <script src="app.js?v=11"></script>
 </body>
 </html>

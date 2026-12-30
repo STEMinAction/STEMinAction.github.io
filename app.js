@@ -50,8 +50,211 @@
   const eqX = document.getElementById("eqX");
   const eqY = document.getElementById("eqY");
 
-  // Simulation state (default matches problem P1-KIN-01: soccer free kick)
-  const DEFAULT_PARAMS = { v0: 20, angle: 30, y0: 0, g: 10 };
+  // Problem Bank (4 original AP Physics 1 projectile variations)
+  const PROBLEMS = {
+    "P1-KIN-01": {
+      code: "P1-KIN-01",
+      title: "Soccer Free Kick Across the Pitch",
+      params: { v0: 20, angle: 30, y0: 0, g: 10 },
+      promptHTML: `
+        <p>
+          During a match, a soccer player sprints up and kicks a ball from level ground at a speed of
+          <strong>20 m/s</strong> and an angle of <strong>30&deg;</strong> above the horizontal.
+          Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+        </p>
+        <p class="prompt-question">
+          <strong>Find:</strong> (a) the maximum height the ball reaches, (b) the total time in the air,
+          and (c) the horizontal distance where the ball lands.
+        </p>
+      `,
+      altPresets: [],
+      quiz: {
+        promptHTML: `At the very <strong>highest point</strong> of the ball&rsquo;s flight in P1-KIN-01, what is its speed?`,
+        options: [
+          { label: "0 m/s", correct: false },
+          { label: "10.0 m/s", correct: false },
+          { label: "17.3 m/s", correct: true },
+          { label: "20.0 m/s", correct: false },
+        ],
+        correctMsg: "Correct! vᵧ hits 0 at the peak, but horizontal velocity vₓ = 20 cos(30°) ≈ 17.3 m/s never stops.",
+        wrongMsg: "Not quite! At the peak only the vertical component vᵧ is 0 — horizontal velocity vₓ stays constant.",
+      },
+      solutionHTML: `
+        <p><strong>1. Split initial velocity into components:</strong></p>
+        <p class="mono-block">
+          v₀ₓ = 20 cos(30°) = 10√3 ≈ 17.3 m/s<br />
+          v₀ᵧ = 20 sin(30°) = 10.0 m/s
+        </p>
+        <p><strong>2. Maximum height (where vᵧ = 0):</strong></p>
+        <p class="mono-block">
+          0 = v₀ᵧ − g·t<sub>peak</sub> → t<sub>peak</sub> = 10 / 10 = 1.0 s<br />
+          H<sub>max</sub> = 0 + 10(1) − ½(10)(1)² = <strong>5.0 m</strong>
+        </p>
+        <p><strong>3. Total flight time (when y = 0):</strong></p>
+        <p class="mono-block">
+          0 = 10T − 5T² → 5T(2 − T) = 0<br />
+          Ignoring T = 0 (launch) → <strong>T = 2.0 s</strong>
+        </p>
+        <p><strong>4. Horizontal range:</strong></p>
+        <p class="mono-block">
+          R = v₀ₓ · T = 17.32 × 2.0 = 20√3 ≈ <strong>34.6 m</strong>
+        </p>
+      `,
+    },
+    "P1-KIN-02": {
+      code: "P1-KIN-02",
+      title: "Hit the Target — Find Launch Speed (v₀)",
+      params: { v0: 20, angle: 45, y0: 0, g: 10 },
+      promptHTML: `
+        <p>
+          A striker wants to drop a free kick into the back of a goal <strong>40 m</strong> away on level ground.
+          She strikes the ball at an optimal angle of <strong>45&deg;</strong> above the horizontal.
+          Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+        </p>
+        <p class="prompt-question">
+          <strong>Find:</strong> (a) the required initial speed <strong>v₀</strong>, and (b) the total time in the air.
+        </p>
+      `,
+      altPresets: [
+        { label: "Too Weak (15 m/s)", params: { v0: 15, angle: 45, y0: 0, g: 10 } },
+        { label: "Exact Answer (20 m/s)", params: { v0: 20, angle: 45, y0: 0, g: 10 }, active: true },
+        { label: "Too Strong (25 m/s)", params: { v0: 25, angle: 45, y0: 0, g: 10 } },
+      ],
+      quiz: {
+        promptHTML: `For a kick at <strong>45&deg;</strong> on level ground (g = 10 m/s&sup2;), what speed v₀ reaches <strong>R = 40 m</strong>?`,
+        options: [
+          { label: "10 m/s", correct: false },
+          { label: "14.1 m/s", correct: false },
+          { label: "20 m/s", correct: true },
+          { label: "40 m/s", correct: false },
+        ],
+        correctMsg: "Spot on! R = v₀² sin(2θ)/g → 40 = v₀²(1)/10 → v₀² = 400 → v₀ = 20 m/s.",
+        wrongMsg: "Hint: Use the level-ground range formula R = v₀² sin(2θ) / g with sin(90°) = 1.",
+      },
+      solutionHTML: `
+        <p><strong>1. Use the level-ground range formula:</strong></p>
+        <p class="mono-block">
+          R = (v₀² · sin 2θ) / g
+        </p>
+        <p><strong>2. Plug in R = 40 m, θ = 45° (so 2θ = 90° and sin 90° = 1):</strong></p>
+        <p class="mono-block">
+          40 = (v₀² · 1) / 10<br />
+          v₀² = 400 → <strong>v₀ = 20 m/s</strong>
+        </p>
+        <p><strong>3. Find the total flight time:</strong></p>
+        <p class="mono-block">
+          v₀ᵧ = 20 sin(45°) ≈ 14.14 m/s<br />
+          T = 2v₀ᵧ / g = 28.28 / 10 ≈ <strong>2.83 s</strong>
+        </p>
+        <p><strong>4. Bonus check (max height):</strong></p>
+        <p class="mono-block">
+          H<sub>max</sub> = v₀ᵧ² / (2g) = 200 / 20 = <strong>10.0 m</strong>
+        </p>
+      `,
+    },
+    "P1-KIN-03": {
+      code: "P1-KIN-03",
+      title: "Same Range, Two Angles — Find Launch Angle (θ)",
+      params: { v0: 25, angle: 36.87, y0: 0, g: 10 },
+      promptHTML: `
+        <p>
+          A player kicks a ball across level ground at a fixed speed of <strong>25 m/s</strong> and wants it to land
+          <strong>60 m</strong> away in the back of the goal. Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+        </p>
+        <p class="prompt-question">
+          <strong>Find:</strong> the <strong>two</strong> possible launch angles <strong>θ</strong> that hit the exact same spot!
+          <em>Use the buttons below to compare the low drive vs. the high lob.</em>
+        </p>
+      `,
+      altPresets: [
+        { label: "Low Drive (36.9° · T = 3.0 s)", params: { v0: 25, angle: 36.87, y0: 0, g: 10 }, active: true },
+        { label: "High Lob (53.1° · T = 4.0 s)", params: { v0: 25, angle: 53.13, y0: 0, g: 10 } },
+      ],
+      quiz: {
+        promptHTML: `If <strong>36.9&deg;</strong> lands at 60 m with v₀ = 25 m/s, what other angle lands at the <strong>exact same 60 m</strong>?`,
+        options: [
+          { label: "45.0°", correct: false },
+          { label: "53.1°", correct: true },
+          { label: "60.0°", correct: false },
+          { label: "73.7°", correct: false },
+        ],
+        correctMsg: "Exactly! Complementary angles (θ and 90° − θ) always share the same level-ground range because sin(2θ) is identical!",
+        wrongMsg: "Remember: complementary angles add to 90°! 90° − 36.9° = 53.1° gives the exact same range.",
+      },
+      solutionHTML: `
+        <p><strong>1. Solve the range equation for sin(2θ):</strong></p>
+        <p class="mono-block">
+          R = (v₀² · sin 2θ) / g<br />
+          60 = (625 · sin 2θ) / 10 → sin(2θ) = 600 / 625 = 0.96
+        </p>
+        <p><strong>2. Two angles share sin(2θ) = 0.96 on [0°, 180°]:</strong></p>
+        <p class="mono-block">
+          2θ₁ = arcsin(0.96) ≈ 73.74° → <strong>θ₁ ≈ 36.9°</strong> (3-4-5 triangle)<br />
+          2θ₂ = 180° − 73.74° = 106.26° → <strong>θ₂ ≈ 53.1°</strong> (4-3-5 triangle)
+        </p>
+        <p><strong>3. Compare the two kicks (both hit R = 60.0 m!):</strong></p>
+        <p class="mono-block">
+          36.9°: v₀ₓ = 20 m/s, v₀ᵧ = 15 m/s → T = <strong>3.0 s</strong>, H<sub>max</sub> = 11.3 m<br />
+          53.1°: v₀ₓ = 15 m/s, v₀ᵧ = 20 m/s → T = <strong>4.0 s</strong>, H<sub>max</sub> = 20.0 m
+        </p>
+      `,
+    },
+    "P1-KIN-04": {
+      code: "P1-KIN-04",
+      title: "Hillside Kick — Find Time & Range",
+      params: { v0: 20, angle: 30, y0: 15, g: 10 },
+      promptHTML: `
+        <p>
+          During practice on an elevated field, a player kicks a soccer ball from a hillside
+          <strong>15 m</strong> above the lower pitch at <strong>20 m/s</strong> and <strong>30&deg;</strong> above horizontal.
+          Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+        </p>
+        <p class="prompt-question">
+          <strong>Find:</strong> (a) the maximum height above the lower pitch, (b) the total flight time <strong>T</strong>,
+          and (c) the horizontal distance <strong>R</strong> where the ball lands.
+        </p>
+      `,
+      altPresets: [
+        { label: "Level Ground (y₀ = 0 m)", params: { v0: 20, angle: 30, y0: 0, g: 10 } },
+        { label: "Hillside (y₀ = 15 m)", params: { v0: 20, angle: 30, y0: 15, g: 10 }, active: true },
+      ],
+      quiz: {
+        promptHTML: `Compared to kicking at 20 m/s &amp; 30&deg; from level ground (y₀ = 0), how does the ball&rsquo;s <strong>horizontal velocity vₓ</strong> change?`,
+        options: [
+          { label: "Increases", correct: false },
+          { label: "Decreases", correct: false },
+          { label: "Stays the same", correct: true },
+          { label: "Depends on y₀", correct: false },
+        ],
+        correctMsg: "Right! vₓ = 20 cos(30°) ≈ 17.3 m/s never changes — the hill only adds airtime, which increases range R!",
+        wrongMsg: "Careful! Height y₀ gives the ball more time in the air (T goes from 2.0 s to 3.0 s), while horizontal velocity vₓ stays 17.3 m/s.",
+      },
+      solutionHTML: `
+        <p><strong>1. Split initial velocity into components:</strong></p>
+        <p class="mono-block">
+          v₀ₓ = 20 cos(30°) = 10√3 ≈ 17.3 m/s<br />
+          v₀ᵧ = 20 sin(30°) = 10.0 m/s
+        </p>
+        <p><strong>2. Maximum height above the lower pitch:</strong></p>
+        <p class="mono-block">
+          t<sub>peak</sub> = 10 / 10 = 1.0 s<br />
+          H<sub>max</sub> = 15 + 10(1) − ½(10)(1)² = <strong>20.0 m</strong>
+        </p>
+        <p><strong>3. Total flight time (set y = 0 and factor):</strong></p>
+        <p class="mono-block">
+          0 = 15 + 10T − 5T² → T² − 2T − 3 = 0<br />
+          (T − 3)(T + 1) = 0 → <strong>T = 3.0 s</strong>
+        </p>
+        <p><strong>4. Horizontal range:</strong></p>
+        <p class="mono-block">
+          R = v₀ₓ · T = 17.32 × 3.0 = 30√3 ≈ <strong>52.0 m</strong>
+        </p>
+      `,
+    },
+  };
+
+  let activeProblemCode = "P1-KIN-01";
+  let DEFAULT_PARAMS = { ...PROBLEMS[activeProblemCode].params };
   const RUNUP_DURATION = 0.72; // Pre-kick sprint duration (seconds)
 
   const state = {
@@ -1382,7 +1585,7 @@
     state.lastFrameTs = null;
     if (!hasTrackedPlay) {
       hasTrackedPlay = true;
-      trackEvent("sim-play-p1-kin-01", "Played P1-KIN-01 Simulation");
+      trackEvent(`sim-play-${activeProblemCode.toLowerCase()}`, `Played ${activeProblemCode} Simulation`);
     }
     render();
     requestAnimationFrame(tick);
@@ -1485,17 +1688,137 @@
   bindNumberInput(angleInput, angleSlider, "angle", 0, 89);
   bindNumberInput(y0Input, y0Slider, "y0", 0, 200);
 
-  presetBtn.addEventListener("click", () => {
-    v0Slider.value = DEFAULT_PARAMS.v0;
-    angleSlider.value = DEFAULT_PARAMS.angle;
-    y0Slider.value = DEFAULT_PARAMS.y0;
-    gravitySelect.value = String(DEFAULT_PARAMS.g);
-    applyParamChange();
+  // Problem UI switcher elements
+  const problemCodeBadge = document.getElementById("problemCodeBadge");
+  const problemTitle = document.getElementById("problemTitle");
+  const problemPromptBody = document.getElementById("problemPromptBody");
+  const altActions = document.getElementById("altActions");
+  const quizPrompt = document.getElementById("quizPrompt");
+  const quizOptions = document.getElementById("quizOptions");
+  const quizFeedback = document.getElementById("quizFeedback");
+  const solutionDetails = document.getElementById("solutionDetails");
+  const solutionSummary = document.getElementById("solutionSummary");
+  const solutionBody = document.getElementById("solutionBody");
+  const problemTabs = document.querySelectorAll(".prob-tab");
+
+  function setParamsObject(params) {
+    state.v0 = params.v0;
+    state.angle = params.angle;
+    state.y0 = params.y0;
+    state.g = params.g;
+    v0Slider.value = Math.min(Number(v0Slider.max), Math.max(Number(v0Slider.min), params.v0));
+    angleSlider.value = Math.min(Number(angleSlider.max), Math.max(Number(angleSlider.min), params.angle));
+    y0Slider.value = Math.min(Number(y0Slider.max), Math.max(Number(y0Slider.min), params.y0));
+    gravitySelect.value = String(params.g);
+    v0Input.value = params.v0;
+    angleInput.value = params.angle;
+    y0Input.value = params.y0;
+    recomputeAndReset();
+  }
+
+  function loadProblem(code, updateHash = false) {
+    const prob = PROBLEMS[code];
+    if (!prob) return;
+
+    activeProblemCode = code;
+    DEFAULT_PARAMS = { ...prob.params };
+    hasTrackedPlay = false;
+
+    // Update active tab styling
+    problemTabs.forEach((tab) => {
+      const isActive = tab.dataset.problem === code;
+      tab.classList.toggle("active", isActive);
+      tab.setAttribute("aria-selected", String(isActive));
+    });
+
+    // Update header, prompt & reset button text
+    problemCodeBadge.textContent = prob.code;
+    problemTitle.textContent = prob.title;
+    problemPromptBody.innerHTML = prob.promptHTML;
+    presetBtn.textContent = `Reset to ${prob.code}`;
+
+    // Render quick comparison / preset buttons when provided
+    altActions.innerHTML = "";
+    if (prob.altPresets && prob.altPresets.length) {
+      altActions.hidden = false;
+      prob.altPresets.forEach((preset) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `alt-pill${preset.active ? " active" : ""}`;
+        btn.textContent = preset.label;
+        btn.addEventListener("click", () => {
+          altActions.querySelectorAll(".alt-pill").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          setParamsObject(preset.params);
+        });
+        altActions.appendChild(btn);
+      });
+    } else {
+      altActions.hidden = true;
+    }
+
+    // Render Quick Check quiz
+    quizPrompt.innerHTML = prob.quiz.promptHTML;
+    quizFeedback.textContent = "";
+    quizOptions.innerHTML = "";
+    prob.quiz.options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "quiz-btn";
+      btn.textContent = opt.label;
+      btn.addEventListener("click", () => {
+        quizOptions.querySelectorAll(".quiz-btn").forEach((b) => b.classList.remove("correct", "wrong"));
+        btn.classList.add(opt.correct ? "correct" : "wrong");
+        quizFeedback.textContent = opt.correct ? prob.quiz.correctMsg : prob.quiz.wrongMsg;
+        trackEvent(`quiz-answer-${code.toLowerCase()}`, `Answered ${code} Quick Check`);
+      });
+      quizOptions.appendChild(btn);
+    });
+
+    // Update solution (collapsed when switching so students can try first)
+    solutionDetails.open = false;
+    solutionSummary.textContent = `Show Step-by-Step Solution (${prob.code})`;
+    solutionBody.innerHTML = prob.solutionHTML;
+
+    if (updateHash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", `#${code.toLowerCase()}`);
+    }
+
+    setParamsObject(prob.params);
+  }
+
+  problemTabs.forEach((tab) => {
+    tab.addEventListener("click", () => loadProblem(tab.dataset.problem, true));
   });
 
-  // Copy direct problem link
+  // Clicking a Live card in the Problem Library loads that problem and scrolls smoothly
+  document.querySelectorAll("[data-load-problem]").forEach((card) => {
+    card.addEventListener("click", (e) => {
+      e.preventDefault();
+      const code = card.dataset.loadProblem;
+      loadProblem(code, true);
+      const simEl = document.getElementById("p1-kin-01");
+      if (simEl && simEl.scrollIntoView) {
+        simEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  presetBtn.addEventListener("click", () => {
+    setParamsObject(DEFAULT_PARAMS);
+    // Re-highlight default alt pill if present
+    const prob = PROBLEMS[activeProblemCode];
+    if (prob && prob.altPresets && prob.altPresets.length) {
+      const pills = altActions.querySelectorAll(".alt-pill");
+      prob.altPresets.forEach((p, i) => {
+        if (pills[i]) pills[i].classList.toggle("active", Boolean(p.active));
+      });
+    }
+  });
+
+  // Copy direct problem link (includes current problem code!)
   copyLinkBtn.addEventListener("click", async () => {
-    const url = `${window.location.origin}${window.location.pathname}#p1-kin-01`;
+    const url = `${window.location.origin}${window.location.pathname}#${activeProblemCode.toLowerCase()}`;
     try {
       await navigator.clipboard.writeText(url);
       copyLinkBtn.textContent = "Copied!";
@@ -1507,27 +1830,10 @@
     }, 1800);
   });
 
-  // Quick Check Quiz
-  const quizButtons = document.querySelectorAll(".quiz-btn");
-  const quizFeedback = document.getElementById("quizFeedback");
-
-  quizButtons.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      quizButtons.forEach((b) => b.classList.remove("correct", "wrong"));
-      const isCorrect = btn.dataset.correct === "true";
-      btn.classList.add(isCorrect ? "correct" : "wrong");
-      quizFeedback.textContent = isCorrect
-        ? "Correct! vᵧ becomes 0 at the peak, but horizontal velocity vₓ = 20 cos(30°) ≈ 17.3 m/s never stops."
-        : "Not quite! At the peak, only the vertical component vᵧ hits 0 — horizontal velocity vₓ stays constant.";
-      trackEvent("quiz-answer-p1-kin-01", "Answered P1-KIN-01 Quick Check");
-    });
-  });
-
   // Track solution reveal
-  const solutionDetails = document.getElementById("solutionDetails");
   solutionDetails.addEventListener("toggle", () => {
     if (solutionDetails.open) {
-      trackEvent("solution-open-p1-kin-01", "Opened P1-KIN-01 Solution");
+      trackEvent(`solution-open-${activeProblemCode.toLowerCase()}`, `Opened ${activeProblemCode} Solution`);
     }
   });
 
@@ -1551,11 +1857,12 @@
   // Footer year
   document.getElementById("year").textContent = new Date().getFullYear();
 
-  // Initialize
+  // Initialize (load problem from URL hash if shared from TikTok, e.g. #p1-kin-03)
   setupCanvasDPI();
   window.addEventListener("resize", () => {
     setupCanvasDPI();
     draw();
   });
-  render();
+  const hashCode = (window.location.hash || "").replace("#", "").toUpperCase();
+  loadProblem(PROBLEMS[hashCode] ? hashCode : "P1-KIN-01", false);
 })();
