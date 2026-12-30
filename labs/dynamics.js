@@ -72,6 +72,23 @@
         { code: "DYN-P-02", name: "Vertical Atwood Machine" },
       ],
     },
+    circular: {
+      label: "Circular Motion",
+      problems: [
+        { code: "DYN-C-01", name: "Vertical Loop Tension" },
+        { code: "DYN-C-02", name: "Flat Curve Max Speed" },
+        { code: "DYN-C-03", name: "Car Over a Hilltop" },
+        { code: "DYN-C-04", name: "Gravitron / Space Station" },
+      ],
+    },
+    gravitation: {
+      label: "Gravitation & Orbits",
+      problems: [
+        { code: "DYN-G-01", name: "Satellite Circular Orbit" },
+        { code: "DYN-G-02", name: "Planet Gravity Scaling" },
+        { code: "DYN-G-03", name: "Zero-Gravity Point" },
+      ],
+    },
   };
 
   const CODE_TO_SECTION = {};
@@ -607,35 +624,288 @@
       };
     }
 
-    // DYN-P-02: Vertical Atwood Machine
-    const p = custom || { m1: 4, m2: 6 };
-    const a = ((p.m2 - p.m1) * G) / (p.m1 + p.m2);
-    const tension = p.m1 * (G + a);
+    if (code === "DYN-P-02") {
+      // DYN-P-02: Vertical Atwood Machine
+      const p = custom || { m1: 4, m2: 6 };
+      const a = ((p.m2 - p.m1) * G) / (p.m1 + p.m2);
+      const tension = p.m1 * (G + a);
+      return {
+        code,
+        title: "Classic Vertical Atwood Machine",
+        params: p,
+        totalTime: 2.5,
+        sliders: [
+          { key: "m1", label: "Left Mass (m₁)", unit: "kg", min: 1, max: 20, step: 0.5 },
+          { key: "m2", label: "Right Mass (m₂)", unit: "kg", min: 1, max: 20, step: 0.5 },
+        ],
+        promptHTML: `<p>Masses <strong>m₁ = ${p.m1} kg</strong> (left) and <strong>m₂ = ${p.m2} kg</strong> (right) hang on opposite sides of a frictionless pulley.</p>
+          <p class="prompt-question"><strong>Find:</strong> (a) the system acceleration <strong>a</strong>, and (b) the rope tension <strong>F<sub>T</sub></strong>.</p>`,
+        quiz: {
+          promptHTML: `If <strong>m₂ &gt; m₁</strong>, where does the rope tension <strong>F<sub>T</sub></strong> lie?`,
+          options: [
+            { label: "Less than m₁g", correct: false },
+            { label: "Between m₁g and m₂g", correct: true },
+            { label: "Greater than m₂g", correct: false },
+            { label: "Equal to (m₁ + m₂)g", correct: false },
+          ],
+          correctMsg: `Spot on! Tension must beat m₁g to lift m₁ up, yet stay below m₂g so m₂ accelerates down (${tension.toFixed(1)} N)!`,
+          wrongMsg: "Think: m₁ accelerates UP (so F_T > m₁g) and m₂ accelerates DOWN (so F_T < m₂g) → always in between!",
+        },
+        solHTML: `<p class="mono-block">
+          a = (m₂ − m₁)g / (m₁ + m₂) = <strong>${a.toFixed(2)} m/s²</strong><br />
+          F<sub>T</sub> = m₁(g + a) = <strong>${tension.toFixed(1)} N</strong>
+        </p>`,
+      };
+    }
+
+    if (code === "DYN-C-01") {
+      const p = custom || { m: 0.3, r: 0.85, v: 4.15 };
+      const fc = (p.m * p.v * p.v) / p.r;
+      const fg = p.m * G;
+      const tTop = Math.max(0, fc - fg);
+      const tBot = fc + fg;
+      const vMin = Math.sqrt(G * p.r);
+      return {
+        code,
+        title: "Vertical Loop String Tension (Top vs. Bottom)",
+        params: p,
+        totalTime: 4.0,
+        sliders: [
+          { key: "m", label: "Ball Mass (m)", unit: "kg", min: 0.1, max: 2.0, step: 0.05 },
+          { key: "r", label: "String Radius (r)", unit: "m", min: 0.4, max: 2.5, step: 0.05 },
+          { key: "v", label: "Speed (v)", unit: "m/s", min: 2.0, max: 12.0, step: 0.05 },
+        ],
+        promptHTML: `<p>A <strong>${p.m.toFixed(2)} kg</strong> ball spins in a vertical circle of radius <strong>${p.r.toFixed(2)} m</strong> at speed <strong>${p.v.toFixed(2)} m/s</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> (a) string tension at the <strong>top</strong>, and (b) string tension at the <strong>bottom</strong> of the loop.</p>`,
+        quiz: {
+          promptHTML: `Where is the string tension <strong>largest</strong> in a vertical circle?`,
+          options: [
+            { label: "At the top", correct: false },
+            { label: "At the bottom", correct: true },
+            { label: "Same everywhere", correct: false },
+            { label: "Zero at the bottom", correct: false },
+          ],
+          correctMsg: `Yes! At the bottom, tension must BOTH fight gravity AND pull inward: T_bot = mv²/r + mg = ${tBot.toFixed(2)} N!`,
+          wrongMsg: "At the bottom, tension fights gravity AND supplies centripetal force (mv²/r + mg), making it much larger than at the top.",
+        },
+        solHTML: `<p class="mono-block">
+          F<sub>c</sub> = mv²/r = ${fc.toFixed(2)} N · F<sub>g</sub> = mg = ${fg.toFixed(2)} N<br />
+          Top (both pull down/in): T<sub>top</sub> = mv²/r − mg = <strong>${tTop.toFixed(2)} N</strong><br />
+          Bottom (T up, mg down): T<sub>bot</sub> = mv²/r + mg = <strong>${tBot.toFixed(2)} N</strong><br />
+          Min speed to keep string taut at top: √(gr) = <strong>${vMin.toFixed(2)} m/s</strong>
+        </p>`,
+      };
+    }
+
+    if (code === "DYN-C-02") {
+      const p = custom || { r: 70, muS: 0.8, v: 20 };
+      const vMax = Math.sqrt(p.muS * G * p.r);
+      const skids = p.v > vMax;
+      return {
+        code,
+        title: "Flat Road Curve — Max Safe Speed (v_max = √μ_s g r)",
+        params: p,
+        totalTime: 3.5,
+        sliders: [
+          { key: "r", label: "Curve Radius (r)", unit: "m", min: 20, max: 160, step: 5 },
+          { key: "muS", label: "Tire Friction (μ_s)", unit: "", min: 0.15, max: 1.1, step: 0.05 },
+          { key: "v", label: "Car Speed (v)", unit: "m/s", min: 5, max: 40, step: 1 },
+        ],
+        promptHTML: `<p>A car rounds a flat circular curve of radius <strong>${p.r} m</strong> (&mu;<sub>s</sub> = <strong>${p.muS.toFixed(2)}</strong>) at <strong>${p.v} m/s</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> the maximum safe speed <strong>v<sub>max</sub> = &radic;(&mu;<sub>s</sub>gr)</strong> before the tires skid!</p>`,
+        quiz: {
+          promptHTML: `How does doubling the <strong>mass</strong> of the car affect the maximum safe turning speed on a flat curve?`,
+          options: [
+            { label: "Increases v_max", correct: false },
+            { label: "Decreases v_max", correct: false },
+            { label: "No effect (mass cancels)", correct: true },
+            { label: "Doubles v_max", correct: false },
+          ],
+          correctMsg: `Spot on! μ_s mg = mv²/r → mass cancels out completely! v_max = √(μ_s g r) = ${vMax.toFixed(1)} m/s.`,
+          wrongMsg: "Set f_s,max = F_c → μ_s mg = mv²/r. Mass m appears on both sides and cancels out!",
+        },
+        solHTML: `<p class="mono-block">
+          Inward static friction provides F<sub>c</sub>: μ<sub>s</sub>mg = mv²/r<br />
+          v<sub>max</sub> = √(μ<sub>s</sub>gr) = √(${p.muS.toFixed(2)} × 9.8 × ${p.r}) = <strong>${vMax.toFixed(1)} m/s</strong><br />
+          At ${p.v} m/s: <strong>${skids ? "SKIDS TANGENTIALLY!" : "Safe turn!"}</strong>
+        </p>`,
+      };
+    }
+
+    if (code === "DYN-C-03") {
+      const p = custom || { m: 70, r: 100, v: 20 };
+      const fg = p.m * G;
+      const fc = (p.m * p.v * p.v) / p.r;
+      const fn = Math.max(0, fg - fc);
+      const vZero = Math.sqrt(G * p.r);
+      return {
+        code,
+        title: "Car Cresting a Hilltop — Weightless Speed (F_N = 0)",
+        params: p,
+        totalTime: 2.8,
+        sliders: [
+          { key: "m", label: "Driver Mass (m)", unit: "kg", min: 40, max: 120, step: 5 },
+          { key: "r", label: "Hill Radius (r)", unit: "m", min: 30, max: 180, step: 5 },
+          { key: "v", label: "Car Speed (v)", unit: "m/s", min: 5, max: 45, step: 1 },
+        ],
+        promptHTML: `<p>A <strong>${p.m} kg</strong> driver crosses the rounded top of a hill (radius <strong>${p.r} m</strong>) at <strong>${p.v} m/s</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> (a) the seat normal force <strong>F<sub>N</sub></strong> on the driver, and (b) the speed where <strong>F<sub>N</sub> = 0</strong> (airborne!).</p>`,
+        quiz: {
+          promptHTML: `As the car drives <strong>faster</strong> over the top of a hill, what happens to the upward normal force <strong>F<sub>N</sub></strong>?`,
+          options: [
+            { label: "Increases", correct: false },
+            { label: "Decreases toward 0", correct: true },
+            { label: "Stays equal to mg", correct: false },
+            { label: "Points downward", correct: false },
+          ],
+          correctMsg: `Right! F_N = mg − mv²/r shrinks as v increases, hitting 0 N (weightless!) at v = √(gr) = ${vZero.toFixed(1)} m/s.`,
+          wrongMsg: "At the crest, mg points inward and F_N points outward: mg − F_N = mv²/r → F_N = mg − mv²/r decreases!",
+        },
+        solHTML: `<p class="mono-block">
+          Inward (down) is positive: mg − F<sub>N</sub> = mv²/r<br />
+          F<sub>N</sub> = m(g − v²/r) = <strong>${fn.toFixed(0)} N</strong><br />
+          Airborne (F<sub>N</sub> = 0): v = √(gr) = <strong>${vZero.toFixed(1)} m/s</strong>
+        </p>`,
+      };
+    }
+
+    if (code === "DYN-C-04") {
+      const p = custom || { r: 5.0, freq: 0.5 };
+      const v = 2 * Math.PI * p.r * p.freq;
+      const ac = (v * v) / p.r;
+      const muMin = G / ac;
+      const period = 1 / p.freq;
+      return {
+        code,
+        title: "Gravitron / Rotating Space Station (Wall Normal Force)",
+        params: p,
+        totalTime: 3.5,
+        sliders: [
+          { key: "r", label: "Room Radius (r)", unit: "m", min: 2, max: 20, step: 0.5 },
+          { key: "freq", label: "Spin Rate (f)", unit: "rev/s", min: 0.2, max: 1.2, step: 0.05 },
+        ],
+        promptHTML: `<p>A cylindrical Gravitron room of radius <strong>${p.r.toFixed(1)} m</strong> spins at <strong>${p.freq.toFixed(2)} rev/s</strong> (period T = ${period.toFixed(2)} s) when the floor drops away.</p>
+          <p class="prompt-question"><strong>Find:</strong> (a) inward centripetal acceleration <strong>a<sub>c</sub></strong>, and (b) minimum static friction <strong>&mu;<sub>s,min</sub></strong> so riders don&rsquo;t slip down.</p>`,
+        quiz: {
+          promptHTML: `Which real force pushes <strong>inward</strong> to keep riders moving in a circle inside the spinning Gravitron?`,
+          options: [
+            { label: "Centrifugal force", correct: false },
+            { label: "Wall Normal Force (F_N)", correct: true },
+            { label: "Static friction (f_s)", correct: false },
+            { label: "Gravity (mg)", correct: false },
+          ],
+          correctMsg: "Spot on! The wall pushes INWARD (F_N = mv²/r) to turn you in a circle, while upward static friction f_s balances mg!",
+          wrongMsg: "There is no real 'centrifugal force' pushing out — the wall's inward Normal Force F_N provides the centripetal force!",
+        },
+        solHTML: `<p class="mono-block">
+          v = 2πrf = ${v.toFixed(2)} m/s → a<sub>c</sub> = v²/r = <strong>${ac.toFixed(1)} m/s²</strong> (${(ac / G).toFixed(2)} g)<br />
+          Vertical: f<sub>s</sub> = mg ≤ μ<sub>s</sub>F<sub>N</sub> = μ<sub>s</sub>(m·a<sub>c</sub>)<br />
+          μ<sub>s,min</sub> = g / a<sub>c</sub> = <strong>${muMin.toFixed(2)}</strong>
+        </p>`,
+      };
+    }
+
+    if (code === "DYN-G-01") {
+      const p = custom || { altKm: 3600 };
+      const GM = 6.67e-11 * 5.98e24;
+      const rE = 6.38e6;
+      const r = rE + p.altKm * 1000;
+      const v = Math.sqrt(GM / r);
+      const gEff = GM / (r * r);
+      const periodMin = (2 * Math.PI * r) / v / 60;
+      return {
+        code,
+        title: "Satellite Circular Orbit (v = √GM / r)",
+        params: p,
+        totalTime: 4.5,
+        sliders: [
+          { key: "altKm", label: "Altitude (h)", unit: "km", min: 200, max: 20000, step: 200 },
+        ],
+        promptHTML: `<p>A satellite orbits Earth in a stable circular orbit at altitude <strong>h = ${p.altKm} km</strong> above Earth&rsquo;s surface (R<sub>E</sub> = 6,380 km).</p>
+          <p class="prompt-question"><strong>Find:</strong> (a) orbital radius <strong>r = R<sub>E</sub> + h</strong>, (b) orbital speed <strong>v</strong>, and (c) effective gravity <strong>g<sub>eff</sub></strong>.</p>`,
+        quiz: {
+          promptHTML: `If a satellite moves to a <strong>higher</strong> circular orbit (larger radius r), how does its orbital speed <strong>v</strong> change?`,
+          options: [
+            { label: "Increases", correct: false },
+            { label: "Decreases", correct: true },
+            { label: "Stays the same", correct: false },
+            { label: "Becomes zero", correct: false },
+          ],
+          correctMsg: `Correct! Since v = √(GM/r), higher altitude means weaker gravity and slower orbital speed (${(v / 1000).toFixed(2)} km/s here).`,
+          wrongMsg: "Check v = √(GM / r): r is in the denominator, so higher orbits move SLOWER!",
+        },
+        solHTML: `<p class="mono-block">
+          r = R<sub>E</sub> + h = ${(r / 1e6).toFixed(2)} × 10⁶ m<br />
+          v = √(GM<sub>E</sub> / r) = <strong>${(v / 1000).toFixed(2)} km/s</strong> (${Math.round(v)} m/s)<br />
+          g<sub>eff</sub> = GM<sub>E</sub> / r² = <strong>${gEff.toFixed(2)} m/s²</strong> · Period T = ${periodMin.toFixed(0)} min
+        </p>`,
+      };
+    }
+
+    if (code === "DYN-G-02") {
+      const p = custom || { mRatio: 1.0, rRatio: 2.5, ballM: 2.1 };
+      const gNew = (G * p.mRatio) / (p.rRatio * p.rRatio);
+      const wEarth = p.ballM * G;
+      const wNew = p.ballM * gNew;
+      return {
+        code,
+        title: "Planet Surface Gravity Scaling (g' = g · M'/R'²)",
+        params: p,
+        totalTime: 2.0,
+        sliders: [
+          { key: "mRatio", label: "Mass Ratio (M'/M_E)", unit: "×M_E", min: 0.1, max: 5.0, step: 0.1 },
+          { key: "rRatio", label: "Radius Ratio (R'/R_E)", unit: "×R_E", min: 0.4, max: 4.0, step: 0.1 },
+          { key: "ballM", label: "Test Ball Mass", unit: "kg", min: 0.5, max: 10, step: 0.1 },
+        ],
+        promptHTML: `<p>An exoplanet has <strong>${p.mRatio.toFixed(1)}×</strong> Earth&rsquo;s mass and <strong>${p.rRatio.toFixed(1)}×</strong> Earth&rsquo;s radius. A <strong>${p.ballM.toFixed(1)} kg</strong> brass ball is brought there.</p>
+          <p class="prompt-question"><strong>Find:</strong> (a) the planet&rsquo;s surface gravity <strong>g&prime;</strong>, and (b) the ball&rsquo;s mass vs. weight on the new planet.</p>`,
+        quiz: {
+          promptHTML: `When the <strong>${p.ballM.toFixed(1)} kg</strong> ball is carried to the new planet, what happens to its <strong>mass</strong>?`,
+          options: [
+            { label: "Increases with g'", correct: false },
+            { label: "Decreases with g'", correct: false },
+            { label: "Stays exactly " + p.ballM.toFixed(1) + " kg", correct: true },
+            { label: "Becomes zero", correct: false },
+          ],
+          correctMsg: `Spot on! Mass never changes (${p.ballM.toFixed(1)} kg everywhere) — only WEIGHT changes (${wEarth.toFixed(1)} N → ${wNew.toFixed(1)} N)!`,
+          wrongMsg: "Mass is intrinsic matter (stays constant everywhere). Only weight F_g = mg' changes with gravity!",
+        },
+        solHTML: `<p class="mono-block">
+          g' = g<sub>E</sub> · (M'/M<sub>E</sub>) / (R'/R<sub>E</sub>)² = 9.8 × ${p.mRatio.toFixed(1)} / ${(p.rRatio * p.rRatio).toFixed(2)} = <strong>${gNew.toFixed(2)} m/s²</strong><br />
+          Mass = <strong>${p.ballM.toFixed(1)} kg</strong> (unchanged) · Weight = ${p.ballM.toFixed(1)}(${gNew.toFixed(2)}) = <strong>${wNew.toFixed(1)} N</strong>
+        </p>`,
+      };
+    }
+
+    // DYN-G-03: Zero-Gravity Point (Earth-Moon Tug of War)
+    const p = custom || { mRatio: 81.4 }; // M_Earth / M_Moon ≈ 81.4
+    const rootRatio = Math.sqrt(p.mRatio);
+    const frac = rootRatio / (rootRatio + 1);
     return {
       code,
-      title: "Classic Vertical Atwood Machine",
+      title: "Zero-Gravity Balance Point (Earth–Moon Tug of War)",
       params: p,
-      totalTime: 2.5,
+      totalTime: 2.0,
       sliders: [
-        { key: "m1", label: "Left Mass (m₁)", unit: "kg", min: 1, max: 20, step: 0.5 },
-        { key: "m2", label: "Right Mass (m₂)", unit: "kg", min: 1, max: 20, step: 0.5 },
+        { key: "mRatio", label: "Mass Ratio (M₁ / M₂)", unit: "×", min: 1, max: 120, step: 0.5 },
       ],
-      promptHTML: `<p>Masses <strong>m₁ = ${p.m1} kg</strong> (left) and <strong>m₂ = ${p.m2} kg</strong> (right) hang on opposite sides of a frictionless pulley.</p>
-        <p class="prompt-question"><strong>Find:</strong> (a) the system acceleration <strong>a</strong>, and (b) the rope tension <strong>F<sub>T</sub></strong>.</p>`,
+      promptHTML: `<p>A spacecraft flies directly from Planet 1 to Moon 2, where Planet 1 is <strong>${p.mRatio.toFixed(1)}×</strong> more massive than Moon 2 (Earth/Moon &approx; 81.4).</p>
+        <p class="prompt-question"><strong>Find:</strong> what fraction of the distance from Planet 1 the net gravitational force equals <strong>zero</strong>!</p>`,
       quiz: {
-        promptHTML: `If <strong>m₂ &gt; m₁</strong>, where does the rope tension <strong>F<sub>T</sub></strong> lie?`,
+        promptHTML: `Between Earth and the Moon, where is the <strong>zero net gravity</strong> point located?`,
         options: [
-          { label: "Less than m₁g", correct: false },
-          { label: "Between m₁g and m₂g", correct: true },
-          { label: "Greater than m₂g", correct: false },
-          { label: "Equal to (m₁ + m₂)g", correct: false },
+          { label: "Halfway (50%)", correct: false },
+          { label: "Close to Earth (10%)", correct: false },
+          { label: "Close to Moon (~90%)", correct: true },
+          { label: "Nowhere", correct: false },
         ],
-        correctMsg: `Spot on! Tension must beat m₁g to lift m₁ up, yet stay below m₂g so m₂ accelerates down (${tension.toFixed(1)} N)!`,
-        wrongMsg: "Think: m₁ accelerates UP (so F_T > m₁g) and m₂ accelerates DOWN (so F_T < m₂g) → always in between!",
+        correctMsg: `Yes! Since Earth is ~81× heavier (√81 = 9), you must be 9× farther from Earth than from the Moon → 9/10 (90%) of the way!`,
+        wrongMsg: "Set GM₁/x² = GM₂/(D−x)² → take square root: x/(D−x) = √(M₁/M₂) ≈ 9 → 9/10 of the way to the Moon!",
       },
       solHTML: `<p class="mono-block">
-        a = (m₂ − m₁)g / (m₁ + m₂) = <strong>${a.toFixed(2)} m/s²</strong><br />
-        F<sub>T</sub> = m₁(g + a) = <strong>${tension.toFixed(1)} N</strong>
+        F₁ = F₂ → GM₁/x² = GM₂/(D − x)²<br />
+        Take square root: x / (D − x) = √(${p.mRatio.toFixed(1)}) = ${rootRatio.toFixed(2)}<br />
+        x / D = ${rootRatio.toFixed(2)} / ${(rootRatio + 1).toFixed(2)} = <strong>${(frac * 100).toFixed(1)}%</strong> (${frac.toFixed(3)} D)
       </p>`,
     };
   }
@@ -806,12 +1076,54 @@
       tItems = [{ l: "m₂g", v: `${w2.toFixed(1)} N`, c: "color-orange" }, { l: "Accel a", v: `${a.toFixed(2)} m/s²`, c: "color-green" }, { l: "Tension F_T", v: `${tens.toFixed(1)} N`, c: "color-blue" }];
       pItems = [{ l: "Accel a", v: `${a.toFixed(2)} m/s²`, c: "color-green" }, { l: "Tension F_T", v: `${tens.toFixed(1)} N`, c: "color-blue" }];
       eq = `<div>a = (m₂g − μ_k m₁g) / (m₁ + m₂)</div><div>F_T = m₂(g − a)</div>`;
-    } else {
+    } else if (state.code === "DYN-P-02") {
       const a = ((p.m2 - p.m1) * G) / (p.m1 + p.m2);
       const tens = p.m1 * (G + a);
       tItems = [{ l: "m₁g", v: `${(p.m1 * G).toFixed(1)} N`, c: "color-blue" }, { l: "m₂g", v: `${(p.m2 * G).toFixed(1)} N`, c: "color-orange" }, { l: "Accel |a|", v: `${Math.abs(a).toFixed(2)} m/s²`, c: "color-green" }];
       pItems = [{ l: "Accel a", v: `${a.toFixed(2)} m/s²`, c: "color-green" }, { l: "Tension F_T", v: `${tens.toFixed(1)} N`, c: "color-blue" }];
       eq = `<div>a = (m₂ − m₁)g / (m₁ + m₂)</div><div>F_T = m₁(g + a)</div>`;
+    } else if (state.code === "DYN-C-01") {
+      const fc = (p.m * p.v * p.v) / p.r;
+      const fg = p.m * G;
+      tItems = [{ l: "T_top", v: `${Math.max(0, fc - fg).toFixed(2)} N`, c: "color-blue" }, { l: "T_bot", v: `${(fc + fg).toFixed(2)} N`, c: "color-orange" }, { l: "a_c = v²/r", v: `${((p.v * p.v) / p.r).toFixed(1)} m/s²`, c: "color-green" }];
+      pItems = [{ l: "T_top", v: `${Math.max(0, fc - fg).toFixed(2)} N`, c: "color-blue" }, { l: "T_bottom", v: `${(fc + fg).toFixed(2)} N`, c: "color-orange" }];
+      eq = `<div>T_top = mv²/r − mg</div><div>T_bot = mv²/r + mg</div>`;
+    } else if (state.code === "DYN-C-02") {
+      const vm = Math.sqrt(p.muS * G * p.r);
+      tItems = [{ l: "v_max", v: `${vm.toFixed(1)} m/s`, c: "color-green" }, { l: "Car Speed", v: `${p.v} m/s`, c: "color-blue" }, { l: "Status", v: p.v > vm ? "SKIDS!" : "Safe", c: "color-orange" }];
+      pItems = [{ l: "v_max", v: `${vm.toFixed(1)} m/s`, c: "color-green" }, { l: "a_c", v: `${((p.v * p.v) / p.r).toFixed(1)} m/s²`, c: "color-blue" }];
+      eq = `<div>v_max = √(μ_s · g · r) = ${vm.toFixed(1)} m/s</div>`;
+    } else if (state.code === "DYN-C-03") {
+      const fn = Math.max(0, p.m * (G - (p.v * p.v) / p.r));
+      const vz = Math.sqrt(G * p.r);
+      tItems = [{ l: "Weight mg", v: `${(p.m * G).toFixed(0)} N`, c: "color-orange" }, { l: "Normal F_N", v: `${fn.toFixed(0)} N`, c: "color-blue" }, { l: "Lift-off v", v: `${vz.toFixed(1)} m/s`, c: "color-green" }];
+      pItems = [{ l: "Normal F_N", v: `${fn.toFixed(0)} N`, c: "color-blue" }, { l: "Airborne v", v: `${vz.toFixed(1)} m/s`, c: "color-green" }];
+      eq = `<div>F_N = m(g − v²/r)</div><div>F_N = 0 at v = √(gr)</div>`;
+    } else if (state.code === "DYN-C-04") {
+      const v = 2 * Math.PI * p.r * p.freq;
+      const ac = (v * v) / p.r;
+      tItems = [{ l: "Speed v", v: `${v.toFixed(1)} m/s`, c: "color-blue" }, { l: "a_c", v: `${ac.toFixed(1)} m/s²`, c: "color-orange" }, { l: "μ_s,min", v: (G / ac).toFixed(2), c: "color-green" }];
+      pItems = [{ l: "μ_s,min", v: (G / ac).toFixed(2), c: "color-green" }, { l: "Sim. g", v: `${(ac / G).toFixed(2)} g`, c: "color-blue" }];
+      eq = `<div>a_c = 4π²f²r · μ_s,min = g / a_c</div>`;
+    } else if (state.code === "DYN-G-01") {
+      const GM = 6.67e-11 * 5.98e24;
+      const r = 6.38e6 + p.altKm * 1000;
+      const v = Math.sqrt(GM / r);
+      const ge = GM / (r * r);
+      tItems = [{ l: "Radius r", v: `${(r / 1e6).toFixed(2)} Mm`, c: "" }, { l: "Orbit v", v: `${(v / 1000).toFixed(2)} km/s`, c: "color-blue" }, { l: "g_eff", v: `${ge.toFixed(2)} m/s²`, c: "color-green" }];
+      pItems = [{ l: "Orbit Speed", v: `${(v / 1000).toFixed(2)} km/s`, c: "color-blue" }, { l: "Effective g", v: `${ge.toFixed(2)} m/s²`, c: "color-green" }];
+      eq = `<div>v = √(GM_E / (R_E + h))</div>`;
+    } else if (state.code === "DYN-G-02") {
+      const gn = (G * p.mRatio) / (p.rRatio * p.rRatio);
+      tItems = [{ l: "g' (planet)", v: `${gn.toFixed(2)} m/s²`, c: "color-green" }, { l: "Mass", v: `${p.ballM.toFixed(1)} kg`, c: "color-blue" }, { l: "Weight", v: `${(p.ballM * gn).toFixed(1)} N`, c: "color-orange" }];
+      pItems = [{ l: "Surface g'", v: `${gn.toFixed(2)} m/s²`, c: "color-green" }, { l: "Ratio g'/g", v: `${(gn / G).toFixed(2)}×`, c: "color-blue" }];
+      eq = `<div>g' = 9.8 × (M'/M_E) / (R'/R_E)²</div>`;
+    } else {
+      const rr = Math.sqrt(p.mRatio);
+      const fr = rr / (rr + 1);
+      tItems = [{ l: "√(M₁/M₂)", v: rr.toFixed(2), c: "color-blue" }, { l: "Balance x/D", v: `${(fr * 100).toFixed(1)}%`, c: "color-green" }, { l: "Net Force", v: "0.0 N", c: "color-orange" }];
+      pItems = [{ l: "Fraction x/D", v: fr.toFixed(3), c: "color-green" }, { l: "From Moon", v: `${((1 - fr) * 100).toFixed(1)}%`, c: "color-blue" }];
+      eq = `<div>x / D = √(M₁/M₂) / (√(M₁/M₂) + 1)</div>`;
     }
 
     els.telemetry.innerHTML = tItems.map((i) => `<div class="telemetry-item"><span class="telemetry-label">${i.l}</span><span class="telemetry-value ${i.c}">${i.v}</span></div>`).join("");
@@ -1245,55 +1557,343 @@
       return;
     }
 
-    // DYN-P-02: Vertical Atwood Machine
-    const a = ((p.m2 - p.m1) * G) / (p.m1 + p.m2);
-    const shift = Math.sign(a) * Math.min(1, Math.abs(a) / 4) * 70 * ease;
-    const px = 450;
-    const py = 74;
-    const y1 = 225 - shift;
-    const y2 = 225 + shift;
+    if (state.code === "DYN-P-02") {
+      // DYN-P-02: Vertical Atwood Machine
+      const a = ((p.m2 - p.m1) * G) / (p.m1 + p.m2);
+      const shift = Math.sign(a) * Math.min(1, Math.abs(a) / 4) * 70 * ease;
+      const px = 450;
+      const py = 74;
+      const y1 = 225 - shift;
+      const y2 = 225 + shift;
 
-    ctx.fillStyle = "#334155";
-    ctx.fillRect(370, 20, 160, 14);
-    ctx.strokeStyle = "#475569";
-    ctx.lineWidth = 3.5;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(370, 20, 160, 14);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(px, 34);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(px - 44, y1 - 24);
+      ctx.lineTo(px - 44, py);
+      ctx.arc(px, py, 44, Math.PI, 0, false);
+      ctx.lineTo(px + 44, y2 - 24);
+      ctx.stroke();
+
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.arc(px, py, 40, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(px - 74, y1 - 24, 60, 48, 7);
+      ctx.fill();
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.roundRect(px + 14, y2 - 24, 60, 48, 7);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 12px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`m₁=${p.m1}`, px - 44, y1 + 4);
+      ctx.fillText(`m₂=${p.m2}`, px + 44, y2 + 4);
+
+      drawForceArrow(px - 44, y1 - 24, px - 44, y1 - 76, "#059669", "F_T", { x: -38, y: 0 });
+      drawForceArrow(px - 44, y1 + 24, px - 44, y1 + 72, "#2563eb", "m₁g", { x: -42, y: 0 });
+      drawForceArrow(px + 44, y2 - 24, px + 44, y2 - 76, "#059669", "F_T", { x: 38, y: 0 });
+      drawForceArrow(px + 44, y2 + 24, px + 44, y2 + 80, "#ea580c", "m₂g", { x: 42, y: 0 });
+      return;
+    }
+
+    if (state.code === "DYN-C-01") {
+      // Vertical loop whirling ball
+      const cx = 450;
+      const cy = 205;
+      const R = 122;
+      const theta = -Math.PI / 2 + state.t * (p.v / Math.max(0.5, p.r)) * 0.9;
+      const bx = cx + R * Math.cos(theta);
+      const by = cy + R * Math.sin(theta);
+
+      ctx.strokeStyle = "#93c5fd";
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([7, 6]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // String
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(cx, cy, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inward tension + downward gravity
+      const inX = (cx - bx) / R;
+      const inY = (cy - by) / R;
+      const fc = (p.m * p.v * p.v) / p.r;
+      const fg = p.m * G;
+      const tNow = Math.max(0, fc + fg * Math.sin(theta));
+      drawForceArrow(bx, by, bx + inX * Math.min(82, 22 + tNow * 6), by + inY * Math.min(82, 22 + tNow * 6), "#2563eb", `F_T=${tNow.toFixed(1)}N`);
+      drawForceArrow(bx, by, bx, by + 56, "#ea580c", `mg=${fg.toFixed(1)}N`, { x: 48, y: 0 });
+
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.arc(bx, by, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      drawPill(`Top: T = ${Math.max(0, fc - fg).toFixed(2)} N`, cx, 42, "#1d4ed8");
+      drawPill(`Bottom: T = ${(fc + fg).toFixed(2)} N`, cx, 368, "#c2410c");
+      return;
+    }
+
+    if (state.code === "DYN-C-02") {
+      // Top-down flat circular road curve
+      const cx = 450;
+      const cy = 205;
+      const R = 128;
+      const vMax = Math.sqrt(p.muS * G * p.r);
+      const skids = p.v > vMax;
+
+      // Asphalt ring
+      ctx.fillStyle = "#4eaa55";
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 44;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 10]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const ang = -Math.PI / 2 + progress * Math.PI * 1.4;
+      let carX = cx + R * Math.cos(ang);
+      let carY = cy + R * Math.sin(ang);
+      if (skids && progress > 0.35) {
+        const slip = (progress - 0.35) * 210;
+        const a0 = -Math.PI / 2 + 0.35 * Math.PI * 1.4;
+        carX = cx + R * Math.cos(a0) - Math.sin(a0) * slip;
+        carY = cy + R * Math.sin(a0) + Math.cos(a0) * slip;
+      }
+
+      // Inward friction vector
+      const inX = (cx - carX) / Math.max(1, Math.hypot(cx - carX, cy - carY));
+      const inY = (cy - carY) / Math.max(1, Math.hypot(cx - carX, cy - carY));
+      drawForceArrow(carX, carY, carX + inX * 70, carY + inY * 70, "#2563eb", "f_s (inward)");
+
+      ctx.fillStyle = skids ? "#ef4444" : "#ea580c";
+      ctx.beginPath();
+      ctx.arc(carX, carY, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#fff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      drawPill(skids ? `SKIDDING! v (${p.v}) > v_max (${vMax.toFixed(1)} m/s)` : `Safe Turn! v_max = ${vMax.toFixed(1)} m/s`, 450, 32, skids ? "#b91c1c" : "#047857");
+      return;
+    }
+
+    if (state.code === "DYN-C-03") {
+      // Side-view car cresting circular hilltop
+      const sky = ctx.createLinearGradient(0, 0, 0, 340);
+      sky.addColorStop(0, "#bae0ff");
+      sky.addColorStop(1, "#f8fafc");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+      const cx = 450;
+      const hillR = 260;
+      const cy = 445;
+      ctx.fillStyle = "#4eaa55";
+      ctx.beginPath();
+      ctx.arc(cx, cy, hillR, Math.PI * 1.15, Math.PI * 1.85);
+      ctx.lineTo(LOGICAL_W, LOGICAL_H);
+      ctx.lineTo(0, LOGICAL_H);
+      ctx.closePath();
+      ctx.fill();
+
+      const vZero = Math.sqrt(G * p.r);
+      const airborne = p.v >= vZero;
+      const ang = -Math.PI / 2 - 0.52 + progress * 1.04;
+      const lift = airborne && Math.abs(ang + Math.PI / 2) < 0.25 ? 26 * (1 - Math.abs(ang + Math.PI / 2) / 0.25) : 0;
+      const carX = cx + hillR * Math.cos(ang);
+      const carY = cy + hillR * Math.sin(ang) - 14 - lift;
+
+      const fn = Math.max(0, p.m * (G - (p.v * p.v) / p.r));
+      const fg = p.m * G;
+      if (fn > 1) drawForceArrow(carX, carY - 12, carX, carY - 12 - (fn / fg) * 78, "#059669", `F_N=${fn.toFixed(0)}N`, { x: 64, y: 0 });
+      drawForceArrow(carX, carY + 12, carX, carY + 12 + 78, "#ea580c", `mg=${fg.toFixed(0)}N`, { x: 64, y: 0 });
+
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(carX - 24, carY - 12, 48, 22, 6);
+      ctx.fill();
+
+      drawPill(airborne ? `AIRBORNE! F_N = 0 (v ≥ ${vZero.toFixed(1)} m/s)` : `At crest: F_N = ${fn.toFixed(0)} N`, 450, 34, airborne ? "#b91c1c" : "#1d4ed8");
+      return;
+    }
+
+    if (state.code === "DYN-C-04") {
+      // Rotating Gravitron cylinder (top-down + side callout)
+      const cx = 450;
+      const cy = 205;
+      const R = 128;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.arc(cx, cy, R + 16, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 4;
+      ctx.stroke();
+
+      const ang = state.t * p.freq * Math.PI * 2;
+      const rx = cx + (R - 12) * Math.cos(ang);
+      const ry = cy + (R - 12) * Math.sin(ang);
+      const inX = (cx - rx) / (R - 12);
+      const inY = (cy - ry) / (R - 12);
+      drawForceArrow(rx, ry, rx + inX * 80, ry + inY * 80, "#2563eb", "F_N (wall pushes IN)");
+
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.arc(rx, ry, 11, 0, Math.PI * 2);
+      ctx.fill();
+      drawPill("Floor drops: upward f_s balances mg!", 450, 34, "#047857");
+      return;
+    }
+
+    if (state.code === "DYN-G-01") {
+      // Satellite orbiting Earth in space
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      const cx = 450;
+      const cy = 205;
+      const earthR = 54;
+      const orbitR = Math.min(155, earthR + 24 + (p.altKm / 20000) * 78);
+
+      // Orbit path
+      ctx.strokeStyle = "rgba(147,197,253,0.45)";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([6, 6]);
+      ctx.beginPath();
+      ctx.arc(cx, cy, orbitR, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Earth
+      const eg = ctx.createRadialGradient(cx - 14, cy - 14, 10, cx, cy, earthR);
+      eg.addColorStop(0, "#60a5fa");
+      eg.addColorStop(0.65, "#2563eb");
+      eg.addColorStop(1, "#1e3a8a");
+      ctx.fillStyle = eg;
+      ctx.beginPath();
+      ctx.arc(cx, cy, earthR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#4ade80";
+      ctx.beginPath();
+      ctx.arc(cx - 12, cy - 8, 16, 0, Math.PI * 2);
+      ctx.arc(cx + 18, cy + 12, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      const ang = -Math.PI / 2 + progress * Math.PI * 2;
+      const sx = cx + orbitR * Math.cos(ang);
+      const sy = cy + orbitR * Math.sin(ang);
+      const inX = (cx - sx) / orbitR;
+      const inY = (cy - sy) / orbitR;
+      drawForceArrow(sx, sy, sx + inX * 56, sy + inY * 56, "#fb923c", "F_g (inward)");
+
+      // Satellite
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(sx - 8, sy - 6, 16, 12);
+      ctx.fillStyle = "#38bdf8";
+      ctx.fillRect(sx - 20, sy - 4, 10, 8);
+      ctx.fillRect(sx + 10, sy - 4, 10, 8);
+
+      drawPill(`h = ${p.altKm} km`, 450, 32, "#0f172a");
+      return;
+    }
+
+    if (state.code === "DYN-G-02") {
+      // Side-by-side Earth vs Exoplanet scaling
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      const rE = 46;
+      const rP = Math.max(22, Math.min(110, rE * p.rRatio));
+      const gNew = (G * p.mRatio) / (p.rRatio * p.rRatio);
+
+      // Earth
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.arc(240, 210, rE, 0, Math.PI * 2);
+      ctx.fill();
+      drawPill("Earth: g = 9.8 m/s²", 240, 345, "#1d4ed8");
+
+      // Exoplanet
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.arc(620, 210, rP, 0, Math.PI * 2);
+      ctx.fill();
+      drawPill(`Planet (${p.mRatio.toFixed(1)}M, ${p.rRatio.toFixed(1)}R): g' = ${gNew.toFixed(2)} m/s²`, 620, 345, "#c2410c");
+      return;
+    }
+
+    // DYN-G-03: Zero-Gravity Balance Point (Earth-Moon)
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+    const eX = 160;
+    const mX = 760;
+    const midY = 205;
+    const rr = Math.sqrt(p.mRatio);
+    const frac = rr / (rr + 1);
+    const shipX = eX + (mX - eX) * frac;
+
+    ctx.strokeStyle = "rgba(148,163,184,0.4)";
+    ctx.setLineDash([6, 6]);
     ctx.beginPath();
-    ctx.moveTo(px, 34);
-    ctx.lineTo(px, py);
+    ctx.moveTo(eX, midY);
+    ctx.lineTo(mX, midY);
     ctx.stroke();
+    ctx.setLineDash([]);
 
-    // Rope
-    ctx.beginPath();
-    ctx.moveTo(px - 44, y1 - 24);
-    ctx.lineTo(px - 44, py);
-    ctx.arc(px, py, 44, Math.PI, 0, false);
-    ctx.lineTo(px + 44, y2 - 24);
-    ctx.stroke();
-
-    ctx.fillStyle = "#64748b";
-    ctx.beginPath();
-    ctx.arc(px, py, 40, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Masses
+    // Earth & Moon
     ctx.fillStyle = "#2563eb";
     ctx.beginPath();
-    ctx.roundRect(px - 74, y1 - 24, 60, 48, 7);
+    ctx.arc(eX, midY, 46, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#ea580c";
+    ctx.fillStyle = "#cbd5e1";
     ctx.beginPath();
-    ctx.roundRect(px + 14, y2 - 24, 60, 48, 7);
+    ctx.arc(mX, midY, 22, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.font = "700 12px 'JetBrains Mono', monospace";
-    ctx.textAlign = "center";
-    ctx.fillText(`m₁=${p.m1}`, px - 44, y1 + 4);
-    ctx.fillText(`m₂=${p.m2}`, px + 44, y2 + 4);
 
-    drawForceArrow(px - 44, y1 - 24, px - 44, y1 - 76, "#059669", "F_T", { x: -38, y: 0 });
-    drawForceArrow(px - 44, y1 + 24, px - 44, y1 + 72, "#2563eb", "m₁g", { x: -42, y: 0 });
-    drawForceArrow(px + 44, y2 - 24, px + 44, y2 - 76, "#059669", "F_T", { x: 38, y: 0 });
-    drawForceArrow(px + 44, y2 + 24, px + 44, y2 + 80, "#ea580c", "m₂g", { x: 42, y: 0 });
+    // Equal & opposite gravity pulls on spacecraft
+    drawForceArrow(shipX, midY, shipX - 66, midY, "#60a5fa", "F_Earth", { x: 0, y: -22 });
+    drawForceArrow(shipX, midY, shipX + 66, midY, "#fb923c", "F_Moon", { x: 0, y: 22 });
+
+    ctx.fillStyle = "#10b981";
+    ctx.beginPath();
+    ctx.arc(shipX, midY, 9, 0, Math.PI * 2);
+    ctx.fill();
+    drawPill(`Zero-g Balance: ${(frac * 100).toFixed(1)}% from Earth`, shipX, 82, "#047857");
   }
 
   function loadSection(secKey) {
@@ -1378,7 +1978,14 @@
     else if (state.code === "DYN-R-02") c = { m: pick([15, 25, 30, 35, 45], p.m), angle: pick([5, 10, 15, 20, 25], p.angle), muK: pick([0.1, 0.2, 0.3, 0.4], p.muK) };
     else if (state.code === "DYN-R-03") c = { muS: pick([0.25, 0.35, 0.45, 0.6, 0.75], p.muS), angle: pick([12, 18, 25, 32, 40], p.angle) };
     else if (state.code === "DYN-P-01") c = { m1: pick([15, 20, 28, 35], p.m1), m2: pick([6, 10, 13, 18, 22], p.m2), muS: pick([0.3, 0.4, 0.45, 0.55], p.muS), muK: pick([0.2, 0.25, 0.32, 0.4], p.muK) };
-    else c = { m1: pick([2, 3, 4, 6, 8], p.m1), m2: pick([4, 6, 9, 10, 12], p.m2) };
+    else if (state.code === "DYN-P-02") c = { m1: pick([2, 3, 4, 6, 8], p.m1), m2: pick([4, 6, 9, 10, 12], p.m2) };
+    else if (state.code === "DYN-C-01") c = { m: pick([0.2, 0.3, 0.5, 0.8, 1.2], p.m), r: pick([0.6, 0.85, 1.0, 1.4, 1.8], p.r), v: pick([3.5, 4.15, 5.2, 6.5, 8.0], p.v) };
+    else if (state.code === "DYN-C-02") c = { r: pick([40, 60, 70, 85, 110, 140], p.r), muS: pick([0.4, 0.6, 0.8, 0.95], p.muS), v: pick([15, 20, 25, 30, 35], p.v) };
+    else if (state.code === "DYN-C-03") c = { m: pick([55, 70, 85, 100], p.m), r: pick([50, 75, 100, 140], p.r), v: pick([15, 20, 26, 32, 38], p.v) };
+    else if (state.code === "DYN-C-04") c = { r: pick([3.5, 5.0, 8.0, 12.0, 16.0], p.r), freq: pick([0.3, 0.4, 0.5, 0.7, 0.9], p.freq) };
+    else if (state.code === "DYN-G-01") c = { altKm: pick([400, 1200, 3600, 6400, 12000, 18000], p.altKm) };
+    else if (state.code === "DYN-G-02") c = { mRatio: pick([0.5, 1.0, 2.0, 3.0, 4.0], p.mRatio), rRatio: pick([0.5, 1.2, 2.0, 2.5, 3.0], p.rRatio), ballM: pick([1.5, 2.1, 4.0, 6.5], p.ballM) };
+    else c = { mRatio: pick([4, 9, 16, 36, 81.4, 100], p.mRatio) };
 
     def = buildProblem(state.code, c);
     state.totalTime = def.totalTime;
