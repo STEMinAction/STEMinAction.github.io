@@ -321,6 +321,12 @@ a {
   margin-bottom: 1rem;
 }
 
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
 .problem-header h2 {
   margin: 0.4rem 0 0;
   font-size: clamp(1.45rem, 2.8vw, 2rem);

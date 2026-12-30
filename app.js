@@ -16,6 +16,7 @@
   const playPauseBtn = document.getElementById("playPauseBtn");
   const resetBtn = document.getElementById("resetBtn");
   const presetBtn = document.getElementById("presetBtn");
+  const newNumbersBtn = document.getElementById("newNumbersBtn");
   const copyLinkBtn = document.getElementById("copyLinkBtn");
   const speedSelect = document.getElementById("speedSelect");
   const vectorsToggle = document.getElementById("vectorsToggle");
@@ -1725,7 +1726,266 @@
     hasTrackedPlay = false;
 
     // Update active tab styling
-    problemTabs.forEach((tab) => {
+    // Random problem generator (fresh study numbers tailored to each AP archetype)
+  function pickRandom(arr, avoid) {
+    const filtered = avoid === undefined ? arr : arr.filter((v) => v !== avoid);
+    const pool = filtered.length ? filtered : arr;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function buildUniqueOptions(correctLabel, candidates, suffix) {
+    const set = new Set([correctLabel]);
+    for (const val of candidates) {
+      if (set.size >= 4) break;
+      const lbl = `${val}${suffix}`;
+      if (lbl !== correctLabel) set.add(lbl);
+    }
+    const opts = Array.from(set).map((label) => ({ label, correct: label === correctLabel }));
+    // Sort numerically so choices look clean like an AP multiple-choice question
+    opts.sort((a, b) => parseFloat(a.label) - parseFloat(b.label));
+    return opts;
+  }
+
+  function generateRandomProblem(code) {
+    const g = 10;
+    const prev = PROBLEMS[code].params;
+
+    if (code === "P1-KIN-01") {
+      const v0 = pickRandom([12, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30], prev.v0);
+      const angle = pickRandom([20, 25, 30, 35, 37, 40, 45, 50, 53, 60], prev.angle);
+      const m = computeMetrics({ v0, angle, y0: 0, g });
+      const correctVx = m.v0x.toFixed(1);
+      return {
+        ...PROBLEMS[code],
+        params: { v0, angle, y0: 0, g },
+        promptHTML: `
+          <p>
+            During a match, a soccer player sprints up and kicks a ball from level ground at a speed of
+            <strong>${v0} m/s</strong> and an angle of <strong>${angle}&deg;</strong> above the horizontal.
+            Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+          </p>
+          <p class="prompt-question">
+            <strong>Find:</strong> (a) the maximum height the ball reaches, (b) the total time in the air,
+            and (c) the horizontal distance where the ball lands.
+          </p>
+        `,
+        altPresets: [],
+        quiz: {
+          promptHTML: `At the very <strong>highest point</strong> of the ball&rsquo;s flight (${v0} m/s, ${angle}&deg;), what is its speed?`,
+          options: buildUniqueOptions(
+            `${correctVx} m/s`,
+            ["0.0", m.v0y.toFixed(1), v0.toFixed(1), (m.v0x * 0.5).toFixed(1)],
+            " m/s"
+          ),
+          correctMsg: `Correct! vᵧ hits 0 at the peak, so speed equals the constant horizontal component vₓ = ${v0} cos(${angle}°) ≈ ${correctVx} m/s.`,
+          wrongMsg: `Not quite! At the peak vᵧ = 0, but horizontal speed vₓ = ${v0} cos(${angle}°) ≈ ${correctVx} m/s stays constant.`,
+        },
+        solutionHTML: `
+          <p><strong>1. Split initial velocity into components:</strong></p>
+          <p class="mono-block">
+            v₀ₓ = ${v0} cos(${angle}°) ≈ ${m.v0x.toFixed(1)} m/s<br />
+            v₀ᵧ = ${v0} sin(${angle}°) ≈ ${m.v0y.toFixed(1)} m/s
+          </p>
+          <p><strong>2. Maximum height (where vᵧ = 0):</strong></p>
+          <p class="mono-block">
+            t<sub>peak</sub> = v₀ᵧ / g = ${m.v0y.toFixed(1)} / 10 ≈ ${m.peakTime.toFixed(2)} s<br />
+            H<sub>max</sub> = v₀ᵧ² / (2g) ≈ <strong>${m.maxHeight.toFixed(1)} m</strong>
+          </p>
+          <p><strong>3. Total flight time (level ground):</strong></p>
+          <p class="mono-block">
+            T = 2 · t<sub>peak</sub> ≈ <strong>${m.totalTime.toFixed(2)} s</strong>
+          </p>
+          <p><strong>4. Horizontal range:</strong></p>
+          <p class="mono-block">
+            R = v₀ₓ · T = ${m.v0x.toFixed(1)} × ${m.totalTime.toFixed(2)} ≈ <strong>${m.range.toFixed(1)} m</strong>
+          </p>
+        `,
+      };
+    }
+
+    if (code === "P1-KIN-02") {
+      const v0 = pickRandom([12, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30], prev.v0);
+      const angle = pickRandom([30, 35, 40, 45, 50, 55, 60], prev.angle);
+      const m = computeMetrics({ v0, angle, y0: 0, g });
+      const targetR = m.range.toFixed(1);
+      const sin2t = Math.sin(((2 * angle) * Math.PI) / 180);
+      const weak = Math.max(5, v0 - 5);
+      const strong = v0 + 5;
+      return {
+        ...PROBLEMS[code],
+        params: { v0, angle, y0: 0, g },
+        promptHTML: `
+          <p>
+            A striker wants to drop a free kick into the back of a goal <strong>${targetR} m</strong> away on level ground.
+            She strikes the ball at an angle of <strong>${angle}&deg;</strong> above the horizontal.
+            Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+          </p>
+          <p class="prompt-question">
+            <strong>Find:</strong> (a) the required initial speed <strong>v₀</strong>, and (b) the total time in the air.
+          </p>
+        `,
+        altPresets: [
+          { label: `Too Weak (${weak} m/s)`, params: { v0: weak, angle, y0: 0, g } },
+          { label: `Exact Answer (${v0} m/s)`, params: { v0, angle, y0: 0, g }, active: true },
+          { label: `Too Strong (${strong} m/s)`, params: { v0: strong, angle, y0: 0, g } },
+        ],
+        quiz: {
+          promptHTML: `To reach <strong>R = ${targetR} m</strong> at <strong>${angle}&deg;</strong> (g = 10 m/s&sup2;), what launch speed <strong>v₀</strong> is needed?`,
+          options: buildUniqueOptions(
+            `${v0} m/s`,
+            [Math.max(5, v0 - 6), Math.max(6, v0 - 3), v0 + 4, v0 + 8],
+            " m/s"
+          ),
+          correctMsg: `Spot on! v₀ = √(gR / sin 2θ) = √(${(g * m.range).toFixed(1)} / ${sin2t.toFixed(3)}) ≈ ${v0} m/s.`,
+          wrongMsg: `Hint: Solve R = v₀² sin(2θ) / g for v₀ → v₀ = √(10 × ${targetR} / sin ${2 * angle}°).`,
+        },
+        solutionHTML: `
+          <p><strong>1. Use the level-ground range formula:</strong></p>
+          <p class="mono-block">
+            R = (v₀² · sin 2θ) / g → v₀ = √(gR / sin 2θ)
+          </p>
+          <p><strong>2. Substitute R = ${targetR} m, θ = ${angle}° (sin ${2 * angle}° ≈ ${sin2t.toFixed(3)}):</strong></p>
+          <p class="mono-block">
+            v₀² = (10 × ${targetR}) / ${sin2t.toFixed(3)} ≈ ${(v0 * v0).toFixed(0)}<br />
+            <strong>v₀ ≈ ${v0} m/s</strong>
+          </p>
+          <p><strong>3. Find total flight time:</strong></p>
+          <p class="mono-block">
+            v₀ᵧ = ${v0} sin(${angle}°) ≈ ${m.v0y.toFixed(1)} m/s<br />
+            T = 2v₀ᵧ / g ≈ <strong>${m.totalTime.toFixed(2)} s</strong>
+          </p>
+          <p><strong>4. Bonus check (max height):</strong></p>
+          <p class="mono-block">
+            H<sub>max</sub> = v₀ᵧ² / (2g) ≈ <strong>${m.maxHeight.toFixed(1)} m</strong>
+          </p>
+        `,
+      };
+    }
+
+    if (code === "P1-KIN-03") {
+      const v0 = pickRandom([15, 18, 20, 22, 24, 25, 28, 30], prev.v0);
+      const lowAngle = pickRandom([20, 25, 30, 32, 35, 37, 40], Math.round(prev.angle));
+      const highAngle = 90 - lowAngle;
+      const mLow = computeMetrics({ v0, angle: lowAngle, y0: 0, g });
+      const mHigh = computeMetrics({ v0, angle: highAngle, y0: 0, g });
+      const targetR = mLow.range.toFixed(1);
+      const sin2t = Math.sin(((2 * lowAngle) * Math.PI) / 180);
+      return {
+        ...PROBLEMS[code],
+        params: { v0, angle: lowAngle, y0: 0, g },
+        promptHTML: `
+          <p>
+            A player kicks a ball across level ground at a fixed speed of <strong>${v0} m/s</strong> and wants it to land
+            <strong>${targetR} m</strong> away in the back of the goal. Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+          </p>
+          <p class="prompt-question">
+            <strong>Find:</strong> the <strong>two</strong> possible launch angles <strong>θ</strong> that hit the exact same spot!
+            <em>Compare the low drive and high lob below.</em>
+          </p>
+        `,
+        altPresets: [
+          { label: `Low Drive (${lowAngle}° · T = ${mLow.totalTime.toFixed(2)} s)`, params: { v0, angle: lowAngle, y0: 0, g }, active: true },
+          { label: `High Lob (${highAngle}° · T = ${mHigh.totalTime.toFixed(2)} s)`, params: { v0, angle: highAngle, y0: 0, g } },
+        ],
+        quiz: {
+          promptHTML: `If <strong>${lowAngle}&deg;</strong> lands at ${targetR} m with v₀ = ${v0} m/s, what other angle hits the <strong>exact same spot</strong>?`,
+          options: buildUniqueOptions(
+            `${highAngle}°`,
+            [45, Math.min(89, 2 * lowAngle), Math.min(89, highAngle + 7), Math.max(10, highAngle - 9)],
+            "°"
+          ),
+          correctMsg: `Exactly! Complementary angles (${lowAngle}° and 90° − ${lowAngle}° = ${highAngle}°) always share the exact same range.`,
+          wrongMsg: `Remember: complementary angles add to 90°! 90° − ${lowAngle}° = ${highAngle}° hits the exact same ${targetR} m.`,
+        },
+        solutionHTML: `
+          <p><strong>1. Solve the range equation for sin(2θ):</strong></p>
+          <p class="mono-block">
+            sin(2θ) = (g · R) / v₀² = (10 × ${targetR}) / ${v0 * v0} ≈ ${sin2t.toFixed(3)}
+          </p>
+          <p><strong>2. Two complementary angles share the same sin(2θ):</strong></p>
+          <p class="mono-block">
+            2θ₁ ≈ ${2 * lowAngle}° → <strong>θ₁ ≈ ${lowAngle}°</strong><br />
+            2θ₂ ≈ ${180 - 2 * lowAngle}° → <strong>θ₂ ≈ ${highAngle}°</strong> (90° − ${lowAngle}°)
+          </p>
+          <p><strong>3. Compare both kicks (both hit R = ${targetR} m!):</strong></p>
+          <p class="mono-block">
+            ${lowAngle}°: T = <strong>${mLow.totalTime.toFixed(2)} s</strong>, H<sub>max</sub> = ${mLow.maxHeight.toFixed(1)} m<br />
+            ${highAngle}°: T = <strong>${mHigh.totalTime.toFixed(2)} s</strong>, H<sub>max</sub> = ${mHigh.maxHeight.toFixed(1)} m
+          </p>
+        `,
+      };
+    }
+
+    // P1-KIN-04: Hillside kick
+    const v0 = pickRandom([12, 15, 16, 18, 20, 22, 24, 25, 28], prev.v0);
+    const angle = pickRandom([20, 25, 30, 35, 37, 40, 45, 50], prev.angle);
+    const y0 = pickRandom([5, 8, 10, 12, 15, 18, 20, 25], prev.y0);
+    const m = computeMetrics({ v0, angle, y0, g });
+    const tStr = m.totalTime.toFixed(2);
+    return {
+      ...PROBLEMS[code],
+      params: { v0, angle, y0, g },
+      promptHTML: `
+        <p>
+          During practice on an elevated field, a player kicks a soccer ball from a hillside
+          <strong>${y0} m</strong> above the lower pitch at <strong>${v0} m/s</strong> and <strong>${angle}&deg;</strong> above horizontal.
+          Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+        </p>
+        <p class="prompt-question">
+          <strong>Find:</strong> (a) the maximum height above the lower pitch, (b) the total flight time <strong>T</strong>,
+          and (c) the horizontal distance <strong>R</strong> where the ball lands.
+        </p>
+      `,
+      altPresets: [
+        { label: "Level Ground (y₀ = 0 m)", params: { v0, angle, y0: 0, g } },
+        { label: `Hillside (y₀ = ${y0} m)`, params: { v0, angle, y0, g }, active: true },
+      ],
+      quiz: {
+        promptHTML: `For this hillside kick (y₀ = ${y0} m, v₀ = ${v0} m/s, θ = ${angle}&deg;), what is the total flight time <strong>T</strong>?`,
+        options: buildUniqueOptions(
+          `${tStr} s`,
+          [
+            Math.max(0.5, m.totalTime - 0.85).toFixed(2),
+            Math.max(0.4, m.peakTime * 2).toFixed(2),
+            (m.totalTime + 0.75).toFixed(2),
+            (m.totalTime + 1.4).toFixed(2),
+          ],
+          " s"
+        ),
+        correctMsg: `Nailed it! Setting y(T) = 0 and solving ${y0} + ${m.v0y.toFixed(1)}T − 5T² = 0 gives T ≈ ${tStr} s.`,
+        wrongMsg: `Try solving ${y0} + ${m.v0y.toFixed(1)}T − 5T² = 0 with the quadratic formula → T ≈ ${tStr} s.`,
+      },
+      solutionHTML: `
+        <p><strong>1. Split initial velocity into components:</strong></p>
+        <p class="mono-block">
+          v₀ₓ = ${v0} cos(${angle}°) ≈ ${m.v0x.toFixed(1)} m/s<br />
+          v₀ᵧ = ${v0} sin(${angle}°) ≈ ${m.v0y.toFixed(1)} m/s
+        </p>
+        <p><strong>2. Maximum height above the lower pitch:</strong></p>
+        <p class="mono-block">
+          t<sub>peak</sub> = ${m.v0y.toFixed(1)} / 10 ≈ ${m.peakTime.toFixed(2)} s<br />
+          H<sub>max</sub> = ${y0} + v₀ᵧ² / (2g) ≈ <strong>${m.maxHeight.toFixed(1)} m</strong>
+        </p>
+        <p><strong>3. Total flight time (quadratic formula with y = 0):</strong></p>
+        <p class="mono-block">
+          0 = ${y0} + ${m.v0y.toFixed(1)}T − 5T²<br />
+          T = (v₀ᵧ + √(v₀ᵧ² + 2g·y₀)) / g ≈ <strong>${tStr} s</strong>
+        </p>
+        <p><strong>4. Horizontal range:</strong></p>
+        <p class="mono-block">
+          R = v₀ₓ · T = ${m.v0x.toFixed(1)} × ${tStr} ≈ <strong>${m.range.toFixed(1)} m</strong>
+        </p>
+      `,
+    };
+  }
+
+  newNumbersBtn.addEventListener("click", () => {
+    PROBLEMS[activeProblemCode] = generateRandomProblem(activeProblemCode);
+    loadProblem(activeProblemCode, false);
+    trackEvent(`new-numbers-${activeProblemCode.toLowerCase()}`, `Randomized ${activeProblemCode}`);
+  });
+
+  problemTabs.forEach((tab) => {
       const isActive = tab.dataset.problem === code;
       tab.classList.toggle("active", isActive);
       tab.setAttribute("aria-selected", String(isActive));
@@ -1786,6 +2046,265 @@
 
     setParamsObject(prob.params);
   }
+
+  // Random problem generator (fresh study numbers tailored to each AP archetype)
+  function pickRandom(arr, avoid) {
+    const filtered = avoid === undefined ? arr : arr.filter((v) => v !== avoid);
+    const pool = filtered.length ? filtered : arr;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function buildUniqueOptions(correctLabel, candidates, suffix) {
+    const set = new Set([correctLabel]);
+    for (const val of candidates) {
+      if (set.size >= 4) break;
+      const lbl = `${val}${suffix}`;
+      if (lbl !== correctLabel) set.add(lbl);
+    }
+    const opts = Array.from(set).map((label) => ({ label, correct: label === correctLabel }));
+    // Sort numerically so choices look clean like an AP multiple-choice question
+    opts.sort((a, b) => parseFloat(a.label) - parseFloat(b.label));
+    return opts;
+  }
+
+  function generateRandomProblem(code) {
+    const g = 10;
+    const prev = PROBLEMS[code].params;
+
+    if (code === "P1-KIN-01") {
+      const v0 = pickRandom([12, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30], prev.v0);
+      const angle = pickRandom([20, 25, 30, 35, 37, 40, 45, 50, 53, 60], prev.angle);
+      const m = computeMetrics({ v0, angle, y0: 0, g });
+      const correctVx = m.v0x.toFixed(1);
+      return {
+        ...PROBLEMS[code],
+        params: { v0, angle, y0: 0, g },
+        promptHTML: `
+          <p>
+            During a match, a soccer player sprints up and kicks a ball from level ground at a speed of
+            <strong>${v0} m/s</strong> and an angle of <strong>${angle}&deg;</strong> above the horizontal.
+            Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+          </p>
+          <p class="prompt-question">
+            <strong>Find:</strong> (a) the maximum height the ball reaches, (b) the total time in the air,
+            and (c) the horizontal distance where the ball lands.
+          </p>
+        `,
+        altPresets: [],
+        quiz: {
+          promptHTML: `At the very <strong>highest point</strong> of the ball&rsquo;s flight (${v0} m/s, ${angle}&deg;), what is its speed?`,
+          options: buildUniqueOptions(
+            `${correctVx} m/s`,
+            ["0.0", m.v0y.toFixed(1), v0.toFixed(1), (m.v0x * 0.5).toFixed(1)],
+            " m/s"
+          ),
+          correctMsg: `Correct! vᵧ hits 0 at the peak, so speed equals the constant horizontal component vₓ = ${v0} cos(${angle}°) ≈ ${correctVx} m/s.`,
+          wrongMsg: `Not quite! At the peak vᵧ = 0, but horizontal speed vₓ = ${v0} cos(${angle}°) ≈ ${correctVx} m/s stays constant.`,
+        },
+        solutionHTML: `
+          <p><strong>1. Split initial velocity into components:</strong></p>
+          <p class="mono-block">
+            v₀ₓ = ${v0} cos(${angle}°) ≈ ${m.v0x.toFixed(1)} m/s<br />
+            v₀ᵧ = ${v0} sin(${angle}°) ≈ ${m.v0y.toFixed(1)} m/s
+          </p>
+          <p><strong>2. Maximum height (where vᵧ = 0):</strong></p>
+          <p class="mono-block">
+            t<sub>peak</sub> = v₀ᵧ / g = ${m.v0y.toFixed(1)} / 10 ≈ ${m.peakTime.toFixed(2)} s<br />
+            H<sub>max</sub> = v₀ᵧ² / (2g) ≈ <strong>${m.maxHeight.toFixed(1)} m</strong>
+          </p>
+          <p><strong>3. Total flight time (level ground):</strong></p>
+          <p class="mono-block">
+            T = 2 · t<sub>peak</sub> ≈ <strong>${m.totalTime.toFixed(2)} s</strong>
+          </p>
+          <p><strong>4. Horizontal range:</strong></p>
+          <p class="mono-block">
+            R = v₀ₓ · T = ${m.v0x.toFixed(1)} × ${m.totalTime.toFixed(2)} ≈ <strong>${m.range.toFixed(1)} m</strong>
+          </p>
+        `,
+      };
+    }
+
+    if (code === "P1-KIN-02") {
+      const v0 = pickRandom([12, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30], prev.v0);
+      const angle = pickRandom([30, 35, 40, 45, 50, 55, 60], prev.angle);
+      const m = computeMetrics({ v0, angle, y0: 0, g });
+      const targetR = m.range.toFixed(1);
+      const sin2t = Math.sin(((2 * angle) * Math.PI) / 180);
+      const weak = Math.max(5, v0 - 5);
+      const strong = v0 + 5;
+      return {
+        ...PROBLEMS[code],
+        params: { v0, angle, y0: 0, g },
+        promptHTML: `
+          <p>
+            A striker wants to drop a free kick into the back of a goal <strong>${targetR} m</strong> away on level ground.
+            She strikes the ball at an angle of <strong>${angle}&deg;</strong> above the horizontal.
+            Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+          </p>
+          <p class="prompt-question">
+            <strong>Find:</strong> (a) the required initial speed <strong>v₀</strong>, and (b) the total time in the air.
+          </p>
+        `,
+        altPresets: [
+          { label: `Too Weak (${weak} m/s)`, params: { v0: weak, angle, y0: 0, g } },
+          { label: `Exact Answer (${v0} m/s)`, params: { v0, angle, y0: 0, g }, active: true },
+          { label: `Too Strong (${strong} m/s)`, params: { v0: strong, angle, y0: 0, g } },
+        ],
+        quiz: {
+          promptHTML: `To reach <strong>R = ${targetR} m</strong> at <strong>${angle}&deg;</strong> (g = 10 m/s&sup2;), what launch speed <strong>v₀</strong> is needed?`,
+          options: buildUniqueOptions(
+            `${v0} m/s`,
+            [Math.max(5, v0 - 6), Math.max(6, v0 - 3), v0 + 4, v0 + 8],
+            " m/s"
+          ),
+          correctMsg: `Spot on! v₀ = √(gR / sin 2θ) = √(${(g * m.range).toFixed(1)} / ${sin2t.toFixed(3)}) ≈ ${v0} m/s.`,
+          wrongMsg: `Hint: Solve R = v₀² sin(2θ) / g for v₀ → v₀ = √(10 × ${targetR} / sin ${2 * angle}°).`,
+        },
+        solutionHTML: `
+          <p><strong>1. Use the level-ground range formula:</strong></p>
+          <p class="mono-block">
+            R = (v₀² · sin 2θ) / g → v₀ = √(gR / sin 2θ)
+          </p>
+          <p><strong>2. Substitute R = ${targetR} m, θ = ${angle}° (sin ${2 * angle}° ≈ ${sin2t.toFixed(3)}):</strong></p>
+          <p class="mono-block">
+            v₀² = (10 × ${targetR}) / ${sin2t.toFixed(3)} ≈ ${(v0 * v0).toFixed(0)}<br />
+            <strong>v₀ ≈ ${v0} m/s</strong>
+          </p>
+          <p><strong>3. Find total flight time:</strong></p>
+          <p class="mono-block">
+            v₀ᵧ = ${v0} sin(${angle}°) ≈ ${m.v0y.toFixed(1)} m/s<br />
+            T = 2v₀ᵧ / g ≈ <strong>${m.totalTime.toFixed(2)} s</strong>
+          </p>
+          <p><strong>4. Bonus check (max height):</strong></p>
+          <p class="mono-block">
+            H<sub>max</sub> = v₀ᵧ² / (2g) ≈ <strong>${m.maxHeight.toFixed(1)} m</strong>
+          </p>
+        `,
+      };
+    }
+
+    if (code === "P1-KIN-03") {
+      const v0 = pickRandom([15, 18, 20, 22, 24, 25, 28, 30], prev.v0);
+      const lowAngle = pickRandom([20, 25, 30, 32, 35, 37, 40], Math.round(prev.angle));
+      const highAngle = 90 - lowAngle;
+      const mLow = computeMetrics({ v0, angle: lowAngle, y0: 0, g });
+      const mHigh = computeMetrics({ v0, angle: highAngle, y0: 0, g });
+      const targetR = mLow.range.toFixed(1);
+      const sin2t = Math.sin(((2 * lowAngle) * Math.PI) / 180);
+      return {
+        ...PROBLEMS[code],
+        params: { v0, angle: lowAngle, y0: 0, g },
+        promptHTML: `
+          <p>
+            A player kicks a ball across level ground at a fixed speed of <strong>${v0} m/s</strong> and wants it to land
+            <strong>${targetR} m</strong> away in the back of the goal. Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+          </p>
+          <p class="prompt-question">
+            <strong>Find:</strong> the <strong>two</strong> possible launch angles <strong>θ</strong> that hit the exact same spot!
+            <em>Compare the low drive and high lob below.</em>
+          </p>
+        `,
+        altPresets: [
+          { label: `Low Drive (${lowAngle}° · T = ${mLow.totalTime.toFixed(2)} s)`, params: { v0, angle: lowAngle, y0: 0, g }, active: true },
+          { label: `High Lob (${highAngle}° · T = ${mHigh.totalTime.toFixed(2)} s)`, params: { v0, angle: highAngle, y0: 0, g } },
+        ],
+        quiz: {
+          promptHTML: `If <strong>${lowAngle}&deg;</strong> lands at ${targetR} m with v₀ = ${v0} m/s, what other angle hits the <strong>exact same spot</strong>?`,
+          options: buildUniqueOptions(
+            `${highAngle}°`,
+            [45, Math.min(89, 2 * lowAngle), Math.min(89, highAngle + 7), Math.max(10, highAngle - 9)],
+            "°"
+          ),
+          correctMsg: `Exactly! Complementary angles (${lowAngle}° and 90° − ${lowAngle}° = ${highAngle}°) always share the exact same range.`,
+          wrongMsg: `Remember: complementary angles add to 90°! 90° − ${lowAngle}° = ${highAngle}° hits the exact same ${targetR} m.`,
+        },
+        solutionHTML: `
+          <p><strong>1. Solve the range equation for sin(2θ):</strong></p>
+          <p class="mono-block">
+            sin(2θ) = (g · R) / v₀² = (10 × ${targetR}) / ${v0 * v0} ≈ ${sin2t.toFixed(3)}
+          </p>
+          <p><strong>2. Two complementary angles share the same sin(2θ):</strong></p>
+          <p class="mono-block">
+            2θ₁ ≈ ${2 * lowAngle}° → <strong>θ₁ ≈ ${lowAngle}°</strong><br />
+            2θ₂ ≈ ${180 - 2 * lowAngle}° → <strong>θ₂ ≈ ${highAngle}°</strong> (90° − ${lowAngle}°)
+          </p>
+          <p><strong>3. Compare both kicks (both hit R = ${targetR} m!):</strong></p>
+          <p class="mono-block">
+            ${lowAngle}°: T = <strong>${mLow.totalTime.toFixed(2)} s</strong>, H<sub>max</sub> = ${mLow.maxHeight.toFixed(1)} m<br />
+            ${highAngle}°: T = <strong>${mHigh.totalTime.toFixed(2)} s</strong>, H<sub>max</sub> = ${mHigh.maxHeight.toFixed(1)} m
+          </p>
+        `,
+      };
+    }
+
+    // P1-KIN-04: Hillside kick
+    const v0 = pickRandom([12, 15, 16, 18, 20, 22, 24, 25, 28], prev.v0);
+    const angle = pickRandom([20, 25, 30, 35, 37, 40, 45, 50], prev.angle);
+    const y0 = pickRandom([5, 8, 10, 12, 15, 18, 20, 25], prev.y0);
+    const m = computeMetrics({ v0, angle, y0, g });
+    const tStr = m.totalTime.toFixed(2);
+    return {
+      ...PROBLEMS[code],
+      params: { v0, angle, y0, g },
+      promptHTML: `
+        <p>
+          During practice on an elevated field, a player kicks a soccer ball from a hillside
+          <strong>${y0} m</strong> above the lower pitch at <strong>${v0} m/s</strong> and <strong>${angle}&deg;</strong> above horizontal.
+          Neglect air resistance and use <strong>g = 10 m/s&sup2;</strong>.
+        </p>
+        <p class="prompt-question">
+          <strong>Find:</strong> (a) the maximum height above the lower pitch, (b) the total flight time <strong>T</strong>,
+          and (c) the horizontal distance <strong>R</strong> where the ball lands.
+        </p>
+      `,
+      altPresets: [
+        { label: "Level Ground (y₀ = 0 m)", params: { v0, angle, y0: 0, g } },
+        { label: `Hillside (y₀ = ${y0} m)`, params: { v0, angle, y0, g }, active: true },
+      ],
+      quiz: {
+        promptHTML: `For this hillside kick (y₀ = ${y0} m, v₀ = ${v0} m/s, θ = ${angle}&deg;), what is the total flight time <strong>T</strong>?`,
+        options: buildUniqueOptions(
+          `${tStr} s`,
+          [
+            Math.max(0.5, m.totalTime - 0.85).toFixed(2),
+            Math.max(0.4, m.peakTime * 2).toFixed(2),
+            (m.totalTime + 0.75).toFixed(2),
+            (m.totalTime + 1.4).toFixed(2),
+          ],
+          " s"
+        ),
+        correctMsg: `Nailed it! Setting y(T) = 0 and solving ${y0} + ${m.v0y.toFixed(1)}T − 5T² = 0 gives T ≈ ${tStr} s.`,
+        wrongMsg: `Try solving ${y0} + ${m.v0y.toFixed(1)}T − 5T² = 0 with the quadratic formula → T ≈ ${tStr} s.`,
+      },
+      solutionHTML: `
+        <p><strong>1. Split initial velocity into components:</strong></p>
+        <p class="mono-block">
+          v₀ₓ = ${v0} cos(${angle}°) ≈ ${m.v0x.toFixed(1)} m/s<br />
+          v₀ᵧ = ${v0} sin(${angle}°) ≈ ${m.v0y.toFixed(1)} m/s
+        </p>
+        <p><strong>2. Maximum height above the lower pitch:</strong></p>
+        <p class="mono-block">
+          t<sub>peak</sub> = ${m.v0y.toFixed(1)} / 10 ≈ ${m.peakTime.toFixed(2)} s<br />
+          H<sub>max</sub> = ${y0} + v₀ᵧ² / (2g) ≈ <strong>${m.maxHeight.toFixed(1)} m</strong>
+        </p>
+        <p><strong>3. Total flight time (quadratic formula with y = 0):</strong></p>
+        <p class="mono-block">
+          0 = ${y0} + ${m.v0y.toFixed(1)}T − 5T²<br />
+          T = (v₀ᵧ + √(v₀ᵧ² + 2g·y₀)) / g ≈ <strong>${tStr} s</strong>
+        </p>
+        <p><strong>4. Horizontal range:</strong></p>
+        <p class="mono-block">
+          R = v₀ₓ · T = ${m.v0x.toFixed(1)} × ${tStr} ≈ <strong>${m.range.toFixed(1)} m</strong>
+        </p>
+      `,
+    };
+  }
+
+  newNumbersBtn.addEventListener("click", () => {
+    PROBLEMS[activeProblemCode] = generateRandomProblem(activeProblemCode);
+    loadProblem(activeProblemCode, false);
+    trackEvent(`new-numbers-${activeProblemCode.toLowerCase()}`, `Randomized ${activeProblemCode}`);
+  });
 
   problemTabs.forEach((tab) => {
     tab.addEventListener("click", () => loadProblem(tab.dataset.problem, true));
