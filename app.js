@@ -338,10 +338,6 @@
       ctx.fillStyle = i % 2 === 0 ? "#4eaa55" : "#449b4a";
       ctx.fillRect(i * stripeW, groundY, stripeW + 1, turfH);
     }
-    // Crisp white pitch line along top edge
-    ctx.fillStyle = "rgba(255, 255, 255, 0.65)";
-    ctx.fillRect(0, groundY, LOGICAL_W, 2.5);
-
     // Soil base beneath turf (clean backdrop for x-axis ticks & labels)
     const soilGrad = ctx.createLinearGradient(0, groundY + turfH, 0, LOGICAL_H);
     soilGrad.addColorStop(0, "#6d4c33");
@@ -379,9 +375,6 @@
     ctx.closePath();
     ctx.fillStyle = "#4eaa55";
     ctx.fill();
-
-    ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
-    ctx.fillRect(0, launchY, launchX + 12, 2);
     ctx.restore();
   }
 
@@ -501,37 +494,45 @@
     ctx.restore();
   }
 
-  function drawLimb(x1, y1, kneeX, kneeY, x2, y2, color, width, shoe = false, shoeColor = "#0f172a") {
+  function drawSegment(x1, y1, x2, y2, color, width) {
     ctx.save();
     ctx.lineCap = "round";
-    ctx.lineJoin = "round";
     ctx.strokeStyle = color;
     ctx.lineWidth = width;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
-    ctx.lineTo(kneeX, kneeY);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(kneeX, kneeY);
     ctx.lineTo(x2, y2);
     ctx.stroke();
-
-    if (shoe) {
-      // Cleat angled cleanly forward
-      const ang = Math.atan2(y2 - kneeY, x2 - kneeX);
-      ctx.save();
-      ctx.translate(x2, y2);
-      ctx.rotate(Math.max(-0.55, Math.min(0.45, ang - Math.PI / 2 + 0.1)));
-      ctx.fillStyle = shoeColor;
-      ctx.beginPath();
-      ctx.ellipse(3.5, 0, 6.2, 3.1, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, -1, 4.5, 1.4);
-      ctx.restore();
-    }
     ctx.restore();
+  }
+
+  function drawCleat(x, y, kneeX, kneeY, shoeColor = "#0f172a") {
+    const ang = Math.atan2(y - kneeY, x - kneeX);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.max(-0.55, Math.min(0.45, ang - Math.PI / 2 + 0.1)));
+    ctx.fillStyle = shoeColor;
+    ctx.beginPath();
+    ctx.ellipse(3.5, 0, 6.2, 3.1, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, -1, 4.5, 1.4);
+    ctx.restore();
+  }
+
+  function drawLeg(hipX, hipY, leg, skinColor, shoeColor) {
+    // Non-overlapping segments: shorts cuff → skin thigh/knee/shin → cleat
+    const cuffX = (hipX + leg.kx) * 0.5;
+    const cuffY = (hipY + leg.ky) * 0.5;
+    drawSegment(hipX, hipY, cuffX, cuffY, "#0f172a", 6.8);
+    drawSegment(cuffX, cuffY, leg.kx, leg.ky, skinColor, 5.2);
+    drawSegment(leg.kx, leg.ky, leg.fx, leg.fy, skinColor, 5.0);
+    drawCleat(leg.fx, leg.fy, leg.kx, leg.ky, shoeColor);
+  }
+
+  function drawLimb(x1, y1, kneeX, kneeY, x2, y2, color, width) {
+    drawSegment(x1, y1, kneeX, kneeY, color, width);
+    drawSegment(kneeX, kneeY, x2, y2, color, width);
   }
 
   function drawSoccerPlayer(x, groundY, pose) {
@@ -578,30 +579,8 @@
     // Back arm
     drawLimb(shoulderX, shoulderY + 2, backArm.ex, backArm.ey, backArm.hx, backArm.hy, "#e2b188", 4.6);
 
-    // Back leg (shorts + sock)
-    drawLimb(hipX - 1, hipY, backLeg.kx, backLeg.ky, backLeg.fx, backLeg.fy, "#1e3a8a", 6.2);
-    drawLimb(
-      (hipX + backLeg.kx) * 0.5,
-      (hipY + backLeg.ky) * 0.5,
-      backLeg.kx,
-      backLeg.ky,
-      backLeg.fx,
-      backLeg.fy,
-      "#e2b188",
-      5
-    );
-    drawLimb(
-      (backLeg.kx + backLeg.fx) * 0.52,
-      (backLeg.ky + backLeg.fy) * 0.52,
-      (backLeg.kx + backLeg.fx) * 0.65,
-      (backLeg.ky + backLeg.fy) * 0.65,
-      backLeg.fx,
-      backLeg.fy,
-      "#f1f5f9",
-      4.9,
-      true,
-      "#0f172a"
-    );
+    // Back leg (clean non-overlapping segments)
+    drawLeg(hipX - 1, hipY, backLeg, "#e2b188", "#0f172a");
 
     // Torso (STEMinAction cobalt soccer jersey)
     ctx.save();
@@ -646,30 +625,8 @@
     ctx.fill();
     ctx.restore();
 
-    // Front leg (kicking leg)
-    drawLimb(hipX + 1, hipY, frontLeg.kx, frontLeg.ky, frontLeg.fx, frontLeg.fy, "#1e3a8a", 6.4);
-    drawLimb(
-      (hipX + frontLeg.kx) * 0.5,
-      (hipY + frontLeg.ky) * 0.5,
-      frontLeg.kx,
-      frontLeg.ky,
-      frontLeg.fx,
-      frontLeg.fy,
-      "#f1c29b",
-      5.2
-    );
-    drawLimb(
-      (frontLeg.kx + frontLeg.fx) * 0.52,
-      (frontLeg.ky + frontLeg.fy) * 0.52,
-      (frontLeg.kx + frontLeg.fx) * 0.65,
-      (frontLeg.ky + frontLeg.fy) * 0.65,
-      frontLeg.fx,
-      frontLeg.fy,
-      "#ffffff",
-      5.1,
-      true,
-      "#ea580c" // Vibrant orange cleat on kicking foot!
-    );
+    // Front leg (kicking leg, clean non-overlapping segments)
+    drawLeg(hipX + 1, hipY, frontLeg, "#f1c29b", "#ea580c");
 
     // Front arm
     drawLimb(shoulderX, shoulderY + 2, frontArm.ex, frontArm.ey, frontArm.hx, frontArm.hy, "#f1c29b", 4.8);
