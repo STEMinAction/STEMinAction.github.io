@@ -636,7 +636,7 @@
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(shoulderX, shoulderY + 2);
-    ctx.lineTo((shoulderX + frontArm.ex) * 0.62, (shoulderY + 2 + frontArm.ey) * 0.62);
+    ctx.lineTo(lerp(shoulderX, frontArm.ex, 0.58), lerp(shoulderY + 2, frontArm.ey, 0.58));
     ctx.stroke();
 
     ctx.restore();
