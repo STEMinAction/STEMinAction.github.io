@@ -26,9 +26,9 @@
   const y0Slider = document.getElementById("y0Slider");
   const gravitySelect = document.getElementById("gravitySelect");
 
-  const v0Val = document.getElementById("v0Val");
-  const angleVal = document.getElementById("angleVal");
-  const y0Val = document.getElementById("y0Val");
+  const v0Input = document.getElementById("v0Input");
+  const angleInput = document.getElementById("angleInput");
+  const y0Input = document.getElementById("y0Input");
   const gVal = document.getElementById("gVal");
 
   const timeReadout = document.getElementById("timeReadout");
@@ -117,9 +117,6 @@
   }
 
   function updateUI() {
-    v0Val.textContent = `${state.v0} m/s`;
-    angleVal.textContent = `${state.angle}°`;
-    y0Val.textContent = `${state.y0} m`;
     gVal.textContent = `${state.g.toFixed(1)} m/s²`;
 
     predMaxH.textContent = `${metrics.maxHeight.toFixed(1)} m`;
@@ -1400,11 +1397,7 @@
     render();
   }
 
-  function applyParamChange() {
-    state.v0 = Number(v0Slider.value);
-    state.angle = Number(angleSlider.value);
-    state.y0 = Number(y0Slider.value);
-    state.g = Number(gravitySelect.value);
+  function recomputeAndReset() {
     metrics = computeMetrics(state);
     state.t = 0;
     state.runupProgress = 0;
@@ -1412,6 +1405,50 @@
     state.playing = false;
     state.lastFrameTs = null;
     render();
+  }
+
+  function applyParamChange() {
+    state.v0 = Number(v0Slider.value);
+    state.angle = Number(angleSlider.value);
+    state.y0 = Number(y0Slider.value);
+    state.g = Number(gravitySelect.value);
+    v0Input.value = state.v0;
+    angleInput.value = state.angle;
+    y0Input.value = state.y0;
+    recomputeAndReset();
+  }
+
+  function bindNumberInput(inputEl, sliderEl, key, minVal, maxVal) {
+    const syncSlider = (val) => {
+      const sMin = Number(sliderEl.min);
+      const sMax = Number(sliderEl.max);
+      sliderEl.value = Math.min(sMax, Math.max(sMin, val));
+    };
+
+    inputEl.addEventListener("input", () => {
+      const raw = inputEl.value.trim();
+      if (raw === "") return;
+      const num = Number(raw);
+      if (!Number.isFinite(num)) return;
+      const clamped = Math.min(maxVal, Math.max(minVal, num));
+      state[key] = clamped;
+      syncSlider(clamped);
+      recomputeAndReset();
+    });
+
+    const finalize = () => {
+      const num = Number(inputEl.value);
+      const clamped = Number.isFinite(num)
+        ? Math.min(maxVal, Math.max(minVal, num))
+        : DEFAULT_PARAMS[key];
+      state[key] = clamped;
+      inputEl.value = clamped;
+      syncSlider(clamped);
+      recomputeAndReset();
+    };
+
+    inputEl.addEventListener("change", finalize);
+    inputEl.addEventListener("blur", finalize);
   }
 
   // Wire up controls
@@ -1435,9 +1472,18 @@
     render();
   });
 
-  [v0Slider, angleSlider, y0Slider, gravitySelect].forEach((el) => {
+  [v0Slider, angleSlider, y0Slider].forEach((el) => {
     el.addEventListener("input", applyParamChange);
   });
+
+  gravitySelect.addEventListener("input", () => {
+    state.g = Number(gravitySelect.value);
+    recomputeAndReset();
+  });
+
+  bindNumberInput(v0Input, v0Slider, "v0", 0.5, 200);
+  bindNumberInput(angleInput, angleSlider, "angle", 0, 89);
+  bindNumberInput(y0Input, y0Slider, "y0", 0, 200);
 
   presetBtn.addEventListener("click", () => {
     v0Slider.value = DEFAULT_PARAMS.v0;

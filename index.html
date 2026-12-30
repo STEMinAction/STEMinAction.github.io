@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -181,7 +181,10 @@
             <div class="slider-group">
               <div class="slider-label-row">
                 <label for="v0Slider">Initial Speed (v₀)</label>
-                <span class="mono-pill" id="v0Val">20 m/s</span>
+                <div class="input-pill">
+                  <input type="number" id="v0Input" value="20" min="0.5" max="200" step="any" inputmode="decimal" aria-label="Initial speed in meters per second" />
+                  <span>m/s</span>
+                </div>
               </div>
               <input type="range" id="v0Slider" min="5" max="35" step="1" value="20" />
             </div>
@@ -189,7 +192,10 @@
             <div class="slider-group">
               <div class="slider-label-row">
                 <label for="angleSlider">Launch Angle (θ)</label>
-                <span class="mono-pill" id="angleVal">30°</span>
+                <div class="input-pill">
+                  <input type="number" id="angleInput" value="30" min="0" max="89" step="any" inputmode="decimal" aria-label="Launch angle in degrees" />
+                  <span>°</span>
+                </div>
               </div>
               <input type="range" id="angleSlider" min="0" max="85" step="1" value="30" />
             </div>
@@ -197,7 +203,10 @@
             <div class="slider-group">
               <div class="slider-label-row">
                 <label for="y0Slider">Launch Height (y₀)</label>
-                <span class="mono-pill" id="y0Val">0 m</span>
+                <div class="input-pill">
+                  <input type="number" id="y0Input" value="0" min="0" max="200" step="any" inputmode="decimal" aria-label="Launch height in meters" />
+                  <span>m</span>
+                </div>
               </div>
               <input type="range" id="y0Slider" min="0" max="25" step="1" value="0" />
             </div>
@@ -404,6 +413,6 @@
     </div>
   </footer>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>
