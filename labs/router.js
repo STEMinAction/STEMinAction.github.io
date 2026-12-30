@@ -1,10 +1,36 @@
-// STEMinAction — Top-Level Kinematics Topic Router
-// Switches between the 5 Kinematics Topic Labs (Projectiles, 1D Motion, Motion Graphs, Vectors, Units)
+// STEMinAction — Course & Topic Router
+// Manages the Front Page (Home) → AP Physics / AP Calculus views + Kinematics sub-topic tabs
 (() => {
+  const views = {
+    home: document.getElementById("view-home"),
+    physics: document.getElementById("view-physics"),
+    calculus: document.getElementById("view-calculus"),
+  };
+
   const topicTabs = document.querySelectorAll("[data-topic-target]");
   const panels = document.querySelectorAll(".topic-panel");
+  const navCourseLinks = document.querySelectorAll("[data-course-nav]");
 
-  function showTopic(panelId, scroll = false) {
+  function showCourse(course, updateHash = false) {
+    Object.entries(views).forEach(([key, el]) => {
+      if (el) el.hidden = key !== course;
+    });
+
+    navCourseLinks.forEach((a) => {
+      a.classList.toggle("active-nav", a.dataset.courseNav === course);
+    });
+
+    if (updateHash && window.history && window.history.replaceState) {
+      window.history.replaceState(null, "", course === "home" ? "#home" : `#${course}`);
+    }
+
+    if (window.scrollTo) window.scrollTo({ top: 0, behavior: "smooth" });
+    // Re-trigger resize so newly visible canvases render at crisp DPI
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  function showPhysicsTopic(panelId, scroll = false) {
+    showCourse("physics", false);
     topicTabs.forEach((t) => {
       const active = t.dataset.topicTarget === panelId;
       t.classList.toggle("active", active);
@@ -17,33 +43,46 @@
       const bar = document.getElementById("kinematics-hub");
       if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: "smooth", block: "start" });
     }
-    // Re-trigger resize so canvases fit nicely when switching from hidden → visible
     window.dispatchEvent(new Event("resize"));
   }
 
-  topicTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      showTopic(tab.dataset.topicTarget, false);
+  // Course choice buttons (front page cards, nav bar, back-to-courses buttons)
+  document.querySelectorAll("[data-select-course]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      showCourse(btn.dataset.selectCourse, true);
     });
   });
 
-  // Problem Library deep-links (works across all 5 topics!)
+  // Kinematics sub-topic tabs inside AP Physics
+  topicTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      showPhysicsTopic(tab.dataset.topicTarget, false);
+    });
+  });
+
+  // Problem Library deep-links
   document.querySelectorAll("[data-open-topic]").forEach((card) => {
     card.addEventListener("click", (e) => {
       e.preventDefault();
       const target = card.dataset.openTopic;
       const code = card.dataset.openCode;
-      showTopic(target, true);
-      if (target === "p1-kin-01" && code && window.loadProjectileProblem) {
-        window.loadProjectileProblem(code, true);
-      } else if (target === "lab-1d" && code && window.loadKin1dProblem) {
-        window.loadKin1dProblem(code);
-      } else if (target === "lab-graphs" && code && window.loadGraphsProblem) {
-        window.loadGraphsProblem(code);
-      } else if (target === "lab-vectors" && code && window.loadVectorsProblem) {
-        window.loadVectorsProblem(code);
-      } else if (target === "lab-units" && code && window.loadUnitsProblem) {
-        window.loadUnitsProblem(code);
+      if (target === "view-calculus") {
+        showCourse("calculus", false);
+        if (code && window.loadCalculusProblem) window.loadCalculusProblem(code);
+      } else {
+        showPhysicsTopic(target, true);
+        if (target === "p1-kin-01" && code && window.loadProjectileProblem) {
+          window.loadProjectileProblem(code, true);
+        } else if (target === "lab-1d" && code && window.loadKin1dProblem) {
+          window.loadKin1dProblem(code);
+        } else if (target === "lab-graphs" && code && window.loadGraphsProblem) {
+          window.loadGraphsProblem(code);
+        } else if (target === "lab-vectors" && code && window.loadVectorsProblem) {
+          window.loadVectorsProblem(code);
+        } else if (target === "lab-units" && code && window.loadUnitsProblem) {
+          window.loadUnitsProblem(code);
+        }
       }
       if (code && window.history && window.history.replaceState) {
         window.history.replaceState(null, "", `#${code.toLowerCase()}`);
@@ -51,21 +90,29 @@
     });
   });
 
-  // Honor URL hashes on initial load (e.g. #1d-03, #gr-02, #vec-01, #unit-02, #p1-kin-05)
+  // Initial route from URL hash (defaults to Front Page course chooser!)
   const hash = (window.location.hash || "").replace("#", "").toUpperCase();
-  if (hash.startsWith("1D-")) {
-    showTopic("lab-1d", false);
+  if (hash === "PHYSICS") {
+    showPhysicsTopic("p1-kin-01", false);
+  } else if (hash === "CALCULUS" || hash.startsWith("CA-")) {
+    showCourse("calculus", false);
+    if (hash.startsWith("CA-") && window.loadCalculusProblem) window.loadCalculusProblem(hash);
+  } else if (hash.startsWith("P1-KIN-")) {
+    showPhysicsTopic("p1-kin-01", false);
+    if (window.loadProjectileProblem) window.loadProjectileProblem(hash, false);
+  } else if (hash.startsWith("1D-")) {
+    showPhysicsTopic("lab-1d", false);
     if (window.loadKin1dProblem) window.loadKin1dProblem(hash);
   } else if (hash.startsWith("GR-")) {
-    showTopic("lab-graphs", false);
+    showPhysicsTopic("lab-graphs", false);
     if (window.loadGraphsProblem) window.loadGraphsProblem(hash);
   } else if (hash.startsWith("VEC-")) {
-    showTopic("lab-vectors", false);
+    showPhysicsTopic("lab-vectors", false);
     if (window.loadVectorsProblem) window.loadVectorsProblem(hash);
   } else if (hash.startsWith("UNIT-")) {
-    showTopic("lab-units", false);
+    showPhysicsTopic("lab-units", false);
     if (window.loadUnitsProblem) window.loadUnitsProblem(hash);
   } else {
-    showTopic("p1-kin-01", false);
+    showCourse("home", false);
   }
 })();

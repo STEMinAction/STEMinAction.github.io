@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=7" />
+  <link rel="stylesheet" href="styles.css?v=8" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -34,7 +34,7 @@
   <!-- Navigation -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="#top" class="brand" aria-label="STEMinAction Home">
+      <a href="#home" class="brand" data-select-course="home" aria-label="STEMinAction Home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
             <rect width="32" height="32" rx="8" fill="#0f172a"/>
@@ -47,9 +47,9 @@
       </a>
 
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="#p1-kin-01">Live Sim</a>
-        <a href="#library">Problems</a>
-        <a href="#about">About</a>
+        <a href="#home" data-select-course="home" data-course-nav="home" class="active-nav">Home</a>
+        <a href="#physics" data-select-course="physics" data-course-nav="physics">AP Physics</a>
+        <a href="#calculus" data-select-course="calculus" data-course-nav="calculus">AP Calculus</a>
         <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="nav-cta">
           TikTok ↗
         </a>
@@ -58,26 +58,102 @@
   </header>
 
   <main id="top">
-    <!-- Hero -->
-    <section class="hero">
-      <div class="container">
-        <div class="hero-copy">
-          <p class="eyebrow">Free AP Physics &amp; Calculus Lab</p>
-          <h1>Don&rsquo;t just solve the equation. <span class="text-gradient">Watch it move.</span></h1>
-          <p class="hero-sub">
-            STEMinAction turns original AP-style problems into interactive animations.
-            Tweak launch angles, speeds, and forces to see how every term in the equation changes reality.
-          </p>
-          <div class="hero-actions">
-            <a href="#p1-kin-01" class="btn btn-primary">Try Problem P1-KIN-01</a>
-            <a href="#library" class="btn btn-secondary">Browse Problems</a>
+    <!-- FRONT PAGE: Choose AP Physics or AP Calculus -->
+    <div id="view-home" class="course-view">
+      <section class="hero front-hero">
+        <div class="container">
+          <div class="hero-copy">
+            <p class="eyebrow">Free AP Physics &amp; Calculus Lab</p>
+            <h1>Don&rsquo;t just solve the equation. <span class="text-gradient">Watch it move.</span></h1>
+            <p class="hero-sub">
+              STEMinAction brings AP-style physics and calculus questions to life with interactive animations,
+              live equation readouts, and endless randomized study problems. Choose your course to start:
+            </p>
           </div>
-          <p class="hero-note">Coming from TikTok? Scroll down to explore the exact problem from the video.</p>
+
+          <div class="course-chooser" aria-label="Choose a course">
+            <article class="course-card course-physics">
+              <div class="course-card-top">
+                <span class="course-icon" aria-hidden="true">⚽</span>
+                <span class="badge badge-blue">5 Interactive Units Live</span>
+              </div>
+              <h2>AP Physics 1</h2>
+              <p>
+                Watch soccer free kicks, diving goalkeepers, highway chases, river crossings, and motion graphs
+                update in real time as you change every variable.
+              </p>
+              <ul class="course-topics">
+                <li>Projectiles &amp; Horizontal Cliffs (Ch 3)</li>
+                <li>1D Motion, Braking &amp; Free Fall (Ch 2)</li>
+                <li>Motion Graphs: x–t Slope &amp; v–t Area (Ch 2)</li>
+                <li>Vectors, River Crossing &amp; Units (Ch 1 &amp; 3)</li>
+              </ul>
+              <button type="button" class="btn btn-primary course-enter-btn" data-select-course="physics">
+                Enter AP Physics →
+              </button>
+            </article>
+
+            <article class="course-card course-calculus">
+              <div class="course-card-top">
+                <span class="course-icon course-icon-calc" aria-hidden="true">∫</span>
+                <span class="badge badge-orange">Interactive Labs Live</span>
+              </div>
+              <h2>AP Calculus AB / BC</h2>
+              <p>
+                See derivatives and integrals click visually — shrink &Delta;x to watch secant lines snap onto
+                tangents, and crank up Riemann rectangles to lock onto the exact area.
+              </p>
+              <ul class="course-topics">
+                <li>Secant Line → Tangent Derivative (CA-DER-01)</li>
+                <li>Riemann Sums → Definite Integral (CA-INT-01)</li>
+                <li>Left, Right &amp; Midpoint Error Comparison</li>
+                <li>Randomized Functions &amp; Instant Quizzes</li>
+              </ul>
+              <button type="button" class="btn btn-orange course-enter-btn" data-select-course="calculus">
+                Enter AP Calculus →
+              </button>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section (on Front Page) -->
+      <section id="about" class="about-section">
+        <div class="container about-box">
+          <div>
+            <p class="eyebrow">Mission</p>
+            <h2>Built to make AP STEM click visually.</h2>
+            <p>
+              Too many high school students memorize formulas without ever seeing what they describe.
+              <strong>STEMinAction</strong> pairs concise, original AP-style questions with interactive simulations
+              and short-form video walkthroughs so anyone can explore physics and calculus for free.
+            </p>
+          </div>
+          <div class="about-actions">
+            <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              Follow @STEMinAction
+            </a>
+            <a href="mailto:hello@example.com" class="btn btn-secondary">
+              Get in Touch
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- AP PHYSICS VIEW -->
+    <div id="view-physics" class="course-view" hidden>
+      <div class="course-banner">
+        <div class="container course-banner-inner">
+          <div class="course-banner-left">
+            <button type="button" class="btn btn-ghost btn-sm" data-select-course="home">← All Courses</button>
+            <span class="course-banner-title"><strong>AP Physics 1</strong> · Kinematics Lab</span>
+          </div>
+          <button type="button" class="link-btn" data-select-course="calculus">Switch to AP Calculus →</button>
         </div>
       </div>
-    </section>
 
-    <!-- Top-Level Kinematics Topic Switcher -->
+      <!-- Top-Level Kinematics Topic Switcher -->
     <div id="kinematics-hub" class="topic-hub">
       <div class="container">
         <div class="topic-bar" role="tablist" aria-label="Kinematics Topics">
@@ -672,25 +748,25 @@
             <span class="card-code">P1-MOM-01</span>
           </div>
 
-          <div class="problem-card soon" data-course="calculus">
+          <a href="#ca-der-01" class="problem-card live" data-course="calculus" data-open-topic="view-calculus" data-open-code="CA-DER-01">
             <div class="card-top">
               <span class="badge badge-orange">AP Calculus AB/BC</span>
-              <span class="status-dot">Coming Soon</span>
+              <span class="status-dot live">Live</span>
             </div>
             <h3>Secant Lines → Tangent Derivative</h3>
             <p>Slide Δx toward 0 and watch average rate of change lock onto instantaneous slope.</p>
             <span class="card-code">CA-DER-01</span>
-          </div>
+          </a>
 
-          <div class="problem-card soon" data-course="calculus">
+          <a href="#ca-int-01" class="problem-card live" data-course="calculus" data-open-topic="view-calculus" data-open-code="CA-INT-01">
             <div class="card-top">
               <span class="badge badge-orange">AP Calculus AB/BC</span>
-              <span class="status-dot">Coming Soon</span>
+              <span class="status-dot live">Live</span>
             </div>
             <h3>Riemann Sums to Definite Integral</h3>
             <p>Crank up the number of rectangles (n) and watch approximation error shrink toward zero.</p>
             <span class="card-code">CA-INT-01</span>
-          </div>
+          </a>
 
           <div class="problem-card cta-card" data-course="all">
             <h3>Have a tricky AP problem?</h3>
@@ -703,30 +779,74 @@
         </div>
       </div>
     </section>
+    </div> <!-- /#view-physics -->
 
-    <!-- About Section -->
-    <section id="about" class="about-section">
-      <div class="container about-box">
-        <div>
-          <p class="eyebrow">Mission</p>
-          <h2>Built to make AP STEM click visually.</h2>
-          <p>
-            Too many high school students memorize formulas without ever seeing what they describe.
-            <strong>STEMinAction</strong> pairs concise, original AP-style questions with interactive simulations
-            and short-form video walkthroughs so anyone can explore physics and calculus for free.
-          </p>
-        </div>
-        <div class="about-actions">
-          <!-- Update these links once your accounts are created -->
-          <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-            Follow @STEMinAction
-          </a>
-          <a href="mailto:hello@example.com" class="btn btn-secondary">
-            Get in Touch
-          </a>
+    <!-- AP CALCULUS VIEW -->
+    <div id="view-calculus" class="course-view" hidden>
+      <div class="course-banner">
+        <div class="container course-banner-inner">
+          <div class="course-banner-left">
+            <button type="button" class="btn btn-ghost btn-sm" data-select-course="home">← All Courses</button>
+            <span class="course-banner-title"><strong>AP Calculus AB / BC</strong> · Interactive Lab</span>
+          </div>
+          <button type="button" class="link-btn" data-select-course="physics">Switch to AP Physics →</button>
         </div>
       </div>
-    </section>
+
+      <section class="sim-section">
+        <div class="container">
+          <div class="problem-switcher" role="tablist" aria-label="AP Calculus problem types">
+            <button type="button" class="prob-tab active" data-ca-problem="CA-DER-01"><span class="tab-code">CA-DER-01</span><span class="tab-name">Secant → Tangent</span></button>
+            <button type="button" class="prob-tab" data-ca-problem="CA-INT-01"><span class="tab-code">CA-INT-01</span><span class="tab-name">Riemann Sums</span></button>
+          </div>
+          <div class="problem-header">
+            <div>
+              <div class="badge-row">
+                <span class="badge badge-orange">AP Calculus AB/BC</span>
+                <span class="badge badge-mono" id="caCodeBadge">CA-DER-01</span>
+              </div>
+              <h2 id="caTitle">Secant Line → Tangent Derivative</h2>
+            </div>
+            <div class="header-actions">
+              <button type="button" id="caNewBtn" class="btn btn-orange btn-sm">↻ New Function</button>
+            </div>
+          </div>
+          <article class="problem-prompt"><div id="caPrompt"></div></article>
+          <div class="sim-workspace">
+            <div class="stage-card">
+              <div class="canvas-wrap"><canvas id="calcCanvas" width="900" height="400" aria-label="Interactive AP Calculus visualization"></canvas></div>
+              <div class="playback-bar">
+                <div class="playback-buttons">
+                  <button type="button" id="caPlayBtn" class="btn btn-orange btn-sm">▶ Animate</button>
+                  <button type="button" id="caResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+                </div>
+              </div>
+              <div class="telemetry-grid" id="caTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+            </div>
+            <aside class="controls-card">
+              <h3>Parameters</h3>
+              <div id="caControls"></div>
+              <hr class="divider" />
+              <h3>Key Values</h3>
+              <div class="predictions-grid" id="caPredGrid"></div>
+              <div class="equation-box" id="caEqBox"></div>
+            </aside>
+          </div>
+          <div class="below-sim-grid">
+            <div class="info-card">
+              <h3>Quick Check</h3>
+              <p class="quiz-prompt" id="caQuizPrompt"></p>
+              <div class="quiz-options" id="caQuizOpts"></div>
+              <p class="quiz-feedback" id="caQuizFb" aria-live="polite"></p>
+            </div>
+            <details class="info-card solution-details" id="caSolDetails">
+              <summary id="caSolSummary">Show Breakdown</summary>
+              <div class="solution-body" id="caSolBody"></div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </div> <!-- /#view-calculus -->
   </main>
 
   <footer class="site-footer">
@@ -744,6 +864,7 @@
   <script src="labs/graphs.js?v=1"></script>
   <script src="labs/vectors.js?v=1"></script>
   <script src="labs/units.js?v=1"></script>
-  <script src="labs/router.js?v=1"></script>
+  <script src="labs/calculus.js?v=1"></script>
+  <script src="labs/router.js?v=2"></script>
 </body>
 </html>
