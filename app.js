@@ -1219,15 +1219,16 @@
 
     // 8. Soccer goal (back net behind keeper & ball) + range label
     const landX = toX(metrics.range);
-    const goalHeight = 76;
-    const goalDepth = 48;
-    const goalFrontX = Math.max(launchX + 44, landX - 24);
-    const netRipple = state.phase === "landed" ? 5 : 0;
+    const goalHeight = 102;
+    const goalDepth = 64;
+    const goalFrontX = Math.max(launchX + 48, landX - 30);
+    const netRipple = state.phase === "landed" ? 6 : 0;
 
     drawGoalBack(goalFrontX, groundY, goalDepth, goalHeight, netRipple);
 
-    // Goalkeeper jumps & tries to block, ball still sails in!
-    const keeper = computeKeeperPose(goalFrontX + 12, groundY);
+    // Goalkeeper stands slightly off the goal line (like a real game) and jumps to block
+    const keeperBaseX = Math.max(launchX + 34, goalFrontX - 24);
+    const keeper = computeKeeperPose(keeperBaseX, groundY);
     drawGoalkeeper(keeper);
 
     // Exact landing spot marker dot on goal line (for R readout)
