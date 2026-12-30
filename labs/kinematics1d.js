@@ -69,8 +69,9 @@
     ctx.font = "700 11.5px 'JetBrains Mono', ui-monospace, monospace";
     const w = ctx.measureText(text).width + 12;
     const h = 20;
-    const rx = align === "right" ? x - w : align === "left" ? x : x - w / 2;
-    const ry = y - h / 2;
+    let rx = align === "right" ? x - w : align === "left" ? x : x - w / 2;
+    rx = Math.max(8, Math.min(LOGICAL_W - w - 8, rx));
+    const ry = Math.max(8, Math.min(LOGICAL_H - h - 8, y - h / 2));
     ctx.fillStyle = bg;
     ctx.strokeStyle = "rgba(15,23,42,0.12)";
     ctx.lineWidth = 1;
@@ -86,7 +87,8 @@
   }
 
   function drawArrow(x1, y1, x2, y2, color, label) {
-    const dx = x2 - x1;
+    const clampedX2 = Math.max(14, Math.min(LOGICAL_W - 14, x2));
+    const dx = clampedX2 - x1;
     if (Math.abs(dx) < 3) return;
     const dir = Math.sign(dx);
     ctx.save();
@@ -96,12 +98,12 @@
     ctx.lineCap = "round";
     ctx.beginPath();
     ctx.moveTo(x1, y1);
-    ctx.lineTo(x2, y2);
+    ctx.lineTo(clampedX2, y2);
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - dir * 8, y2 - 5);
-    ctx.lineTo(x2 - dir * 8, y2 + 5);
+    ctx.moveTo(clampedX2, y2);
+    ctx.lineTo(clampedX2 - dir * 8, y2 - 5);
+    ctx.lineTo(clampedX2 - dir * 8, y2 + 5);
     ctx.closePath();
     ctx.fill();
     if (label) drawPill(label, x1 + dx / 2, y1 - 15, color);
@@ -570,14 +572,14 @@
     ctx.fillStyle = "#e2e8f0";
     ctx.fillRect(0, 338, LOGICAL_W, 42);
 
-    const padL = 70;
-    const padR = 70;
+    const padL = 115;
+    const padR = 145;
     const trackW = LOGICAL_W - padL - padR;
 
     let maxX = 100;
-    if (state.code === "1D-01") maxX = Math.max(20, (p.v0 * p.tMax + 0.5 * p.a * p.tMax * p.tMax) * 1.12);
-    else if (state.code === "1D-02") maxX = Math.max(20, ((p.v0 * p.v0) / (2 * p.aMag)) * 1.16);
-    else maxX = Math.max(50, p.vSpeeder * ((2 * p.vSpeeder) / p.aPolice) * 1.12);
+    if (state.code === "1D-01") maxX = Math.max(10, p.v0 * p.tMax + 0.5 * p.a * p.tMax * p.tMax);
+    else if (state.code === "1D-02") maxX = Math.max(10, (p.v0 * p.v0) / (2 * p.aMag));
+    else maxX = Math.max(20, p.vSpeeder * ((2 * p.vSpeeder) / p.aPolice));
 
     const toX = (wx) => padL + (wx / maxX) * trackW;
 
@@ -595,10 +597,22 @@
     if (state.code === "1D-01") {
       const x = p.v0 * t + 0.5 * p.a * t * t;
       const v = p.v0 + p.a * t;
+      const dTot = p.v0 * p.tMax + 0.5 * p.a * p.tMax * p.tMax;
       const cx = toX(x);
+      // Finish marker inside portal
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(toX(dTot), 214);
+      ctx.lineTo(toX(dTot), 338);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawPill(`End: ${dTot.toFixed(1)} m`, toX(dTot), 198, "#047857");
+
       drawCar(cx, 270, "#2563eb");
-      drawArrow(cx + 28, 252, cx + 28 + Math.min(95, v * 2.1), 252, "#ea580c", `v = ${v.toFixed(1)} m/s`);
-      drawArrow(cx + 28, 294, cx + 28 + Math.min(70, p.a * 10), 294, "#059669", `a = +${p.a}`);
+      drawArrow(cx + 28, 252, cx + 28 + Math.min(82, v * 2.0), 252, "#ea580c", `v = ${v.toFixed(1)} m/s`);
+      drawArrow(cx + 28, 294, cx + 28 + Math.min(64, p.a * 10), 294, "#059669", `a = +${p.a}`);
     } else if (state.code === "1D-02") {
       const x = p.v0 * t - 0.5 * p.aMag * t * t;
       const v = Math.max(0, p.v0 - p.aMag * t);
