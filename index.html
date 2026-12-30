@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=11" />
+  <link rel="stylesheet" href="styles.css?v=12" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -82,18 +82,18 @@
                     <circle cx="16" cy="16" r="2.8" fill="#ea580c"/>
                   </svg>
                 </span>
-                <span class="badge badge-blue">Unit 1 &amp; 2 Live (30+ Problems)</span>
+                <span class="badge badge-blue">Units 1–3 Live (45+ Problems)</span>
               </div>
               <h2>AP Physics 1</h2>
               <p>
-                Watch soccer free kicks, highway chases, motion graphs, free-body diagrams, inclined ramps,
-                and pulley systems update live as you change every variable.
+                Watch soccer free kicks, highway chases, free-body diagrams, circular orbits, roller coasters,
+                and live energy bar charts update in real time as you change every variable.
               </p>
               <ul class="course-topics">
                 <li>Unit 1 · Kinematics (Projectiles, 1D, Graphs, Vectors, Units)</li>
-                <li>Unit 2 · Dynamics (Tension, 2D Forces, Friction, Ramps, Pulleys)</li>
+                <li>Unit 2 · Dynamics (Forces, Friction, Ramps, Pulleys, Circular &amp; Orbits)</li>
+                <li>Unit 3 · Energy &amp; Power (Work, Coasters, Loops, Springs, Motors)</li>
                 <li>Editable Sliders + Randomized Study Generator</li>
-                <li>Instant Quick Checks &amp; AP Step-by-Step Solutions</li>
               </ul>
               <button type="button" class="btn btn-primary course-enter-btn" data-select-course="physics">
                 Enter AP Physics →
@@ -171,7 +171,7 @@
               <span class="unit-num">Unit 2</span> Dynamics
             </button>
             <button type="button" class="unit-tab" data-unit-target="unit-3-energy" role="tab" aria-selected="false">
-              <span class="unit-num">Unit 3</span> Energy &amp; Momentum <span class="soon-tag">Soon</span>
+              <span class="unit-num">Unit 3</span> Energy &amp; Power
             </button>
           </div>
         </div>
@@ -1033,17 +1033,187 @@
         </section>
       </div>
 
-      <!-- UNIT 3: ENERGY & MOMENTUM (Coming Soon) -->
+      <!-- UNIT 3: WORK, ENERGY & POWER (Interactive Lab + 5 Problem Sections) -->
       <div id="unit-3-energy" class="unit-panel" hidden>
+        <div id="energy-hub" class="topic-hub">
+          <div class="container">
+            <p class="hub-label">Unit 3 · Energy &amp; Power Sections</p>
+            <div class="topic-bar" role="tablist" aria-label="Energy and Power Sections">
+              <button type="button" class="topic-tab active" data-en-section="work" role="tab" aria-selected="true">⚡ Work-Energy</button>
+              <button type="button" class="topic-tab" data-en-section="conservation" role="tab" aria-selected="false">🎢 Coasters &amp; Loops</button>
+              <button type="button" class="topic-tab" data-en-section="springs" role="tab" aria-selected="false">🌀 Springs</button>
+              <button type="button" class="topic-tab" data-en-section="thermal" role="tab" aria-selected="false">⛷️ Friction &amp; Thermal</button>
+              <button type="button" class="topic-tab" data-en-section="power" role="tab" aria-selected="false">🔌 Power &amp; Motors</button>
+            </div>
+          </div>
+        </div>
+
         <section class="sim-section">
           <div class="container">
-            <div class="coming-soon-box">
-              <span class="badge badge-blue">Unit 3 · Energy &amp; Momentum</span>
-              <h2>Work, Energy &amp; Collisions — Coming Soon</h2>
-              <p>Coming soon: live energy bar charts (KE, PE, thermal), roller-coaster conservation loops, and elastic vs. inelastic collision labs.</p>
-              <div class="coming-soon-actions">
-                <button type="button" class="btn btn-primary btn-sm" data-unit-target="unit-1-kinematics">← Back to Unit 1: Kinematics</button>
-                <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Request a Problem on TikTok ↗</a>
+            <div class="problem-switcher" id="enSubBar" role="tablist" aria-label="Energy problem switcher"></div>
+
+            <div class="problem-header">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-blue">AP Physics 1</span>
+                  <span class="badge badge-slate" id="enSecBadge">Work-Energy Theorem</span>
+                  <span class="badge badge-mono" id="enCodeBadge">EN-W-01</span>
+                </div>
+                <h2 id="enTitle">Skid-to-Stop Braking — Find Initial Speed</h2>
+              </div>
+              <div class="header-actions">
+                <button type="button" id="enNewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button>
+              </div>
+            </div>
+
+            <article class="problem-prompt"><div id="enPrompt"></div></article>
+
+            <div class="sim-workspace">
+              <div class="stage-card">
+                <div class="canvas-wrap"><canvas id="enCanvas" width="900" height="400" aria-label="Interactive AP Physics Energy simulation"></canvas></div>
+                <div class="playback-bar">
+                  <div class="playback-buttons">
+                    <button type="button" id="enPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                    <button type="button" id="enResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+                  </div>
+                </div>
+                <div class="telemetry-grid" id="enTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+              </div>
+
+              <aside class="controls-card">
+                <h3>Parameters</h3>
+                <div id="enControls"></div>
+                <hr class="divider" />
+                <h3>Key Energy Results</h3>
+                <div class="predictions-grid" id="enPredGrid"></div>
+                <div class="equation-box" id="enEqBox"></div>
+              </aside>
+            </div>
+
+            <div class="below-sim-grid">
+              <div class="info-card">
+                <h3>Quick Check</h3>
+                <p class="quiz-prompt" id="enQuizPrompt"></p>
+                <div class="quiz-options" id="enQuizOpts"></div>
+                <p class="quiz-feedback" id="enQuizFb" aria-live="polite"></p>
+              </div>
+              <details class="info-card solution-details" id="enSolDetails">
+                <summary id="enSolSummary">Show Step-by-Step Solution</summary>
+                <div class="solution-body" id="enSolBody"></div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unit 3 Energy Directory (Grouped by Problem Type) -->
+        <section class="library-section">
+          <div class="container">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Unit 3 · Energy &amp; Power</p>
+                <h2>All Energy Problem Sections</h2>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">1. Work &amp; Energy Theorem</h3>
+              <div class="card-grid">
+                <a href="#en-w-01" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-W-01">
+                  <div class="card-top"><span class="badge badge-blue">Work-Energy</span><span class="status-dot live">Live</span></div>
+                  <h3>Skid-to-Stop Braking</h3>
+                  <p>Watch KE drain into thermal energy E_th and prove mass cancels in v₀ = √(2μ_k gd).</p>
+                  <span class="card-code">EN-W-01</span>
+                </a>
+                <a href="#en-w-02" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-W-02">
+                  <div class="card-top"><span class="badge badge-blue">Work-Energy</span><span class="status-dot live">Live</span></div>
+                  <h3>Baseball Catch Stopping Force</h3>
+                  <p>Find average stopping force F = ½mv² / d as a baseball pushes a glove back.</p>
+                  <span class="card-code">EN-W-02</span>
+                </a>
+                <a href="#en-w-03" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-W-03">
+                  <div class="card-top"><span class="badge badge-blue">Graphs</span><span class="status-dot live">Live</span></div>
+                  <h3>Force vs. Position Work Area</h3>
+                  <p>Compute positive and negative signed work directly from the area under an F–x graph.</p>
+                  <span class="card-code">EN-W-03</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">2. Conservation &amp; Roller Coasters</h3>
+              <div class="card-grid">
+                <a href="#en-c-01" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-C-01">
+                  <div class="card-top"><span class="badge badge-blue">Conservation</span><span class="status-dot live">Live</span></div>
+                  <h3>Roller Coaster Hills</h3>
+                  <p>Watch KE and U_g trade back and forth while total mechanical energy stays constant.</p>
+                  <span class="card-code">EN-C-01</span>
+                </a>
+                <a href="#en-c-02" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-C-02">
+                  <div class="card-top"><span class="badge badge-blue">Loop + Energy</span><span class="status-dot live">Live</span></div>
+                  <h3>Loop-the-Loop (h_min = 2.5R)</h3>
+                  <p>Combine circular dynamics and energy to test the exact 2.5R release threshold.</p>
+                  <span class="card-code">EN-C-02</span>
+                </a>
+                <a href="#en-c-03" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-C-03">
+                  <div class="card-top"><span class="badge badge-blue">Conservation</span><span class="status-dot live">Live</span></div>
+                  <h3>Cliff Impact Speed Shortcut</h3>
+                  <p>Find landing speed v_f = √(v₀² + 2gh) without trig — independent of launch angle!</p>
+                  <span class="card-code">EN-C-03</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">3. Springs &amp; Elastic Potential Energy</h3>
+              <div class="card-grid">
+                <a href="#en-s-01" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-S-01">
+                  <div class="card-top"><span class="badge badge-blue">Springs</span><span class="status-dot live">Live</span></div>
+                  <h3>Vertical Spring Launcher</h3>
+                  <p>Track elastic energy U_s = ½kx² converting into kinetic energy KE and height U_g.</p>
+                  <span class="card-code">EN-S-01</span>
+                </a>
+                <a href="#en-s-02" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-S-02">
+                  <div class="card-top"><span class="badge badge-blue">Springs</span><span class="status-dot live">Live</span></div>
+                  <h3>Trampoline Compression</h3>
+                  <p>Solve the quadratic energy equation for max trampoline stretch upon landing.</p>
+                  <span class="card-code">EN-S-02</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">4. Friction, Ramps &amp; Thermal Energy</h3>
+              <div class="card-grid">
+                <a href="#en-f-01" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-F-01">
+                  <div class="card-top"><span class="badge badge-blue">Thermal</span><span class="status-dot live">Live</span></div>
+                  <h3>Skier Ramp + Level Snow Glide</h3>
+                  <p>Follow gravitational energy as kinetic friction turns it into thermal energy E_th.</p>
+                  <span class="card-code">EN-F-01</span>
+                </a>
+                <a href="#en-f-02" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-F-02">
+                  <div class="card-top"><span class="badge badge-blue">Work</span><span class="status-dot live">Live</span></div>
+                  <h3>Minimum Work Up a Rough Ramp</h3>
+                  <p>Combine ΔU_g and friction work to find minimum steady-speed work up an incline.</p>
+                  <span class="card-code">EN-F-02</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">5. Power &amp; Motors</h3>
+              <div class="card-grid">
+                <a href="#en-p-01" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-P-01">
+                  <div class="card-top"><span class="badge badge-blue">Power</span><span class="status-dot live">Live</span></div>
+                  <h3>Motor Lifting a Piano</h3>
+                  <p>Calculate lift time t = mgh / P from motor wattage and vertical height.</p>
+                  <span class="card-code">EN-P-01</span>
+                </a>
+                <a href="#en-p-02" class="problem-card live" data-open-topic="unit-3-energy" data-open-code="EN-P-02">
+                  <div class="card-top"><span class="badge badge-blue">Power</span><span class="status-dot live">Live</span></div>
+                  <h3>Water Pump Power Rating</h3>
+                  <p>Convert kg/min flow rates into exact output power in Watts (J/s).</p>
+                  <span class="card-code">EN-P-02</span>
+                </a>
               </div>
             </div>
           </div>
@@ -1135,7 +1305,8 @@
   <script src="labs/vectors.js?v=1"></script>
   <script src="labs/units.js?v=1"></script>
   <script src="labs/dynamics.js?v=2"></script>
+  <script src="labs/energy.js?v=1"></script>
   <script src="labs/calculus.js?v=1"></script>
-  <script src="labs/router.js?v=4"></script>
+  <script src="labs/router.js?v=5"></script>
 </body>
 </html>

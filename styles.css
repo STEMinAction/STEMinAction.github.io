@@ -871,6 +871,10 @@ a {
   aspect-ratio: 900 / 400;
 }
 
+#enCanvas {
+  aspect-ratio: 900 / 400;
+}
+
 .playback-bar {
   display: flex;
   flex-wrap: wrap;

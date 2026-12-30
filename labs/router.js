@@ -97,6 +97,11 @@
         if (code && window.loadDynamicsProblem) window.loadDynamicsProblem(code);
         const hub = document.getElementById("dynamics-hub");
         if (hub && hub.scrollIntoView) hub.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (target === "unit-3-energy") {
+        showPhysicsUnit("unit-3-energy");
+        if (code && window.loadEnergyProblem) window.loadEnergyProblem(code);
+        const hub = document.getElementById("energy-hub");
+        if (hub && hub.scrollIntoView) hub.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         showPhysicsTopic(target, true);
         if (target === "p1-kin-01" && code && window.loadProjectileProblem) {
@@ -139,6 +144,9 @@
   } else if (hash === "DYNAMICS" || hash.startsWith("DYN-")) {
     showPhysicsUnit("unit-2-dynamics");
     if (hash.startsWith("DYN-") && window.loadDynamicsProblem) window.loadDynamicsProblem(hash);
+  } else if (hash === "ENERGY" || hash.startsWith("EN-")) {
+    showPhysicsUnit("unit-3-energy");
+    if (hash.startsWith("EN-") && window.loadEnergyProblem) window.loadEnergyProblem(hash);
   } else if (hash.startsWith("UNIT-")) {
     showPhysicsTopic("lab-units", false);
     if (window.loadUnitsProblem) window.loadUnitsProblem(hash);
