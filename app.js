@@ -24,14 +24,11 @@
   const v0Slider = document.getElementById("v0Slider");
   const angleSlider = document.getElementById("angleSlider");
   const y0Slider = document.getElementById("y0Slider");
-  const massSlider = document.getElementById("massSlider");
   const gravitySelect = document.getElementById("gravitySelect");
 
   const v0Input = document.getElementById("v0Input");
   const angleInput = document.getElementById("angleInput");
   const y0Input = document.getElementById("y0Input");
-  const massInput = document.getElementById("massInput");
-  const massNote = document.getElementById("massNote");
   const gVal = document.getElementById("gVal");
 
   const timeReadout = document.getElementById("timeReadout");
@@ -54,7 +51,7 @@
   const eqY = document.getElementById("eqY");
 
   // Simulation state (default matches problem P1-KIN-01: soccer free kick)
-  const DEFAULT_PARAMS = { v0: 20, angle: 30, y0: 0, mass: 0.43, g: 10 };
+  const DEFAULT_PARAMS = { v0: 20, angle: 30, y0: 0, g: 10 };
   const RUNUP_DURATION = 0.72; // Pre-kick sprint duration (seconds)
 
   const state = {
@@ -121,9 +118,6 @@
 
   function updateUI() {
     gVal.textContent = `${state.g.toFixed(1)} m/s²`;
-    const weight = state.mass * state.g;
-    const ke0 = 0.5 * state.mass * state.v0 * state.v0;
-    massNote.textContent = `No air drag → same path! Fg = ${weight.toFixed(1)} N · KE₀ = ${ke0.toFixed(1)} J`;
 
     predMaxH.textContent = `${metrics.maxHeight.toFixed(1)} m`;
     predPeakT.textContent = `at t = ${metrics.peakTime.toFixed(2)} s`;
@@ -1255,8 +1249,7 @@
     drawSoccerPlayer(playerData.x, playerData.groundY, playerData.pose);
 
     // 10. Ball ground shadow (shrinks & fades as the ball rises)
-    // Scale ball size very subtly with mass (0.43 kg = standard soccer ball)
-    const ballRadius = Math.min(13.5, Math.max(8.5, 10.5 * Math.pow(state.mass / 0.43, 0.08)));
+    const ballRadius = 10.5;
     const ballX = toX(inst.x);
     const groundLift = Math.max(0, 1 - inst.y / 1.8) * (ballRadius * 0.72);
     const ballY = toY(inst.y) - groundLift;
@@ -1418,12 +1411,10 @@
     state.v0 = Number(v0Slider.value);
     state.angle = Number(angleSlider.value);
     state.y0 = Number(y0Slider.value);
-    state.mass = Number(massSlider.value);
     state.g = Number(gravitySelect.value);
     v0Input.value = state.v0;
     angleInput.value = state.angle;
     y0Input.value = state.y0;
-    massInput.value = state.mass;
     recomputeAndReset();
   }
 
@@ -1481,7 +1472,7 @@
     render();
   });
 
-  [v0Slider, angleSlider, y0Slider, massSlider].forEach((el) => {
+  [v0Slider, angleSlider, y0Slider].forEach((el) => {
     el.addEventListener("input", applyParamChange);
   });
 
@@ -1493,13 +1484,11 @@
   bindNumberInput(v0Input, v0Slider, "v0", 0.5, 200);
   bindNumberInput(angleInput, angleSlider, "angle", 0, 89);
   bindNumberInput(y0Input, y0Slider, "y0", 0, 200);
-  bindNumberInput(massInput, massSlider, "mass", 0.1, 20);
 
   presetBtn.addEventListener("click", () => {
     v0Slider.value = DEFAULT_PARAMS.v0;
     angleSlider.value = DEFAULT_PARAMS.angle;
     y0Slider.value = DEFAULT_PARAMS.y0;
-    massSlider.value = DEFAULT_PARAMS.mass;
     gravitySelect.value = String(DEFAULT_PARAMS.g);
     applyParamChange();
   });
