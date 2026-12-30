@@ -369,6 +369,118 @@ a {
   color: var(--ink-muted);
 }
 
+/* AP Physics Unit Tabs & Grouped Sections */
+.unit-hub {
+  background: var(--ink);
+  padding: 0.7rem 0;
+}
+
+.unit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.unit-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.52rem 0.95rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.unit-tab:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.unit-tab.active {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
+.unit-num {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.72rem;
+  background: rgba(255, 255, 255, 0.18);
+  padding: 0.1rem 0.4rem;
+  border-radius: 5px;
+}
+
+.soon-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #94a3b8;
+}
+
+.unit-panel[hidden] {
+  display: none;
+}
+
+.hub-label {
+  margin: 0 0 0.5rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.lib-group {
+  margin-bottom: 2rem;
+}
+
+.lib-group:last-child {
+  margin-bottom: 0;
+}
+
+.lib-group-title {
+  margin: 0 0 0.85rem;
+  font-size: 1.1rem;
+  color: var(--ink);
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.coming-soon-box {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 20px;
+  padding: 2.25rem;
+  text-align: center;
+  max-width: 680px;
+  margin: 1rem auto;
+}
+
+.coming-soon-box h2 {
+  margin: 0.75rem 0 0.5rem;
+}
+
+.coming-soon-box p {
+  margin: 0 auto 1.4rem;
+  max-width: 52ch;
+  color: var(--ink-secondary);
+}
+
+.coming-soon-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
 /* Simulation Section */
 .topic-hub {
   padding: 0.75rem 0 0;

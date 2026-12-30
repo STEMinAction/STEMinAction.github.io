@@ -7,9 +7,24 @@
     calculus: document.getElementById("view-calculus"),
   };
 
+  const unitTabs = document.querySelectorAll(".unit-tab[data-unit-target]");
+  const unitPanels = document.querySelectorAll(".unit-panel");
   const topicTabs = document.querySelectorAll("[data-topic-target]");
   const panels = document.querySelectorAll(".topic-panel");
   const navCourseLinks = document.querySelectorAll("[data-course-nav]");
+
+  function showPhysicsUnit(unitId) {
+    showCourse("physics", false);
+    unitTabs.forEach((u) => {
+      const active = u.dataset.unitTarget === unitId;
+      u.classList.toggle("active", active);
+      u.setAttribute("aria-selected", String(active));
+    });
+    unitPanels.forEach((p) => {
+      p.hidden = p.id !== unitId;
+    });
+    window.dispatchEvent(new Event("resize"));
+  }
 
   function showCourse(course, updateHash = false) {
     Object.entries(views).forEach(([key, el]) => {
@@ -30,7 +45,7 @@
   }
 
   function showPhysicsTopic(panelId, scroll = false) {
-    showCourse("physics", false);
+    showPhysicsUnit("unit-1-kinematics");
     topicTabs.forEach((t) => {
       const active = t.dataset.topicTarget === panelId;
       t.classList.toggle("active", active);
@@ -51,6 +66,13 @@
     btn.addEventListener("click", (e) => {
       e.preventDefault();
       showCourse(btn.dataset.selectCourse, true);
+    });
+  });
+
+  // Unit tabs inside AP Physics (Unit 1: Kinematics, Unit 2: Dynamics, etc.)
+  document.querySelectorAll("[data-unit-target]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      showPhysicsUnit(btn.dataset.unitTarget);
     });
   });
 
