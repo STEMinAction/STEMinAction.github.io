@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=10" />
+  <link rel="stylesheet" href="styles.css?v=11" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -82,18 +82,18 @@
                     <circle cx="16" cy="16" r="2.8" fill="#ea580c"/>
                   </svg>
                 </span>
-                <span class="badge badge-blue">5 Interactive Units Live</span>
+                <span class="badge badge-blue">Unit 1 &amp; 2 Live (30+ Problems)</span>
               </div>
               <h2>AP Physics 1</h2>
               <p>
-                Watch soccer free kicks, diving goalkeepers, highway chases, river crossings, and motion graphs
-                update in real time as you change every variable.
+                Watch soccer free kicks, highway chases, motion graphs, free-body diagrams, inclined ramps,
+                and pulley systems update live as you change every variable.
               </p>
               <ul class="course-topics">
-                <li>Projectiles &amp; Horizontal Cliffs (Ch 3)</li>
-                <li>1D Motion, Braking &amp; Free Fall (Ch 2)</li>
-                <li>Motion Graphs: x–t Slope &amp; v–t Area (Ch 2)</li>
-                <li>Vectors, River Crossing &amp; Units (Ch 1 &amp; 3)</li>
+                <li>Unit 1 · Kinematics (Projectiles, 1D, Graphs, Vectors, Units)</li>
+                <li>Unit 2 · Dynamics (Tension, 2D Forces, Friction, Ramps, Pulleys)</li>
+                <li>Editable Sliders + Randomized Study Generator</li>
+                <li>Instant Quick Checks &amp; AP Step-by-Step Solutions</li>
               </ul>
               <button type="button" class="btn btn-primary course-enter-btn" data-select-course="physics">
                 Enter AP Physics →
@@ -168,7 +168,7 @@
               <span class="unit-num">Unit 1</span> Kinematics
             </button>
             <button type="button" class="unit-tab" data-unit-target="unit-2-dynamics" role="tab" aria-selected="false">
-              <span class="unit-num">Unit 2</span> Dynamics <span class="soon-tag">Soon</span>
+              <span class="unit-num">Unit 2</span> Dynamics
             </button>
             <button type="button" class="unit-tab" data-unit-target="unit-3-energy" role="tab" aria-selected="false">
               <span class="unit-num">Unit 3</span> Energy &amp; Momentum <span class="soon-tag">Soon</span>
@@ -784,17 +784,193 @@
     </section>
       </div> <!-- /#unit-1-kinematics -->
 
-      <!-- UNIT 2: DYNAMICS (Coming Soon) -->
+      <!-- UNIT 2: DYNAMICS (Interactive Lab + 5 Problem Sections) -->
       <div id="unit-2-dynamics" class="unit-panel" hidden>
+        <div id="dynamics-hub" class="topic-hub">
+          <div class="container">
+            <p class="hub-label">Unit 2 · Dynamics Sections</p>
+            <div class="topic-bar" role="tablist" aria-label="Dynamics Sections">
+              <button type="button" class="topic-tab active" data-dyn-section="vertical" role="tab" aria-selected="true">⚖️ Vertical &amp; Tension</button>
+              <button type="button" class="topic-tab" data-dyn-section="netforce" role="tab" aria-selected="false">📐 2D Net Force</button>
+              <button type="button" class="topic-tab" data-dyn-section="friction" role="tab" aria-selected="false">🧊 Friction &amp; Contact</button>
+              <button type="button" class="topic-tab" data-dyn-section="ramps" role="tab" aria-selected="false">⛰️ Inclined Ramps</button>
+              <button type="button" class="topic-tab" data-dyn-section="pulleys" role="tab" aria-selected="false">⚙️ Pulley Systems</button>
+            </div>
+          </div>
+        </div>
+
         <section class="sim-section">
           <div class="container">
-            <div class="coming-soon-box">
-              <span class="badge badge-blue">Unit 2 · Dynamics</span>
-              <h2>Newton&rsquo;s Laws &amp; Forces — Coming Soon</h2>
-              <p>Next up in AP Physics 1: interactive free-body diagrams, blocks on inclined planes with kinetic friction (&mu;<sub>k</sub>), and Atwood pulley systems.</p>
-              <div class="coming-soon-actions">
-                <button type="button" class="btn btn-primary btn-sm" data-unit-target="unit-1-kinematics">← Back to Unit 1: Kinematics</button>
-                <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Request a Problem on TikTok ↗</a>
+            <div class="problem-switcher" id="dynSubBar" role="tablist" aria-label="Dynamics problem switcher"></div>
+
+            <div class="problem-header">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-blue">AP Physics 1</span>
+                  <span class="badge badge-slate" id="dynSecBadge">Vertical &amp; Tension</span>
+                  <span class="badge badge-mono" id="dynCodeBadge">DYN-V-01</span>
+                </div>
+                <h2 id="dynTitle">Vertical Tension — Lowering / Lifting a Bucket</h2>
+              </div>
+              <div class="header-actions">
+                <button type="button" id="dynNewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button>
+              </div>
+            </div>
+
+            <article class="problem-prompt"><div id="dynPrompt"></div></article>
+
+            <div class="sim-workspace">
+              <div class="stage-card">
+                <div class="canvas-wrap"><canvas id="dynCanvas" width="900" height="400" aria-label="Interactive AP Physics Dynamics simulation"></canvas></div>
+                <div class="playback-bar">
+                  <div class="playback-buttons">
+                    <button type="button" id="dynPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                    <button type="button" id="dynResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+                  </div>
+                </div>
+                <div class="telemetry-grid" id="dynTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+              </div>
+
+              <aside class="controls-card">
+                <h3>Parameters</h3>
+                <div id="dynControls"></div>
+                <hr class="divider" />
+                <h3>Key Forces &amp; Results</h3>
+                <div class="predictions-grid" id="dynPredGrid"></div>
+                <div class="equation-box" id="dynEqBox"></div>
+              </aside>
+            </div>
+
+            <div class="below-sim-grid">
+              <div class="info-card">
+                <h3>Quick Check</h3>
+                <p class="quiz-prompt" id="dynQuizPrompt"></p>
+                <div class="quiz-options" id="dynQuizOpts"></div>
+                <p class="quiz-feedback" id="dynQuizFb" aria-live="polite"></p>
+              </div>
+              <details class="info-card solution-details" id="dynSolDetails">
+                <summary id="dynSolSummary">Show Step-by-Step Solution</summary>
+                <div class="solution-body" id="dynSolBody"></div>
+              </details>
+            </div>
+          </div>
+        </section>
+
+        <!-- Unit 2 Dynamics Directory (Grouped by Problem Type) -->
+        <section class="library-section">
+          <div class="container">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">Unit 2 · Dynamics</p>
+                <h2>All Dynamics Problem Sections</h2>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">1. Vertical Forces &amp; Tension</h3>
+              <div class="card-grid">
+                <a href="#dyn-v-01" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-V-01">
+                  <div class="card-top"><span class="badge badge-blue">Tension</span><span class="status-dot live">Live</span></div>
+                  <h3>Elevator / Bucket Tension</h3>
+                  <p>Compare upward tension F_T against downward gravity mg to predict acceleration.</p>
+                  <span class="card-code">DYN-V-01</span>
+                </a>
+                <a href="#dyn-v-02" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-V-02">
+                  <div class="card-top"><span class="badge badge-blue">Systems</span><span class="status-dot live">Live</span></div>
+                  <h3>Chopper + Car Vertical System</h3>
+                  <p>Solve the total system lift force first, then isolate the bottom object for cable tension.</p>
+                  <span class="card-code">DYN-V-02</span>
+                </a>
+                <a href="#dyn-v-03" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-V-03">
+                  <div class="card-top"><span class="badge badge-blue">Normal Force</span><span class="status-dot live">Live</span></div>
+                  <h3>Pulley Table Relief</h3>
+                  <p>Watch table normal force F_N shrink to 0 N as hanging weight lifts the box.</p>
+                  <span class="card-code">DYN-V-03</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">2. 2D Net Force Vectors</h3>
+              <div class="card-grid">
+                <a href="#dyn-f-01" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-F-01">
+                  <div class="card-top"><span class="badge badge-blue">2D Forces</span><span class="status-dot live">Live</span></div>
+                  <h3>Top-Down Force Vectors (ΣF = ma)</h3>
+                  <p>Combine two angled forces on a frictionless tabletop to find F_net and acceleration.</p>
+                  <span class="card-code">DYN-F-01</span>
+                </a>
+                <a href="#dyn-f-02" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-F-02">
+                  <div class="card-top"><span class="badge badge-blue">1st &amp; 2nd Law</span><span class="status-dot live">Live</span></div>
+                  <h3>Balanced vs. Unbalanced Forces</h3>
+                  <p>Test when opposing forces cancel (constant velocity) vs. produce acceleration.</p>
+                  <span class="card-code">DYN-F-02</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">3. Friction &amp; Contact Forces</h3>
+              <div class="card-grid">
+                <a href="#dyn-fr-01" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-FR-01">
+                  <div class="card-top"><span class="badge badge-blue">Friction</span><span class="status-dot live">Live</span></div>
+                  <h3>Static vs. Kinetic Friction</h3>
+                  <p>Pull until F_app beats μ_s F_N, then watch kinetic friction f_k take over as it accelerates.</p>
+                  <span class="card-code">DYN-FR-01</span>
+                </a>
+                <a href="#dyn-fr-02" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-FR-02">
+                  <div class="card-top"><span class="badge badge-blue">Static Friction</span><span class="status-dot live">Live</span></div>
+                  <h3>Flatbed Truck Braking Crate</h3>
+                  <p>Find the max safe braking rate a_max = μ_s g before the crate slides into the cab.</p>
+                  <span class="card-code">DYN-FR-02</span>
+                </a>
+                <a href="#dyn-fr-03" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-FR-03">
+                  <div class="card-top"><span class="badge badge-blue">3rd Law</span><span class="status-dot live">Live</span></div>
+                  <h3>Two Contacting Crates</h3>
+                  <p>Find system acceleration and equal-and-opposite internal forces F₁→₂ and F₂→₁.</p>
+                  <span class="card-code">DYN-FR-03</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">4. Inclined Planes (Ramps)</h3>
+              <div class="card-grid">
+                <a href="#dyn-r-01" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-R-01">
+                  <div class="card-top"><span class="badge badge-blue">Ramps</span><span class="status-dot live">Live</span></div>
+                  <h3>Frictionless Ramp Slide</h3>
+                  <p>See rotated FBD components mg sinθ and mg cosθ — and why mass cancels out!</p>
+                  <span class="card-code">DYN-R-01</span>
+                </a>
+                <a href="#dyn-r-02" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-R-02">
+                  <div class="card-top"><span class="badge badge-blue">Ramps</span><span class="status-dot live">Live</span></div>
+                  <h3>Pulling Up a Ramp w/ Friction</h3>
+                  <p>Calculate the steady pull needed against both mg sinθ and kinetic friction f_k.</p>
+                  <span class="card-code">DYN-R-02</span>
+                </a>
+                <a href="#dyn-r-03" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-R-03">
+                  <div class="card-top"><span class="badge badge-blue">Ramps</span><span class="status-dot live">Live</span></div>
+                  <h3>Critical Slip Angle</h3>
+                  <p>Tilt the ramp past θ_crit = arctan(μ_s) and watch static friction give way.</p>
+                  <span class="card-code">DYN-R-03</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lib-group">
+              <h3 class="lib-group-title">5. Pulley Systems (Atwood Machines)</h3>
+              <div class="card-grid">
+                <a href="#dyn-p-01" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-P-01">
+                  <div class="card-top"><span class="badge badge-blue">Pulleys</span><span class="status-dot live">Live</span></div>
+                  <h3>Modified Atwood w/ Friction</h3>
+                  <p>Flatten the table-block + hanging-pail system to find slip threshold, a, and tension.</p>
+                  <span class="card-code">DYN-P-01</span>
+                </a>
+                <a href="#dyn-p-02" class="problem-card live" data-open-topic="unit-2-dynamics" data-open-code="DYN-P-02">
+                  <div class="card-top"><span class="badge badge-blue">Pulleys</span><span class="status-dot live">Live</span></div>
+                  <h3>Classic Vertical Atwood</h3>
+                  <p>Two hanging masses over a frictionless pulley with live tension F_T and acceleration.</p>
+                  <span class="card-code">DYN-P-02</span>
+                </a>
               </div>
             </div>
           </div>
@@ -902,7 +1078,8 @@
   <script src="labs/graphs.js?v=1"></script>
   <script src="labs/vectors.js?v=1"></script>
   <script src="labs/units.js?v=1"></script>
+  <script src="labs/dynamics.js?v=1"></script>
   <script src="labs/calculus.js?v=1"></script>
-  <script src="labs/router.js?v=3"></script>
+  <script src="labs/router.js?v=4"></script>
 </body>
 </html>

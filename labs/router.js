@@ -92,6 +92,11 @@
       if (target === "view-calculus") {
         showCourse("calculus", false);
         if (code && window.loadCalculusProblem) window.loadCalculusProblem(code);
+      } else if (target === "unit-2-dynamics") {
+        showPhysicsUnit("unit-2-dynamics");
+        if (code && window.loadDynamicsProblem) window.loadDynamicsProblem(code);
+        const hub = document.getElementById("dynamics-hub");
+        if (hub && hub.scrollIntoView) hub.scrollIntoView({ behavior: "smooth", block: "start" });
       } else {
         showPhysicsTopic(target, true);
         if (target === "p1-kin-01" && code && window.loadProjectileProblem) {
@@ -131,6 +136,9 @@
   } else if (hash.startsWith("VEC-")) {
     showPhysicsTopic("lab-vectors", false);
     if (window.loadVectorsProblem) window.loadVectorsProblem(hash);
+  } else if (hash === "DYNAMICS" || hash.startsWith("DYN-")) {
+    showPhysicsUnit("unit-2-dynamics");
+    if (hash.startsWith("DYN-") && window.loadDynamicsProblem) window.loadDynamicsProblem(hash);
   } else if (hash.startsWith("UNIT-")) {
     showPhysicsTopic("lab-units", false);
     if (window.loadUnitsProblem) window.loadUnitsProblem(hash);

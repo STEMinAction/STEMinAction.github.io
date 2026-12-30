@@ -867,6 +867,10 @@ a {
   aspect-ratio: 900 / 400;
 }
 
+#dynCanvas {
+  aspect-ratio: 900 / 400;
+}
+
 .playback-bar {
   display: flex;
   flex-wrap: wrap;
