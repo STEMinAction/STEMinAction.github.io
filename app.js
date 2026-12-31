@@ -299,11 +299,11 @@
     },
     "P1-KIN-06": {
       code: "P1-KIN-06",
-      title: "AP FRQ Style (2021 Q1) — Ramp Jump Gap Clearance",
+      title: "AP Style (2021 Q1) — Ramp Jump Gap Clearance",
       params: { v0: 18, angle: 30, y0: 5, g: 10 },
       promptHTML: `
         <p>
-          <strong>AP FRQ Pattern (Ramp Launch):</strong> A stunt cyclist launches off a <strong>5 m</strong> high ramp tilted at
+          <strong>AP Style (Ramp Launch):</strong> A stunt cyclist launches off a <strong>5 m</strong> high ramp tilted at
           <strong>30&deg;</strong> with speed <strong>18 m/s</strong> to clear a water gap (use <strong>g = 10 m/s&sup2;</strong>).
         </p>
         <p class="prompt-question">
@@ -1331,10 +1331,263 @@
     ctx.restore();
   }
 
+  // Draw angled stunt launch ramp for P1-KIN-06 (rising smoothly up to launchX, launchY)
+  function drawStuntRamp(groundY, launchX, launchY, angleDeg) {
+    const rad = Math.max(0.18, Math.min(0.85, ((angleDeg || 30) * Math.PI) / 180));
+    const rampH = Math.max(18, groundY - launchY);
+    const runX = Math.min(launchX - 10, Math.max(66, rampH / Math.tan(rad)));
+    const startX = launchX - runX;
+
+    ctx.save();
+    // Steel support truss frame beneath ramp
+    const rampGrad = ctx.createLinearGradient(startX, launchY, launchX, groundY);
+    rampGrad.addColorStop(0, "#475569");
+    rampGrad.addColorStop(1, "#1e293b");
+    ctx.fillStyle = rampGrad;
+    ctx.beginPath();
+    ctx.moveTo(startX, groundY);
+    ctx.lineTo(launchX, launchY);
+    ctx.lineTo(launchX, groundY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Diagonal truss struts for realistic BMX/stunt look
+    ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
+    ctx.lineWidth = 2;
+    const midX = lerp(startX, launchX, 0.55);
+    const midY = lerp(groundY, launchY, 0.55);
+    ctx.beginPath();
+    ctx.moveTo(midX, midY);
+    ctx.lineTo(midX, groundY);
+    ctx.moveTo(midX, groundY);
+    ctx.lineTo(launchX, lerp(launchY, groundY, 0.5));
+    ctx.stroke();
+
+    // Wooden/asphalt deck lip along top edge of ramp
+    ctx.strokeStyle = "#f59e0b";
+    ctx.lineWidth = 5;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(startX, groundY - 1);
+    ctx.lineTo(launchX, launchY);
+    ctx.stroke();
+
+    // Yellow/dark caution stripes near launch lip
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(launchX, launchY + 4);
+    ctx.lineTo(launchX, groundY);
+    ctx.stroke();
+
+    // Subtle ground runway approach left of the ramp
+    ctx.strokeStyle = "#64748b";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(startX, groundY);
+    ctx.stroke();
+    ctx.restore();
+
+    return { startX, startY: groundY, endX: launchX, endY: launchY, slopeAngle: Math.atan2(launchY - groundY, launchX - startX) };
+  }
+
+  // Draw shimmering water gap + landing deck with checkered flag for P1-KIN-06
+  function drawWaterGapAndDeck(groundY, launchX, gapEndX, plotRight) {
+    const waterStart = launchX + 4;
+    const waterW = Math.max(36, gapEndX - waterStart);
+
+    ctx.save();
+    // Water pool recessed into ground level
+    const wGrad = ctx.createLinearGradient(0, groundY - 2, 0, groundY + 26);
+    wGrad.addColorStop(0, "#38bdf8");
+    wGrad.addColorStop(0.45, "#0284c7");
+    wGrad.addColorStop(1, "#0369a1");
+    ctx.fillStyle = wGrad;
+    ctx.fillRect(waterStart, groundY - 2, waterW, 24);
+
+    // Animated white water wave crests
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+    ctx.lineWidth = 1.6;
+    const waveShift = (state.ambientClock * 22) % 28;
+    for (let wx = waterStart + 6 + waveShift; wx < waterStart + waterW - 14; wx += 28) {
+      ctx.beginPath();
+      ctx.moveTo(wx, groundY + 5);
+      ctx.quadraticCurveTo(wx + 7, groundY + 1.5, wx + 14, groundY + 5);
+      ctx.stroke();
+    }
+
+    // Concrete retaining walls on both sides of water gap
+    ctx.fillStyle = "#475569";
+    ctx.fillRect(waterStart - 4, groundY - 3, 6, 25);
+    ctx.fillRect(gapEndX - 2, groundY - 3, 7, 25);
+
+    // Landing deck & runway on right of water gap
+    const deckW = Math.max(50, plotRight - gapEndX + 46);
+    ctx.fillStyle = "#334155";
+    ctx.fillRect(gapEndX + 2, groundY - 4, deckW, 9);
+    ctx.fillStyle = "#f8fafc";
+    for (let dx = gapEndX + 12; dx < gapEndX + deckW - 16; dx += 24) {
+      ctx.fillRect(dx, groundY - 1, 12, 2.5);
+    }
+
+    // Checkered finish flag at landing deck edge
+    const flagX = gapEndX + 10;
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(flagX, groundY - 4);
+    ctx.lineTo(flagX, groundY - 54);
+    ctx.stroke();
+    const cell = 6;
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 4; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? "#0f172a" : "#ffffff";
+        ctx.fillRect(flagX + 1 + c * cell, groundY - 54 + r * cell, cell, cell);
+      }
+    }
+    ctx.strokeStyle = "#334155";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(flagX + 1, groundY - 54, 4 * cell, 3 * cell);
+
+    // Water label
+    ctx.fillStyle = "rgba(224, 242, 254, 0.92)";
+    ctx.font = "700 10px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.textAlign = "center";
+    if (waterW > 65) {
+      ctx.fillText("WATER GAP", waterStart + waterW / 2, groundY + 15);
+    }
+    ctx.restore();
+  }
+
+  // Draw detailed stunt cyclist on a BMX/mountain bike (wheels + spokes + frame + crouched rider with helmet)
+  function drawStuntCyclist(cx, cy, pitchRad, wheelSpin, pedalPhase) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(pitchRad);
+
+    const wr = 10.5; // wheel radius
+    const rearX = -15, rearY = 4;
+    const frontX = 15, frontY = 4;
+    const crankX = -2, crankY = 3;
+    const seatX = -8, seatY = -11;
+    const stemX = 10, stemY = -12;
+
+    // Helper for spinning spoked wheel
+    const drawWheel = (wx, wy) => {
+      ctx.save();
+      ctx.translate(wx, wy);
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 3.2;
+      ctx.beginPath();
+      ctx.arc(0, 0, wr, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 1.1;
+      for (let i = 0; i < 6; i++) {
+        const a = wheelSpin + (i * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * (wr - 1.5), Math.sin(a) * (wr - 1.5));
+        ctx.stroke();
+      }
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath();
+      ctx.arc(0, 0, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    drawWheel(rearX, rearY);
+    drawWheel(frontX, frontY);
+
+    // Bike diamond frame (bright stunt orange/red)
+    ctx.strokeStyle = "#ea580c";
+    ctx.lineWidth = 2.8;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(rearX, rearY);
+    ctx.lineTo(crankX, crankY);
+    ctx.lineTo(stemX, stemY);
+    ctx.lineTo(seatX, seatY);
+    ctx.closePath();
+    ctx.moveTo(seatX, seatY);
+    ctx.lineTo(crankX, crankY);
+    ctx.moveTo(stemX, stemY);
+    ctx.lineTo(frontX, frontY);
+    ctx.stroke();
+
+    // Seat & handlebars
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(seatX - 4, seatY - 1);
+    ctx.lineTo(seatX + 3, seatY - 1);
+    ctx.moveTo(stemX, stemY);
+    ctx.lineTo(stemX + 3, stemY - 5);
+    ctx.lineTo(stemX - 2, stemY - 5);
+    ctx.stroke();
+
+    // Rider pedaling legs
+    const px = crankX + Math.cos(pedalPhase) * 4.5;
+    const py = crankY + Math.sin(pedalPhase) * 4.5;
+    const hipX = seatX + 1, hipY = seatY - 4;
+    const kneeX = (hipX + px) / 2 + 4.5;
+    const kneeY = (hipY + py) / 2 - 2.5;
+    ctx.strokeStyle = "#1e293b";
+    ctx.lineWidth = 3.8;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(kneeX, kneeY);
+    ctx.lineTo(px, py);
+    ctx.stroke();
+
+    // Rider torso leaning forward in athletic stunt tuck
+    const shX = hipX + 12;
+    const shY = hipY - 12;
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 7.5;
+    ctx.beginPath();
+    ctx.moveTo(hipX, hipY);
+    ctx.lineTo(shX, shY);
+    ctx.stroke();
+
+    // Rider arms gripping handlebars
+    ctx.strokeStyle = "#f1c29b";
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(shX, shY);
+    ctx.lineTo(stemX + 2, stemY - 4);
+    ctx.stroke();
+
+    // Rider head + aerodynamic stunt helmet + visor
+    const headX = shX + 5;
+    const headY = shY - 6;
+    ctx.fillStyle = "#f1c29b";
+    ctx.beginPath();
+    ctx.arc(headX, headY, 5.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Red/white stunt helmet
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.arc(headX - 0.5, headY - 1.2, 6.2, Math.PI * 0.92, Math.PI * 2.1);
+    ctx.closePath();
+    ctx.fill();
+    // Visor
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(headX + 2.5, headY - 2.2, 4.5, 2.4);
+
+    ctx.restore();
+  }
+
   function draw() {
     ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
-    const padLeft = 108; // Extra runway on the left so the player sprints in cleanly
+    const isCyclistMode = activeProblemCode === "P1-KIN-06";
+    const padLeft = 108; // Extra runway on the left so the player/cyclist runs up cleanly
     const padRight = 46;
     const padTop = 44;
     const padBottom = 56;
@@ -1408,14 +1661,17 @@
     ctx.restore();
     ctx.restore();
 
-    // 3. Elevated grassy hillside when y0 > 0
+    // 3. Stunt ramp (for P1-KIN-06) OR elevated grassy hillside when y0 > 0
     const launchX = toX(0);
     const launchY = toY(state.y0);
-    if (state.y0 > 0) {
+    let rampGeom = null;
+    if (isCyclistMode) {
+      rampGeom = drawStuntRamp(groundY, launchX, launchY, state.angle);
+    } else if (state.y0 > 0) {
       drawHillsidePlatform(groundY, launchX, launchY);
     }
 
-    // 4. Angle arc indicator at kick spot (θ)
+    // 4. Angle arc indicator at launch spot (θ)
     if (state.angle > 0) {
       ctx.save();
       const arcR = 32;
@@ -1502,104 +1758,209 @@
       drawPillLabel(`Hmax = ${metrics.maxHeight.toFixed(1)} m`, ax, Math.max(24, ay - 18), "#047857");
     }
 
-    // 8. Soccer goal (back net behind keeper & ball) + range label
     const landX = toX(metrics.range);
-    const goalHeight = 102;
-    const goalDepth = 64;
-    const goalFrontX = Math.max(launchX + 48, landX - goalDepth + 12);
-    const netRipple = state.phase === "landed" ? 6 : 0;
 
-    drawGoalBack(goalFrontX, groundY, goalDepth, goalHeight, netRipple);
+    if (isCyclistMode) {
+      // 8A. Stunt Water Gap + Landing Deck (gap width ~ 25 m so 12 m/s splashes & 18+ m/s clears!)
+      const gapWidthMeters = Math.min(25, Math.max(12, computeMetrics(DEFAULT_PARAMS).range * 0.72));
+      const gapEndX = toX(gapWidthMeters);
+      const clearedGap = metrics.range >= gapWidthMeters;
+      drawWaterGapAndDeck(groundY, launchX, gapEndX, padLeft + plotW);
 
-    // Goalkeeper stands slightly off the goal line (like a real game) and jumps to block
-    const keeperBaseX = Math.max(launchX + 34, goalFrontX - 24);
-    const keeper = computeKeeperPose(keeperBaseX, groundY);
-    drawGoalkeeper(keeper);
-
-    // Exact landing spot marker dot on goal line (for R readout)
-    ctx.save();
-    ctx.fillStyle = "#1d4ed8";
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.6;
-    ctx.beginPath();
-    ctx.arc(landX, groundY + 1, 4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    drawPillLabel(`R = ${metrics.range.toFixed(1)} m`, landX, groundY + 46, "#1d4ed8", "rgba(255, 255, 255, 0.94)");
-
-    // 9. Running / kicking soccer player
-    const playerData = computePlayerPose(launchX, launchY);
-    if (state.phase === "runup") {
-      drawDustPuff(playerData.x - 10, playerData.groundY, (playerData.dust * 2.2) % 1, 0.9);
-    }
-    drawSoccerPlayer(playerData.x, playerData.groundY, playerData.pose);
-
-    // 10. Ball ground shadow (shrinks & fades as the ball rises)
-    const ballRadius = 10.5;
-    const ballX = toX(inst.x);
-    const groundLift = Math.max(0, 1 - inst.y / 1.8) * (ballRadius * 0.72);
-    const ballY = toY(inst.y) - groundLift;
-    const heightRatio = Math.min(1, inst.y / Math.max(5, metrics.maxHeight * 1.15));
-    const shadowAlpha = 0.32 * (1 - heightRatio * 0.72);
-    const shadowRx = ballRadius * (1.15 - heightRatio * 0.45);
-    ctx.save();
-    ctx.fillStyle = `rgba(15, 23, 42, ${shadowAlpha})`;
-    ctx.beginPath();
-    ctx.ellipse(ballX, groundY + 1.5, shadowRx, 3.6, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    // Subtle vertical height guide line beneath the flying ball
-    if (inst.y > 0.3) {
+      // Exact landing spot marker dot (for R readout)
       ctx.save();
-      ctx.strokeStyle = "rgba(15, 23, 42, 0.16)";
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([3, 4]);
+      ctx.fillStyle = "#1d4ed8";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(ballX, ballY + ballRadius);
-      ctx.lineTo(ballX, groundY);
+      ctx.arc(landX, groundY + 1, 4, 0, Math.PI * 2);
+      ctx.fill();
       ctx.stroke();
       ctx.restore();
-    }
 
-    // Brief kick impact burst right after t = 0
-    if (state.phase !== "runup" && state.t > 0 && state.t < 0.3) {
-      drawKickBurst(launchX, launchY - ballRadius * 0.72, state.t);
-    }
+      drawPillLabel(`R = ${metrics.range.toFixed(1)} m`, landX, groundY + 46, "#1d4ed8", "rgba(255, 255, 255, 0.94)");
 
-    // Brief landing puff
-    if (state.phase === "landed") {
-      drawDustPuff(landX, groundY, Math.min(0.85, (state.ambientClock % 1.2) / 1.2) * 0.45 + 0.2, 0.75);
-    }
+      // 9A. Compute stunt cyclist position & pitch (rides up ramp during runup, soars along parabola in flight!)
+      let cycX, cycY, cycPitch, wheelSpin, pedalPhase;
+      if (state.phase === "ready") {
+        cycX = lerp(rampGeom.startX, rampGeom.endX, 0.22);
+        cycY = lerp(rampGeom.startY, rampGeom.endY, 0.22) - 14;
+        cycPitch = rampGeom.slopeAngle;
+        wheelSpin = 0;
+        pedalPhase = 0;
+      } else if (state.phase === "runup") {
+        const u = Math.min(1, state.runupProgress);
+        const eased = u * u * (3 - 2 * u);
+        cycX = lerp(rampGeom.startX, rampGeom.endX, eased);
+        cycY = lerp(rampGeom.startY, rampGeom.endY, eased) - 14;
+        cycPitch = rampGeom.slopeAngle;
+        wheelSpin = eased * 12;
+        pedalPhase = eased * 10;
+        drawDustPuff(cycX - 18, cycY + 12, (u * 2.5) % 1, 0.8);
+      } else {
+        cycX = toX(inst.x);
+        const groundLift = Math.max(0, 1 - inst.y / 1.5) * 14;
+        cycY = toY(inst.y) - groundLift;
+        // Smooth velocity-aligned bike pitch in midair, leveling out upon landing
+        const velPitch = Math.atan2(-inst.vy, Math.max(2, inst.vx));
+        cycPitch = state.phase === "landed" ? 0 : Math.max(-0.68, Math.min(0.62, velPitch * 0.78));
+        wheelSpin = 12 + inst.t * (metrics.v0x * 0.9);
+        pedalPhase = 10 + inst.t * 4;
+      }
 
-    // 11. Velocity vector arrows (kept crisp above pitch/sky)
-    if (state.showVectors) {
-      const vecScale = 2.55;
-      const vxEnd = ballX + inst.vx * vecScale;
-      const vyEnd = ballY - inst.vy * vecScale;
-      drawArrow(ballX, ballY, vxEnd, ballY, "#2563eb", 2.4, "vₓ");
-      drawArrow(ballX, ballY, ballX, vyEnd, "#ea580c", 2.4, "vᵧ");
-      drawArrow(ballX, ballY, vxEnd, vyEnd, "#0f172a", 2.7, "v");
-    }
+      // Ground shadow beneath cyclist
+      const heightRatio = Math.min(1, inst.y / Math.max(5, metrics.maxHeight * 1.15));
+      if (state.phase !== "runup" && state.phase !== "ready") {
+        ctx.save();
+        ctx.fillStyle = `rgba(15, 23, 42, ${0.3 * (1 - heightRatio * 0.72)})`;
+        ctx.beginPath();
+        ctx.ellipse(cycX, groundY + 1.5, 22 * (1 - heightRatio * 0.4), 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
 
-    // 12. Spinning realistic soccer ball
-    const ballSpin = inst.t * (metrics.v0x * 0.55);
-    drawSoccerBall(ballX, ballY, ballRadius, ballSpin);
+        if (inst.y > 0.3) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(15, 23, 42, 0.16)";
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([3, 4]);
+          ctx.beginPath();
+          ctx.moveTo(cycX, cycY + 15);
+          ctx.lineTo(cycX, groundY);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
 
-    // Goal front goalpost (drawn after ball so crossbar depth reads cleanly)
-    drawGoalFront(goalFrontX, groundY, goalHeight);
+      // Velocity vectors right from cyclist's center of mass
+      if (state.showVectors && state.phase !== "runup") {
+        const vecScale = 2.55;
+        const vxEnd = cycX + inst.vx * vecScale;
+        const vyEnd = cycY - inst.vy * vecScale;
+        drawArrow(cycX, cycY, vxEnd, cycY, "#2563eb", 2.4, "vₓ");
+        drawArrow(cycX, cycY, cycX, vyEnd, "#ea580c", 2.4, "vᵧ");
+        drawArrow(cycX, cycY, vxEnd, vyEnd, "#0f172a", 2.7, "v");
+      }
 
-    // Celebratory GOAL! badge once the ball lands inside the net
-    if (state.phase === "landed") {
-      drawPillLabel("GOAL!", goalFrontX + goalDepth * 0.36, groundY - goalHeight - 16, "#047857", "rgba(236, 253, 245, 0.96)");
+      // Draw stunt cyclist!
+      drawStuntCyclist(cycX, cycY, cycPitch, wheelSpin, pedalPhase);
+
+      // Landing splash or celebratory GAP CLEARED badge
+      if (state.phase === "landed") {
+        if (clearedGap) {
+          drawDustPuff(landX - 10, groundY, Math.min(0.85, (state.ambientClock % 1.2) / 1.2) * 0.45 + 0.2, 0.75);
+          drawPillLabel("GAP CLEARED!", landX, groundY - 56, "#047857", "rgba(236, 253, 245, 0.96)");
+        } else {
+          // Blue water splash arcs
+          ctx.save();
+          ctx.fillStyle = "rgba(186, 230, 253, 0.9)";
+          for (let k = -2; k <= 2; k++) {
+            ctx.beginPath();
+            ctx.arc(landX + k * 9, groundY - 6 - (2 - Math.abs(k)) * 6, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+          drawPillLabel("SPLASH! Need more speed", landX, groundY - 46, "#dc2626", "rgba(254, 242, 242, 0.96)");
+        }
+      }
+    } else {
+      // 8B. Soccer goal (back net behind keeper & ball) + range label
+      const goalHeight = 102;
+      const goalDepth = 64;
+      const goalFrontX = Math.max(launchX + 48, landX - goalDepth + 12);
+      const netRipple = state.phase === "landed" ? 6 : 0;
+
+      drawGoalBack(goalFrontX, groundY, goalDepth, goalHeight, netRipple);
+
+      // Goalkeeper stands slightly off the goal line (like a real game) and jumps to block
+      const keeperBaseX = Math.max(launchX + 34, goalFrontX - 24);
+      const keeper = computeKeeperPose(keeperBaseX, groundY);
+      drawGoalkeeper(keeper);
+
+      // Exact landing spot marker dot on goal line (for R readout)
+      ctx.save();
+      ctx.fillStyle = "#1d4ed8";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(landX, groundY + 1, 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      drawPillLabel(`R = ${metrics.range.toFixed(1)} m`, landX, groundY + 46, "#1d4ed8", "rgba(255, 255, 255, 0.94)");
+
+      // 9B. Running / kicking soccer player
+      const playerData = computePlayerPose(launchX, launchY);
+      if (state.phase === "runup") {
+        drawDustPuff(playerData.x - 10, playerData.groundY, (playerData.dust * 2.2) % 1, 0.9);
+      }
+      drawSoccerPlayer(playerData.x, playerData.groundY, playerData.pose);
+
+      // 10B. Ball ground shadow (shrinks & fades as the ball rises)
+      const ballRadius = 10.5;
+      const ballX = toX(inst.x);
+      const groundLift = Math.max(0, 1 - inst.y / 1.8) * (ballRadius * 0.72);
+      const ballY = toY(inst.y) - groundLift;
+      const heightRatio = Math.min(1, inst.y / Math.max(5, metrics.maxHeight * 1.15));
+      const shadowAlpha = 0.32 * (1 - heightRatio * 0.72);
+      const shadowRx = ballRadius * (1.15 - heightRatio * 0.45);
+      ctx.save();
+      ctx.fillStyle = `rgba(15, 23, 42, ${shadowAlpha})`;
+      ctx.beginPath();
+      ctx.ellipse(ballX, groundY + 1.5, shadowRx, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      // Subtle vertical height guide line beneath the flying ball
+      if (inst.y > 0.3) {
+        ctx.save();
+        ctx.strokeStyle = "rgba(15, 23, 42, 0.16)";
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 4]);
+        ctx.beginPath();
+        ctx.moveTo(ballX, ballY + ballRadius);
+        ctx.lineTo(ballX, groundY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Brief kick impact burst right after t = 0
+      if (state.phase !== "runup" && state.t > 0 && state.t < 0.3) {
+        drawKickBurst(launchX, launchY - ballRadius * 0.72, state.t);
+      }
+
+      // Brief landing puff
+      if (state.phase === "landed") {
+        drawDustPuff(landX, groundY, Math.min(0.85, (state.ambientClock % 1.2) / 1.2) * 0.45 + 0.2, 0.75);
+      }
+
+      // 11B. Velocity vector arrows (kept crisp above pitch/sky)
+      if (state.showVectors) {
+        const vecScale = 2.55;
+        const vxEnd = ballX + inst.vx * vecScale;
+        const vyEnd = ballY - inst.vy * vecScale;
+        drawArrow(ballX, ballY, vxEnd, ballY, "#2563eb", 2.4, "vₓ");
+        drawArrow(ballX, ballY, ballX, vyEnd, "#ea580c", 2.4, "vᵧ");
+        drawArrow(ballX, ballY, vxEnd, vyEnd, "#0f172a", 2.7, "v");
+      }
+
+      // 12B. Spinning realistic soccer ball
+      const ballSpin = inst.t * (metrics.v0x * 0.55);
+      drawSoccerBall(ballX, ballY, ballRadius, ballSpin);
+
+      // Goal front goalpost (drawn after ball so crossbar depth reads cleanly)
+      drawGoalFront(goalFrontX, groundY, goalHeight);
+
+      // Celebratory GOAL! badge once the ball lands inside the net
+      if (state.phase === "landed") {
+        drawPillLabel("GOAL!", goalFrontX + goalDepth * 0.36, groundY - goalHeight - 16, "#047857", "rgba(236, 253, 245, 0.96)");
+      }
     }
 
     // 13. Top-right live status pill
     const statusText =
       state.phase === "runup"
-        ? `Run-up  |  g = ${state.g.toFixed(1)} m/s²`
+        ? `${isCyclistMode ? "Ramp Approach" : "Run-up"}  |  g = ${state.g.toFixed(1)} m/s²`
         : `t = ${inst.t.toFixed(2)}s  |  g = ${state.g.toFixed(1)} m/s²`;
     drawPillLabel(statusText, LOGICAL_W - 18, 22, "#0f172a", "rgba(255, 255, 255, 0.92)", "right");
   }
@@ -2125,8 +2486,8 @@
         params: { v0, angle, y0, g },
         promptHTML: `
           <p>
-            <strong>AP FRQ Pattern (Ramp Launch):</strong> A stunt cyclist launches off a <strong>${y0} m</strong> high ramp tilted at
-            <strong>${angle}&deg;</strong> with speed <strong>${v0} m/s</strong> (use <strong>g = 10 m/s&sup2;</strong>).
+            <strong>AP Style (Ramp Launch):</strong> A stunt cyclist launches off a <strong>${y0} m</strong> high ramp tilted at
+            <strong>${angle}&deg;</strong> with speed <strong>${v0} m/s</strong> to clear a water gap (use <strong>g = 10 m/s&sup2;</strong>).
           </p>
           <p class="prompt-question">
             <strong>Find:</strong> (a) airtime <strong>T</strong>, and (b) maximum gap width <strong>R</strong> cleared.

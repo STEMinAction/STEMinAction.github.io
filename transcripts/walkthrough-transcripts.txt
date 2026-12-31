@@ -182,9 +182,9 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Horizontal Range R comes out to 30.0 meters.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
---- [P1-KIN-06] AP FRQ Style (2021 Q1) — Ramp Jump Gap Clearance ---
+--- [P1-KIN-06] AP Style (2021 Q1) — Ramp Jump Gap Clearance ---
   [SCENE 1 · GIVEN NUMBERS]
-    (hook, pause 340ms): Hey! Let's walk through AP Free Response Style 2021 Question 1, Ramp Jump Gap Clearance together.
+    (hook, pause 340ms): Hey! Let's walk through AP Style 2021 Question 1, Ramp Jump Gap Clearance together.
     (guide, pause 280ms): First, let's check the exact numbers we are given.
     (math, pause 260ms): Launch Speed v naught is 18 meters per second.
     (math, pause 260ms): Launch Angle theta is 30 degrees.
@@ -304,9 +304,9 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Roof Height comes out to 73.9 meters.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
---- [1D-05] AP FRQ Style (2023 Q2) — Linearizing Ramp Data (d vs. t²) ---
+--- [1D-05] AP Style (2023 Q2) — Linearizing Ramp Data (d vs. t²) ---
   [SCENE 1 · GIVEN NUMBERS]
-    (hook, pause 340ms): Hey! Let's walk through AP Free Response Style 2023 Question 2, Linearizing Ramp Data d versus t squared together.
+    (hook, pause 340ms): Hey! Let's walk through AP Style 2023 Question 2, Linearizing Ramp Data d versus t squared together.
     (guide, pause 360ms): AP Experimental Design Pattern: Students release a low-friction cart from rest down a ramp tilted at 15 degrees and record distance d versus time t to experimentally measure g. Linearize: Since d equals one half g sine theta t squared, plotting d versus t squared yields a straight line with slope m equals one half g sine theta equals 1.27 meters per second squared!
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.

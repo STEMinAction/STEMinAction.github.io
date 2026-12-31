@@ -305,7 +305,7 @@
     const slope = 0.5 * aRamp;
     return {
       code,
-      title: "AP FRQ Style (2023 Q2) — Linearizing Ramp Data (d vs. t²)",
+      title: "AP Style (2023 Q2) — Linearizing Ramp Data (d vs. t²)",
       params: p,
       totalTime: tEnd,
       sliders: [
