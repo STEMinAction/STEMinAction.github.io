@@ -1,0 +1,1009 @@
+// STEMinAction — Interactive Step-by-Step Voice Walkthrough Video Player
+// Dynamically builds an animated chalkboard video lesson with live voice narration
+// tailored to the EXACT current numbers on any AP Physics (Units 1–8) or AP Calculus (Units 1–10) problem!
+(() => {
+  const VIDEO_W = 960;
+  const VIDEO_H = 540;
+
+  // Cleanly convert visual math notation into natural spoken English for Web Speech API
+  function mathToSpeech(raw) {
+    let s = String(raw || "")
+      .replace(/<[^>]+>/g, " ")
+      .replace(/&nbsp;/g, " ")
+      .replace(/&amp;/g, " and ")
+      .replace(/&minus;/g, " minus ")
+      .replace(/&deg;/g, " degrees ")
+      .replace(/&sup2;/g, " squared ")
+      .replace(/&sup3;/g, " cubed ")
+      .replace(/&le;/g, " is less than or equal to ")
+      .replace(/&ge;/g, " is greater than or equal to ")
+      .replace(/&lt;/g, " is less than ")
+      .replace(/&gt;/g, " is greater than ");
+
+    const subMap = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9" };
+    const supMap = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9" };
+    s = s.replace(/∫([₀-₉])([⁰¹²³⁴⁵⁶⁷⁸⁹])/g, (_, a, b) => ` the integral from ${subMap[a] || a} to ${supMap[b] || b} of `);
+    s = s.replace(/∫_?([0-9a-zA-Z₀-₉−-]+)\^([0-9a-zA-Zπ∞.+−-]+)/g, " the integral from $1 to $2 of ");
+
+    const replacements = [
+      [/d²y\/dx²/g, " the second derivative of y with respect to x "],
+      [/dy\/dx/g, " d y d x "],
+      [/dy\/dt/g, " d y d t "],
+      [/dx\/dt/g, " d x d t "],
+      [/dr\/dθ/g, " d r d theta "],
+      [/dV\/dt/g, " d V d t "],
+      [/dA\/dt/g, " d A d t "],
+      [/dh\/dt/g, " d h d t "],
+      [/dP\/dt/g, " d P d t "],
+      [/dT\/dt/g, " d T d t "],
+      [/dW\/dt/g, " d W d t "],
+      [/d\/dx/g, " the derivative with respect to x of "],
+      [/d\/dt/g, " the derivative with respect to t of "],
+      [/f''\(/g, " f double prime of ("],
+      [/f'\(/g, " f prime of ("],
+      [/g''\(/g, " g double prime of ("],
+      [/g'\(/g, " g prime of ("],
+      [/h'\(/g, " h prime of ("],
+      [/F'\(/g, " F prime of ("],
+      [/W'\(/g, " W prime of ("],
+      [/f''/g, " f double prime "],
+      [/f'/g, " f prime "],
+      [/g'/g, " g prime "],
+      [/x'/g, " x prime "],
+      [/y'/g, " y prime "],
+      [/f⁻¹/g, " f inverse "],
+      [/lim_\{([^}]+)\}/g, " the limit as $1 of "],
+      [/\blim\b/g, " the limit "],
+      [/\bm\/s²|\bm\/s\^2/g, " meters per second squared "],
+      [/\bm\/s\b/g, " meters per second "],
+      [/\brad\/s²|\brad\/s\^2/g, " radians per second squared "],
+      [/\brad\/s\b/g, " radians per second "],
+      [/\bkg\/m³/g, " kilograms per cubic meter "],
+      [/\bkg·m\/s/g, " kilogram meters per second "],
+      [/\bkg·m²\/s/g, " kilogram meters squared per second "],
+      [/\bkg·m²/g, " kilogram meters squared "],
+      [/\bN·m\b/g, " newton meters "],
+      [/\bN·s\b/g, " newton seconds "],
+      [/\bN\/m\b/g, " newtons per meter "],
+      [/\bkPa\b/g, " kilopascals "],
+      [/\bkN\b/g, " kilonewtons "],
+      [/\bkm\/s\b/g, " kilometers per second "],
+      [/\bft\/s\b/g, " feet per second "],
+      [/\bgal\/hr\b/g, " gallons per hour "],
+      [/\bcm³\/s\b/g, " cubic centimeters per second "],
+      [/\bm³\/min\b/g, " cubic meters per minute "],
+      [/v₀ₓ/g, " v naught x "],
+      [/v₀ᵧ/g, " v naught y "],
+      [/v₀/g, " v naught "],
+      [/x₀/g, " x naught "],
+      [/y₀/g, " y naught "],
+      [/ω₀/g, " omega naught "],
+      [/P₀/g, " P naught "],
+      [/vₓ/g, " v x "],
+      [/vᵧ/g, " v y "],
+      [/F_N/g, " normal force "],
+      [/F_T/g, " tension "],
+      [/F_g/g, " gravity "],
+      [/F_b/g, " buoyant force "],
+      [/F_app/g, " applied force "],
+      [/f_s,max|f_s/g, " static friction "],
+      [/f_k/g, " kinetic friction "],
+      [/μ_s|μₛ/g, " mu s "],
+      [/μ_k|μₖ/g, " mu k "],
+      [/U_g/g, " gravitational potential energy "],
+      [/U_s/g, " spring potential energy "],
+      [/E_th/g, " thermal energy "],
+      [/K_rot/g, " rotational kinetic energy "],
+      [/K_trans/g, " translational kinetic energy "],
+      [/H_max|Hmax/g, " maximum height "],
+      [/v_max/g, " v max "],
+      [/a_max/g, " a max "],
+      [/v_cm/g, " center of mass velocity "],
+      [/a_c/g, " centripetal acceleration "],
+      [/sin\(/g, " sine of ("],
+      [/cos\(/g, " cosine of ("],
+      [/tan\(/g, " tangent of ("],
+      [/arctan\(/g, " arc tangent of ("],
+      [/arcsin\(/g, " arc sine of ("],
+      [/sec²/g, " secant squared "],
+      [/\bln\(/g, " natural log of ("],
+      [/eˣ/g, " e to the x "],
+      [/e\^/g, " e to the power of "],
+      [/∫/g, " the integral of "],
+      [/Σ/g, " the sum of "],
+      [/√\(/g, " the square root of ("],
+      [/√/g, " square root of "],
+      [/Δ/g, " delta "],
+      [/π/g, " pi "],
+      [/θ/g, " theta "],
+      [/ω/g, " omega "],
+      [/α/g, " alpha "],
+      [/τ/g, " tau "],
+      [/ρ/g, " rho "],
+      [/μ/g, " mu "],
+      [/∞/g, " infinity "],
+      [/±/g, " plus or minus "],
+      [/°/g, " degrees "],
+      [/²/g, " squared "],
+      [/³/g, " cubed "],
+      [/⁴/g, " to the fourth "],
+      [/⁰/g, "0"], [/¹/g, "1"], [/⁵/g, "5"], [/⁶/g, "6"], [/⁷/g, "7"], [/⁸/g, "8"], [/⁹/g, "9"],
+      [/₀/g, "0"], [/₁/g, "1"], [/₂/g, "2"], [/₃/g, "3"], [/₄/g, "4"], [/₅/g, "5"], [/₆/g, "6"], [/₇/g, "7"], [/₈/g, "8"], [/₉/g, "9"],
+      [/⁻¹/g, " to the negative one "],
+      [/⁻²/g, " to the negative two "],
+      [/½/g, " one half "],
+      [/⅓/g, " one third "],
+      [/⅔/g, " two thirds "],
+      [/⅖/g, " two fifths "],
+      [/¼/g, " one fourth "],
+      [/¾/g, " three fourths "],
+      [/⇒|→/g, ", which gives "],
+      [/⇔/g, " if and only if "],
+      [/≈/g, " is approximately "],
+      [/≠/g, " is not equal to "],
+      [/≤/g, " is less than or equal to "],
+      [/≥/g, " is greater than or equal to "],
+      [/×/g, " times "],
+      [/·/g, " times "],
+      [/−/g, " minus "],
+      [/\+/g, " plus "],
+      [/\//g, " divided by "],
+      [/=/g, " equals "],
+      [/(\d)\s+m\b/g, "$1 meters"],
+      [/(\d)\s+s\b/g, "$1 seconds"],
+      [/(\d)\s+kg\b/g, "$1 kilograms"],
+      [/(\d)\s+N\b/g, "$1 newtons"],
+      [/(\d)\s+J\b/g, "$1 joules"],
+      [/\bdx\b/g, " d x "],
+      [/\bdy\b/g, " d y "],
+      [/\bdt\b/g, " d t "],
+      [/\bdθ\b/g, " d theta "],
+      [/\s*✓\s*/g, " confirmed. "],
+      [/\[BC\]/g, " AP Calculus B C. "],
+      [/\s+/g, " "],
+    ];
+
+    for (const [re, rep] of replacements) {
+      s = s.replace(re, rep);
+    }
+    return s.replace(/\(\s*/g, " ").replace(/\s*\)/g, " ").replace(/\s+/g, " ").trim();
+  }
+
+  function cleanText(el) {
+    if (!el) return "";
+    return (el.textContent || "").replace(/\s+/g, " ").trim();
+  }
+
+  // Extract structured lesson data right from the live DOM section so it ALWAYS matches exact current numbers!
+  function extractLessonData(sectionEl) {
+    const header = sectionEl.querySelector(".problem-header");
+    const badges = Array.from(sectionEl.querySelectorAll(".badge-row .badge")).map((b) => cleanText(b));
+    const code = cleanText(sectionEl.querySelector(".badge-mono")) || "STEM";
+    const diff = cleanText(sectionEl.querySelector(".diff-indicator")) || "Medium";
+    const title = cleanText(header ? header.querySelector("h2") : null) || "Interactive Walkthrough";
+    const courseBadge = badges[0] || "STEMinAction";
+    const isCalc = /calc/i.test(courseBadge);
+
+    // Prompt paragraphs
+    const promptPs = Array.from(sectionEl.querySelectorAll(".problem-prompt p"))
+      .map((p) => cleanText(p))
+      .filter(Boolean);
+    const promptSummary = promptPs.join(" ");
+
+    // Live exact parameter values (supports both .slider-group and .control-group)
+    const params = [];
+    sectionEl.querySelectorAll(".slider-group, .control-group").forEach((grp) => {
+      const labelEl = grp.querySelector("label");
+      const label = cleanText(labelEl);
+      const numInput = grp.querySelector("input[type='number']");
+      const sel = grp.querySelector("select");
+      const unitEl = grp.querySelector(".value-unit, .input-pill span");
+      const monoPill = grp.querySelector(".mono-pill");
+      if (!label) return;
+      if (numInput) {
+        const u = cleanText(unitEl);
+        params.push({ label, val: `${numInput.value}${u ? " " + u : ""}` });
+      } else if (sel) {
+        params.push({ label, val: monoPill ? cleanText(monoPill) : sel.options[sel.selectedIndex]?.text || sel.value });
+      }
+    });
+
+    // Live equation box
+    const eqLines = Array.from(sectionEl.querySelectorAll(".equation-box .eq-line, .equation-box .equation-line"))
+      .map((e) => cleanText(e))
+      .filter(Boolean);
+    const eqText = eqLines.length ? eqLines.join("  ·  ") : cleanText(sectionEl.querySelector(".equation-box"));
+
+    // Live predicted key answers (supports both .pred-box and .pred-item)
+    const results = [];
+    sectionEl.querySelectorAll(".predictions-grid .pred-box, .predictions-grid .pred-item").forEach((box) => {
+      const lbl = cleanText(box.querySelector(".pred-label"));
+      const val = cleanText(box.querySelector(".pred-value, .pred-val"));
+      if (lbl && val) results.push({ label: lbl, val });
+    });
+
+    // Parse step-by-step solution into clean chalk steps!
+    const solBody = sectionEl.querySelector(".solution-body");
+    const steps = [];
+    if (solBody) {
+      const children = Array.from(solBody.children);
+      let pendingHeading = "";
+      children.forEach((child) => {
+        const isMono = child.classList.contains("mono-block");
+        if (!isMono) {
+          const txt = cleanText(child);
+          if (txt) pendingHeading = txt;
+        } else {
+          // Split <br> lines cleanly
+          const htmlLines = child.innerHTML.split(/<br\s*\/?>/i);
+          const cleanLines = htmlLines
+            .map((hl) => {
+              const tmp = document.createElement("div");
+              tmp.innerHTML = hl;
+              return cleanText(tmp);
+            })
+            .filter(Boolean);
+          if (pendingHeading) {
+            steps.push({ heading: pendingHeading, lines: cleanLines });
+            pendingHeading = "";
+          } else {
+            cleanLines.forEach((line, idx) => {
+              steps.push({ heading: `Step ${steps.length + 1}`, lines: [line] });
+            });
+          }
+        }
+      });
+      if (pendingHeading) {
+        steps.push({ heading: `Step ${steps.length + 1}`, lines: [pendingHeading] });
+      }
+    }
+
+    if (!steps.length && eqText) {
+      steps.push({ heading: "Core Formula & Substitution", lines: [eqText] });
+    }
+
+    // Snapshot the live diagram canvas if present
+    let snapshotImg = null;
+    const srcCanvas = sectionEl.querySelector("canvas");
+    if (srcCanvas && srcCanvas.width > 0 && srcCanvas.height > 0) {
+      try {
+        const img = new Image();
+        img.src = srcCanvas.toDataURL("image/png");
+        snapshotImg = img;
+      } catch {
+        snapshotImg = null;
+      }
+    }
+
+    // Build storyboard scenes
+    const scenes = [];
+
+    // Scene 1: Setup & Given Numbers
+    const givenNarration = params.length
+      ? `Here are the exact numbers given right now: ${params.map((p) => `${p.label} is ${p.val}`).join(", ")}.`
+      : promptSummary;
+    scenes.push({
+      tag: "SCENE 1 · GIVEN NUMBERS",
+      heading: title,
+      type: "intro",
+      promptLines: promptPs,
+      params,
+      snapshotImg,
+      narration: `Welcome to this step-by-step walkthrough for ${title}. ${givenNarration} Let's break it down together.`,
+      caption: `Given: ${params.length ? params.map((p) => `${p.label} = ${p.val}`).join(" · ") : promptSummary.slice(0, 140)}`,
+    });
+
+    // Scene 2: Formula & Game Plan (if equation box exists)
+    if (eqText) {
+      scenes.push({
+        tag: "SCENE 2 · KEY FORMULA",
+        heading: "Strategy & Governing Equation",
+        type: "formula",
+        formulaLines: eqLines.length ? eqLines : [eqText],
+        params,
+        narration: `Step one is always picking the right relationship. Here our key equation is: ${mathToSpeech(eqText)}. Now let's plug in our exact numbers.`,
+        caption: `Key Formula: ${eqText}`,
+      });
+    }
+
+    // Scenes 3..N: Each algebraic calculation step
+    const prevStepsAccum = [];
+    steps.forEach((st, idx) => {
+      const stepNum = idx + 1;
+      const linesSpoken = st.lines.map((l) => mathToSpeech(l)).join(". ");
+      const headingSpoken = mathToSpeech(st.heading);
+      const isGenericHeading = /^step\s*\d+$/i.test(st.heading.trim());
+      const narration = isGenericHeading
+        ? `For step ${stepNum}: ${linesSpoken}.`
+        : `${headingSpoken}. ${linesSpoken}.`;
+
+      scenes.push({
+        tag: `CALCULATION · STEP ${stepNum} OF ${steps.length}`,
+        heading: st.heading,
+        type: "step",
+        stepIndex: idx,
+        prevSteps: prevStepsAccum.slice(-2),
+        currentLines: st.lines,
+        narration,
+        caption: `${isGenericHeading ? "" : st.heading + " — "}${st.lines.join(" · ")}`,
+      });
+      prevStepsAccum.push({ heading: st.heading, lines: st.lines });
+    });
+
+    // Final Scene: Boxed Answer & Practice Prompt
+    const ansSummary = results.length
+      ? results.map((r) => `${r.label} equals ${mathToSpeech(r.val)}`).join(", and ")
+      : "our exact solution above";
+    scenes.push({
+      tag: "FINAL ANSWER & RECAP",
+      heading: "Final Result & Next Challenge",
+      type: "outro",
+      results,
+      snapshotImg,
+      narration: `And there is our final answer: ${ansSummary}. Try adjusting any slider or clicking New Numbers, then open this video again to practice with brand new numbers!`,
+      caption: results.length
+        ? `Final Answer: ${results.map((r) => `${r.label} = ${r.val}`).join("  ·  ")}`
+        : "Walkthrough complete! Change any number or click New Numbers to test yourself.",
+    });
+
+    // Estimate each scene's duration in seconds (for scrubber + muted fallback timer)
+    let totalDur = 0;
+    scenes.forEach((sc) => {
+      const words = sc.narration.split(/\s+/).filter(Boolean).length;
+      sc.estDuration = Math.max(4.0, Math.min(14.0, words / 2.35 + 1.2));
+      sc.startTime = totalDur;
+      totalDur += sc.estDuration;
+    });
+
+    return { code, diff, title, courseBadge, isCalc, scenes, totalDur };
+  }
+
+  // Build the reusable Modal DOM once
+  function createModal() {
+    const backdrop = document.createElement("div");
+    backdrop.id = "stemVideoModal";
+    backdrop.className = "video-modal-backdrop";
+    backdrop.hidden = true;
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "Step-by-Step Voice Walkthrough Video");
+
+    backdrop.innerHTML = `
+      <div class="video-modal-card">
+        <div class="video-modal-top">
+          <div class="video-modal-title-row">
+            <span class="video-live-dot" aria-hidden="true"></span>
+            <span class="video-modal-brand">STEMinAction Video Tutor</span>
+            <span class="badge badge-mono" id="vidCodeBadge">P1-KIN-01</span>
+            <span class="badge" id="vidDiffBadge">Medium</span>
+          </div>
+          <button type="button" class="video-close-btn" id="vidCloseBtn" aria-label="Close video walkthrough">✕</button>
+        </div>
+
+        <div class="video-stage-wrap">
+          <canvas id="vidCanvas" width="960" height="540" aria-label="Animated chalkboard step-by-step math lesson"></canvas>
+          <div class="video-captions" id="vidCaptions" aria-live="polite"></div>
+        </div>
+
+        <div class="video-timeline-wrap">
+          <div class="video-timeline-bar" id="vidTimelineBar" role="slider" aria-label="Video progress" tabindex="0">
+            <div class="video-timeline-fill" id="vidTimelineFill"></div>
+            <div class="video-timeline-ticks" id="vidTimelineTicks"></div>
+          </div>
+          <div class="video-time-row">
+            <span id="vidSceneLabel">Scene 1 / 5</span>
+            <span id="vidClock">0:00 / 0:30</span>
+          </div>
+        </div>
+
+        <div class="video-controls-bar">
+          <div class="video-transport">
+            <button type="button" class="vid-btn" id="vidPrevBtn" title="Previous Step">⏮ Prev</button>
+            <button type="button" class="vid-btn vid-btn-primary" id="vidPlayBtn">▶ Play</button>
+            <button type="button" class="vid-btn" id="vidNextBtn" title="Next Step">Next ⏭</button>
+            <button type="button" class="vid-btn" id="vidReplayBtn" title="Restart Video">↻</button>
+          </div>
+          <div class="video-audio-opts">
+            <label class="vid-speed-wrap">
+              <span>Speed</span>
+              <select id="vidSpeedSel" aria-label="Narration speed">
+                <option value="0.85">0.85×</option>
+                <option value="1" selected>1.0×</option>
+                <option value="1.15">1.15×</option>
+                <option value="1.3">1.3×</option>
+              </select>
+            </label>
+            <button type="button" class="vid-btn" id="vidMuteBtn" aria-pressed="false">🔊 Voice On</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+    return backdrop;
+  }
+
+  function formatClock(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return `${m}:${r < 10 ? "0" : ""}${r}`;
+  }
+
+  // Word-wrap helper for clean multi-line chalkboard text
+  function drawWrappedText(ctx, text, x, y, maxW, lineH, maxLines = 4) {
+    const words = String(text || "").split(/\s+/);
+    let line = "";
+    let lines = [];
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > maxW && line) {
+        lines.push(line);
+        line = w;
+        if (lines.length >= maxLines) break;
+      } else {
+        line = test;
+      }
+    }
+    if (line && lines.length < maxLines) lines.push(line);
+    lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineH));
+    return lines.length * lineH;
+  }
+
+  function initPlayer() {
+    const modal = createModal();
+    const canvas = document.getElementById("vidCanvas");
+    const ctx = canvas.getContext("2d");
+    const els = {
+      codeBadge: document.getElementById("vidCodeBadge"),
+      diffBadge: document.getElementById("vidDiffBadge"),
+      closeBtn: document.getElementById("vidCloseBtn"),
+      captions: document.getElementById("vidCaptions"),
+      timelineBar: document.getElementById("vidTimelineBar"),
+      timelineFill: document.getElementById("vidTimelineFill"),
+      timelineTicks: document.getElementById("vidTimelineTicks"),
+      sceneLabel: document.getElementById("vidSceneLabel"),
+      clock: document.getElementById("vidClock"),
+      prevBtn: document.getElementById("vidPrevBtn"),
+      playBtn: document.getElementById("vidPlayBtn"),
+      nextBtn: document.getElementById("vidNextBtn"),
+      replayBtn: document.getElementById("vidReplayBtn"),
+      speedSel: document.getElementById("vidSpeedSel"),
+      muteBtn: document.getElementById("vidMuteBtn"),
+    };
+
+    const st = {
+      open: false,
+      lesson: null,
+      sceneIdx: 0,
+      sceneElapsed: 0,
+      playing: false,
+      muted: false,
+      speed: 1.0,
+      speaking: false,
+      speechFinished: false,
+      lastTs: null,
+      rafId: null,
+      speechToken: 0,
+    };
+
+    function setupDPI() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = VIDEO_W * dpr;
+      canvas.height = VIDEO_H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function pickBestVoice() {
+      if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return null;
+      const preferred = [
+        (v) => /samantha|ava|allison|google us english|aria|jenny/i.test(v.name) && /en[-_]?us/i.test(v.lang),
+        (v) => /en[-_]?us/i.test(v.lang) && /natural|enhanced|premium|google/i.test(v.name),
+        (v) => /en[-_]?us/i.test(v.lang),
+        (v) => /^en/i.test(v.lang),
+      ];
+      for (const pred of preferred) {
+        const hit = voices.find(pred);
+        if (hit) return hit;
+      }
+      return voices[0];
+    }
+
+    function stopSpeech() {
+      st.speechToken += 1;
+      st.speaking = false;
+      st.speechFinished = false;
+      if (window.speechSynthesis && window.speechSynthesis.cancel) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+    }
+
+    function speakScene(scene) {
+      stopSpeech();
+      if (st.muted || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+        st.speaking = false;
+        st.speechFinished = true;
+        return;
+      }
+      const token = st.speechToken;
+      try {
+        const utt = new SpeechSynthesisUtterance(scene.narration);
+        const voice = pickBestVoice();
+        if (voice) utt.voice = voice;
+        utt.lang = "en-US";
+        utt.rate = st.speed;
+        utt.pitch = 1.02;
+        utt.onstart = () => {
+          if (token === st.speechToken) st.speaking = true;
+        };
+        utt.onend = () => {
+          if (token === st.speechToken) {
+            st.speaking = false;
+            st.speechFinished = true;
+          }
+        };
+        utt.onerror = () => {
+          if (token === st.speechToken) {
+            st.speaking = false;
+            st.speechFinished = true;
+          }
+        };
+        st.speaking = true;
+        st.speechFinished = false;
+        window.speechSynthesis.speak(utt);
+      } catch {
+        st.speaking = false;
+        st.speechFinished = true;
+      }
+    }
+
+    function renderTicks() {
+      els.timelineTicks.innerHTML = "";
+      if (!st.lesson) return;
+      st.lesson.scenes.forEach((sc, i) => {
+        if (i === 0) return;
+        const pct = (sc.startTime / Math.max(1, st.lesson.totalDur)) * 100;
+        const tick = document.createElement("span");
+        tick.className = "video-tick";
+        tick.style.left = `${pct}%`;
+        els.timelineTicks.appendChild(tick);
+      });
+    }
+
+    function updateChrome() {
+      if (!st.lesson) return;
+      const sc = st.lesson.scenes[st.sceneIdx];
+      const dur = sc.estDuration / st.speed;
+      const sceneFrac = Math.min(1, st.sceneElapsed / Math.max(0.5, dur));
+      const overallTime = sc.startTime + sceneFrac * sc.estDuration;
+      const pct = Math.min(100, (overallTime / Math.max(1, st.lesson.totalDur)) * 100);
+
+      els.timelineFill.style.width = `${pct}%`;
+      els.sceneLabel.textContent = `Step ${st.sceneIdx + 1} / ${st.lesson.scenes.length} · ${sc.tag}`;
+      els.clock.textContent = `${formatClock(overallTime / st.speed)} / ${formatClock(st.lesson.totalDur / st.speed)}`;
+      els.captions.textContent = sc.caption;
+      els.playBtn.textContent = st.playing ? "❚❚ Pause" : "▶ Play";
+      els.muteBtn.textContent = st.muted ? "🔇 Captions Only" : "🔊 Voice On";
+      els.muteBtn.setAttribute("aria-pressed", String(st.muted));
+    }
+
+    function drawFrame() {
+      if (!st.lesson) return;
+      const sc = st.lesson.scenes[st.sceneIdx];
+      const accent = st.lesson.isCalc ? "#fb923c" : "#60a5fa";
+      const accentSoft = st.lesson.isCalc ? "rgba(251,146,60,0.16)" : "rgba(96,165,250,0.16)";
+      const dur = sc.estDuration / st.speed;
+      const p = Math.min(1, st.sceneElapsed / Math.max(0.6, dur));
+      const ease = 1 - Math.pow(1 - Math.min(1, st.sceneElapsed / 0.65), 3);
+
+      // Chalkboard studio gradient background
+      const bg = ctx.createLinearGradient(0, 0, 0, VIDEO_H);
+      bg.addColorStop(0, "#0b1220");
+      bg.addColorStop(1, "#132038");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, VIDEO_W, VIDEO_H);
+
+      // Subtle math grid
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+      ctx.lineWidth = 1;
+      for (let gx = 40; gx < VIDEO_W; gx += 40) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, VIDEO_H); ctx.stroke();
+      }
+      for (let gy = 40; gy < VIDEO_H; gy += 40) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(VIDEO_W, gy); ctx.stroke();
+      }
+
+      // Top scene tag pill
+      ctx.save();
+      ctx.fillStyle = accentSoft;
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.roundRect(36, 26, 275, 28, 14); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = accent;
+      ctx.font = "800 11.5px 'JetBrains Mono', monospace";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(sc.tag, 50, 40);
+
+      // Right top watermark
+      ctx.fillStyle = "rgba(226, 232, 240, 0.55)";
+      ctx.textAlign = "right";
+      ctx.font = "700 12px 'Inter', sans-serif";
+      ctx.fillText(`${st.lesson.courseBadge} · ${st.lesson.code}`, VIDEO_W - 36, 40);
+      ctx.restore();
+
+      // Heading
+      ctx.save();
+      ctx.globalAlpha = ease;
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "800 25px 'Inter', sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "top";
+      drawWrappedText(ctx, sc.heading, 36, 70, VIDEO_W - 72, 32, 2);
+      ctx.restore();
+
+      // Scene-specific visual chalkboard layout
+      if (sc.type === "intro") {
+        // Left: live diagram snapshot card
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.roundRect(36, 146, 455, 250, 14); ctx.fill();
+        if (sc.snapshotImg && sc.snapshotImg.complete && sc.snapshotImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath(); ctx.roundRect(42, 152, 443, 238, 10); ctx.clip();
+          ctx.drawImage(sc.snapshotImg, 42, 152, 443, 238);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = "#334155";
+          ctx.font = "600 15px 'Inter', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Live Problem Diagram", 263, 275);
+        }
+        ctx.restore();
+
+        // Right: Animated Given Numbers list
+        ctx.save();
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "800 12px 'JetBrains Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("GIVEN NUMBERS", 522, 150);
+
+        const list = sc.params.slice(0, 5);
+        if (list.length) {
+          list.forEach((pr, idx) => {
+            const reveal = Math.max(0, Math.min(1, (st.sceneElapsed - idx * 0.35) / 0.4));
+            const ry = 176 + idx * 44;
+            ctx.save();
+            ctx.globalAlpha = 0.25 + 0.75 * reveal;
+            ctx.fillStyle = "rgba(30, 41, 59, 0.9)";
+            ctx.strokeStyle = reveal > 0.8 ? accent : "rgba(148,163,184,0.25)";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.roundRect(520, ry, 404, 36, 9); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "600 13.5px 'Inter', sans-serif";
+            ctx.textBaseline = "middle";
+            ctx.fillText(pr.label, 534, ry + 18);
+            ctx.fillStyle = "#fde047";
+            ctx.font = "800 14px 'JetBrains Mono', monospace";
+            ctx.textAlign = "right";
+            ctx.fillText(pr.val, 910, ry + 18);
+            ctx.restore();
+          });
+        } else {
+          ctx.fillStyle = "#e2e8f0";
+          ctx.font = "500 15px 'Inter', sans-serif";
+          drawWrappedText(ctx, sc.promptLines.join(" "), 522, 180, 400, 24, 8);
+        }
+        ctx.restore();
+      } else if (sc.type === "formula") {
+        // Big glowing chalk formula board
+        ctx.save();
+        ctx.fillStyle = "rgba(30, 41, 59, 0.88)";
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.roundRect(66, 165, VIDEO_W - 132, 175, 16); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "800 22px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        sc.formulaLines.slice(0, 3).forEach((ln, i) => {
+          const ly = 215 + i * 44;
+          drawWrappedText(ctx, ln, VIDEO_W / 2, ly, VIDEO_W - 180, 28, 2);
+        });
+
+        // Animated chalk underline sweep
+        const sweepW = (VIDEO_W - 280) * Math.min(1, st.sceneElapsed / 1.4);
+        ctx.strokeStyle = "#4ade80";
+        ctx.lineWidth = 4;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(140, 315);
+        ctx.lineTo(140 + sweepW, 315);
+        ctx.stroke();
+        ctx.restore();
+
+        // Compact given reminders below
+        if (sc.params.length) {
+          ctx.save();
+          ctx.fillStyle = "#94a3b8";
+          ctx.font = "700 13px 'JetBrains Mono', monospace";
+          ctx.textAlign = "center";
+          const summary = sc.params.slice(0, 4).map((x) => `${x.label.split("(")[0].trim()} = ${x.val}`).join("   ·   ");
+          ctx.fillText(summary, VIDEO_W / 2, 385);
+          ctx.restore();
+        }
+      } else if (sc.type === "step") {
+        // Previous steps gently dimmed at top
+        let curY = 138;
+        if (sc.prevSteps.length) {
+          ctx.save();
+          ctx.globalAlpha = 0.42;
+          sc.prevSteps.forEach((ps) => {
+            ctx.fillStyle = "#cbd5e1";
+            ctx.font = "600 13.5px 'JetBrains Mono', monospace";
+            ctx.textAlign = "left";
+            ctx.fillText(`✓ ${ps.lines[0]}`, 44, curY);
+            curY += 26;
+          });
+          ctx.restore();
+          curY += 12;
+        }
+
+        // Active glowing chalk step box
+        ctx.save();
+        const boxH = Math.min(245, 72 + sc.currentLines.length * 52);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.92)";
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.roundRect(40, curY, VIDEO_W - 80, boxH, 16); ctx.fill(); ctx.stroke();
+
+        // Moving highlight bar
+        const hlX = 56 + ((VIDEO_W - 180) * p);
+        const glow = ctx.createRadialGradient(hlX, curY + boxH / 2, 8, hlX, curY + boxH / 2, 120);
+        glow.addColorStop(0, "rgba(253, 224, 71, 0.14)");
+        glow.addColorStop(1, "rgba(253, 224, 71, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(42, curY + 2, VIDEO_W - 84, boxH - 4);
+
+        sc.currentLines.slice(0, 4).forEach((line, i) => {
+          const lineReveal = Math.max(0, Math.min(1, (st.sceneElapsed - i * 0.55) / 0.45));
+          ctx.save();
+          ctx.globalAlpha = 0.2 + 0.8 * lineReveal;
+          ctx.fillStyle = i === sc.currentLines.length - 1 ? "#4ade80" : "#f8fafc";
+          ctx.font = "700 18.5px 'JetBrains Mono', monospace";
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          drawWrappedText(ctx, line, 62, curY + 28 + i * 52, VIDEO_W - 124, 24, 2);
+          ctx.restore();
+        });
+        ctx.restore();
+      } else {
+        // Outro: Boxed green final answers + snapshot
+        ctx.save();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.roundRect(36, 146, 420, 240, 14); ctx.fill();
+        if (sc.snapshotImg && sc.snapshotImg.complete && sc.snapshotImg.naturalWidth > 0) {
+          ctx.save();
+          ctx.beginPath(); ctx.roundRect(42, 152, 408, 228, 10); ctx.clip();
+          ctx.drawImage(sc.snapshotImg, 42, 152, 408, 228);
+          ctx.restore();
+        }
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = "#4ade80";
+        ctx.font = "800 12.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "left";
+        ctx.fillText("✓ BOXED FINAL ANSWERS", 486, 154);
+
+        const resList = sc.results.slice(0, 4);
+        if (resList.length) {
+          resList.forEach((r, idx) => {
+            const ry = 178 + idx * 54;
+            ctx.fillStyle = "rgba(22, 101, 52, 0.35)";
+            ctx.strokeStyle = "#4ade80";
+            ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.roundRect(486, ry, 438, 44, 10); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = "#dcfce7";
+            ctx.font = "600 14px 'Inter', sans-serif";
+            ctx.textBaseline = "middle";
+            ctx.fillText(r.label, 502, ry + 22);
+            ctx.fillStyle = "#4ade80";
+            ctx.font = "800 16px 'JetBrains Mono', monospace";
+            ctx.textAlign = "right";
+            ctx.fillText(r.val, 910, ry + 22);
+            ctx.textAlign = "left";
+          });
+        } else {
+          ctx.fillStyle = "#dcfce7";
+          ctx.font = "700 18px 'Inter', sans-serif";
+          drawWrappedText(ctx, "Great job! Click New Numbers to test yourself with fresh values.", 486, 195, 425, 28, 4);
+        }
+        ctx.restore();
+      }
+
+      // Bottom Teacher Voice Bar (Animated Audio Waveform!)
+      ctx.save();
+      const barY = VIDEO_H - 64;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.roundRect(36, barY, 224, 40, 20); ctx.fill(); ctx.stroke();
+
+      // Teacher avatar circle
+      ctx.fillStyle = accent;
+      ctx.beginPath(); ctx.arc(58, barY + 20, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "800 12px 'Inter', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("T", 58, barY + 21);
+
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "700 12px 'Inter', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(st.muted ? "Captions Mode" : st.playing ? "Tutor Speaking" : "Paused", 80, barY + 20);
+
+      // Animated equalizer bars
+      for (let i = 0; i < 6; i++) {
+        const activeWave = st.playing && !st.muted;
+        const h = activeWave ? 6 + 12 * Math.abs(Math.sin(st.sceneElapsed * 7 + i * 1.1)) : 4;
+        ctx.fillStyle = activeWave ? "#4ade80" : "#64748b";
+        ctx.fillRect(190 + i * 9, barY + 20 - h / 2, 5, h);
+      }
+      ctx.restore();
+    }
+
+    function goToScene(idx, autoSpeak = true) {
+      if (!st.lesson) return;
+      st.sceneIdx = Math.max(0, Math.min(st.lesson.scenes.length - 1, idx));
+      st.sceneElapsed = 0;
+      st.speechFinished = false;
+      updateChrome();
+      drawFrame();
+      if (autoSpeak && st.playing) speakScene(st.lesson.scenes[st.sceneIdx]);
+    }
+
+    function tick(ts) {
+      if (!st.open) return;
+      if (st.lastTs === null) st.lastTs = ts;
+      const dt = Math.min(0.05, (ts - st.lastTs) / 1000);
+      st.lastTs = ts;
+
+      if (st.playing && st.lesson) {
+        st.sceneElapsed += dt;
+        const sc = st.lesson.scenes[st.sceneIdx];
+        const minDur = (sc.estDuration / st.speed);
+        // Advance when BOTH speech ended (or muted) AND minimum visual read time passed — OR safety max timeout!
+        const readyBySpeech = (st.muted || st.speechFinished) && st.sceneElapsed >= Math.min(minDur * 0.72, 2.5);
+        const safetyTimeout = st.sceneElapsed >= minDur * 1.85 + 2.5;
+        if (readyBySpeech || safetyTimeout) {
+          if (st.sceneIdx < st.lesson.scenes.length - 1) {
+            goToScene(st.sceneIdx + 1, true);
+          } else {
+            st.playing = false;
+            stopSpeech();
+          }
+        }
+        updateChrome();
+      }
+
+      drawFrame();
+      st.rafId = requestAnimationFrame(tick);
+    }
+
+    function openVideoForSection(sectionEl) {
+      st.lesson = extractLessonData(sectionEl);
+      st.sceneIdx = 0;
+      st.sceneElapsed = 0;
+      st.playing = true;
+      st.lastTs = null;
+      st.open = true;
+
+      els.codeBadge.textContent = st.lesson.code;
+      els.diffBadge.textContent = st.lesson.diff;
+      els.diffBadge.className = `badge diff-${st.lesson.diff.toLowerCase()}`;
+
+      modal.hidden = false;
+      document.body.style.overflow = "hidden";
+      setupDPI();
+      renderTicks();
+      goToScene(0, true);
+      if (st.rafId) cancelAnimationFrame(st.rafId);
+      st.rafId = requestAnimationFrame(tick);
+    }
+
+    function closeVideo() {
+      st.open = false;
+      st.playing = false;
+      stopSpeech();
+      if (st.rafId) cancelAnimationFrame(st.rafId);
+      st.rafId = null;
+      modal.hidden = true;
+      document.body.style.overflow = "";
+    }
+
+    // Transport bindings
+    els.closeBtn.addEventListener("click", closeVideo);
+    modal.addEventListener("click", (e) => { if (e.target === modal) closeVideo(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && st.open) closeVideo(); });
+
+    els.playBtn.addEventListener("click", () => {
+      if (!st.lesson) return;
+      if (st.playing) {
+        st.playing = false;
+        stopSpeech();
+      } else {
+        if (st.sceneIdx === st.lesson.scenes.length - 1 && st.sceneElapsed >= (st.lesson.scenes[st.sceneIdx].estDuration / st.speed) * 0.7) {
+          st.sceneIdx = 0;
+          st.sceneElapsed = 0;
+        }
+        st.playing = true;
+        speakScene(st.lesson.scenes[st.sceneIdx]);
+      }
+      updateChrome();
+    });
+
+    els.prevBtn.addEventListener("click", () => {
+      goToScene(st.sceneIdx - 1, st.playing);
+    });
+
+    els.nextBtn.addEventListener("click", () => {
+      goToScene(st.sceneIdx + 1, st.playing);
+    });
+
+    els.replayBtn.addEventListener("click", () => {
+      st.playing = true;
+      goToScene(0, true);
+    });
+
+    els.speedSel.addEventListener("change", () => {
+      st.speed = Number(els.speedSel.value) || 1.0;
+      if (st.playing && st.lesson) speakScene(st.lesson.scenes[st.sceneIdx]);
+      updateChrome();
+    });
+
+    els.muteBtn.addEventListener("click", () => {
+      st.muted = !st.muted;
+      if (st.muted) stopSpeech();
+      else if (st.playing && st.lesson) speakScene(st.lesson.scenes[st.sceneIdx]);
+      updateChrome();
+    });
+
+    els.timelineBar.addEventListener("click", (e) => {
+      if (!st.lesson) return;
+      const rect = els.timelineBar.getBoundingClientRect();
+      const frac = Math.max(0, Math.min(0.999, (e.clientX - rect.left) / Math.max(1, rect.width)));
+      const targetTime = frac * st.lesson.totalDur;
+      let targetIdx = 0;
+      st.lesson.scenes.forEach((sc, i) => { if (targetTime >= sc.startTime) targetIdx = i; });
+      goToScene(targetIdx, st.playing);
+    });
+
+    // Inject "▶ Watch Video" button into EVERY lab header-actions across Physics Units 1–8 & Calculus Units 1–10!
+    document.querySelectorAll(".sim-section .header-actions").forEach((actionsBar) => {
+      if (actionsBar.querySelector(".btn-video-walkthrough")) return;
+      const sectionEl = actionsBar.closest(".sim-section");
+      if (!sectionEl) return;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "btn btn-video btn-sm btn-video-walkthrough";
+      btn.title = "Watch a voice-narrated step-by-step video walkthrough for these exact numbers";
+      btn.innerHTML = `<span class="vid-play-dot" aria-hidden="true">▶</span> Watch Video`;
+      btn.addEventListener("click", () => openVideoForSection(sectionEl));
+      actionsBar.prepend(btn);
+    });
+
+    // Expose globally for testing & programmatic launch
+    window.STEM_VIDEO_TUTOR = { openVideoForSection, closeVideo, extractLessonData, mathToSpeech };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initPlayer);
+  } else {
+    initPlayer();
+  }
+})();

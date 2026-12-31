@@ -1540,3 +1540,245 @@ input[type="range"] {
   background: rgba(255, 255, 255, 0.22);
   color: #ffffff;
 }
+
+/* Step-by-Step Voice Video Walkthrough Button & Studio Modal */
+.btn-video {
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #ffffff;
+  border: 1px solid #334155;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.btn-video:hover {
+  background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.24);
+}
+
+.vid-play-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ef4444;
+  color: #ffffff;
+  font-size: 0.62rem;
+  padding-left: 1px;
+  flex-shrink: 0;
+}
+
+.video-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(2, 6, 23, 0.78);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.video-modal-backdrop[hidden] {
+  display: none;
+}
+
+.video-modal-card {
+  width: 100%;
+  max-width: 920px;
+  background: #0b1220;
+  border: 1px solid #1e293b;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  color: #f8fafc;
+}
+
+.video-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1.1rem;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+}
+
+.video-modal-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.video-live-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.25);
+}
+
+.video-modal-brand {
+  font-weight: 800;
+  font-size: 0.92rem;
+  letter-spacing: -0.01em;
+}
+
+.video-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #e2e8f0;
+  font-size: 1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.video-close-btn:hover {
+  background: #334155;
+  color: #ffffff;
+}
+
+.video-stage-wrap {
+  position: relative;
+  background: #0b1220;
+}
+
+#vidCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.video-captions {
+  background: rgba(2, 6, 23, 0.92);
+  border-top: 1px solid #1e293b;
+  color: #f1f5f9;
+  font-size: 0.92rem;
+  line-height: 1.45;
+  padding: 0.65rem 1.1rem;
+  min-height: 2.9rem;
+  text-align: center;
+  font-weight: 500;
+}
+
+.video-timeline-wrap {
+  padding: 0.65rem 1.1rem 0.25rem;
+  background: #0f172a;
+}
+
+.video-timeline-bar {
+  position: relative;
+  height: 8px;
+  background: #1e293b;
+  border-radius: 999px;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.video-timeline-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3b82f6, #fb923c);
+  border-radius: 999px;
+  transition: width 0.12s linear;
+}
+
+.video-timeline-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.video-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.video-time-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 0.35rem;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  color: #94a3b8;
+}
+
+.video-controls-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.7rem 1.1rem 0.9rem;
+  background: #0f172a;
+}
+
+.video-transport,
+.video-audio-opts {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.vid-btn {
+  border: 1px solid #334155;
+  background: #1e293b;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.42rem 0.78rem;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.vid-btn:hover {
+  background: #334155;
+}
+
+.vid-btn-primary {
+  background: #2563eb;
+  border-color: #3b82f6;
+}
+
+.vid-btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.vid-speed-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  font-weight: 600;
+}
+
+.vid-speed-wrap select {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 0.3rem 0.45rem;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
