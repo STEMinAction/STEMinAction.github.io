@@ -5,14 +5,10 @@
 (() => {
   const STORAGE_KEY = "steminaction_study_planner_v1";
 
-  // High-contrast subject color palette
+  // High-contrast subject color palette (AP Physics 1 & AP Calculus + user custom subjects)
   const DEFAULT_SUBJECTS = [
     { id: "physics", name: "AP Physics 1", emoji: "⚛️", color: "#2563eb", bg: "#eff6ff", border: "#93c5fd", text: "#1e40af" },
     { id: "calculus", name: "AP Calculus", emoji: "∫", color: "#ea580c", bg: "#fff7ed", border: "#fdba74", text: "#9a3412" },
-    { id: "cs", name: "AP Comp Sci", emoji: "💻", color: "#7c3aed", bg: "#f5f3ff", border: "#c4b5fd", text: "#5b21b6" },
-    { id: "math", name: "Math / Precalc", emoji: "📐", color: "#db2777", bg: "#fdf2f8", border: "#f9a8d4", text: "#9d174d" },
-    { id: "humanities", name: "English / History", emoji: "📚", color: "#d97706", bg: "#fffbeb", border: "#fcd34d", text: "#92400e" },
-    { id: "other", name: "Other / Exam Prep", emoji: "🎯", color: "#475569", bg: "#f1f5f9", border: "#cbd5e1", text: "#334155" },
   ];
 
   const CUSTOM_SWATCHES = [
@@ -181,26 +177,6 @@
         keywords: ["series", "taylor", "maclaurin", "convergence", "divergence", "ratio test", "lagrange", "alternating", "power series", "radius"],
       },
     ],
-    cs: [
-      { num: 1, title: "Primitive Types & Objects", learn: "Variables, casting, String methods, wrapper classes & Math class", drill: "Tracing expressions & String manipulation drills", keywords: ["primitive", "string", "object", "variable", "java", "python"] },
-      { num: 2, title: "Boolean Logic & Iteration", learn: "De Morgan's laws, nested loops, loop invariants & edge-case tracing", drill: "Boolean simplification & loop trace problems", keywords: ["boolean", "loop", "iteration", "if", "de morgan", "while", "for"] },
-      { num: 3, title: "Classes, Methods & Scope", learn: "Constructors, encapsulation, static vs instance fields & parameter passing", drill: "Writing classes & method implementation drills", keywords: ["class", "method", "constructor", "oop", "static", "encapsulation"] },
-      { num: 4, title: "Arrays, ArrayLists & 2D Grids", learn: "Traversals, insertion/deletion pitfalls, row-major vs column-major 2D loops", drill: "ArrayList removal & 2D array coding practice", keywords: ["array", "arraylist", "2d", "list", "grid", "matrix"] },
-      { num: 5, title: "Inheritance & Polymorphism", learn: "Superclasses, method overriding, dynamic binding & Object methods", drill: "Polymorphism dispatch & hierarchy trace drills", keywords: ["inheritance", "polymorphism", "super", "override", "subclass"] },
-      { num: 6, title: "Recursion, Searching & Sorting", learn: "Base cases, recursive call stacks, binary search, selection/insertion/merge sort", drill: "Recursion tracing & sorting complexity drills", keywords: ["recursion", "recursive", "sort", "binary search", "merge sort", "algorithm"] },
-    ],
-    math: [
-      { num: 1, title: "Functions, Transformations & Inverses", learn: "Domain/range, composition, symmetry & inverse functions", drill: "Function transformation & inverse drills", keywords: ["function", "inverse", "domain", "precalc", "algebra"] },
-      { num: 2, title: "Polynomial & Rational Functions", learn: "End behavior, zeros, multiplicity, asymptotes & holes", drill: "Rational graphing & polynomial factoring drills", keywords: ["polynomial", "rational", "asymptote", "factor", "quadratic"] },
-      { num: 3, title: "Exponentials & Logarithms", learn: "Log laws, growth/decay models & solving exponential/log equations", drill: "Logarithmic equation & modeling drills", keywords: ["log", "logarithm", "exponential"] },
-      { num: 4, title: "Trigonometry & Identities", learn: "Unit circle, trig graphs, inverse trig, identities & Law of Sines/Cosines", drill: "Unit circle speed drills & trig identity proofs", keywords: ["trig", "trigonometry", "unit circle", "sine", "cosine", "identity"] },
-      { num: 5, title: "Vectors, Polar & Conics", learn: "Vector components, dot product, polar graphs & conic sections", drill: "Vector & polar coordinate practice set", keywords: ["conic", "ellipse", "hyperbola", "parabola", "matrix", "geometry", "sat", "act"] },
-    ],
-    humanities: [
-      { num: 1, title: "Core Reading & Source Breakdown", learn: "Active reading, timeline mapping & annotating primary sources / key themes", drill: "Key terms & thematic outline synthesis", keywords: ["history", "apush", "euro", "world", "gov", "english", "ap lang", "ap lit", "reading", "book", "novel"] },
-      { num: 2, title: "Thesis, Claims & Evidence Bank", learn: "Build arguable thesis statements & organize specific historical/textual evidence", drill: "Evidence matching & short-answer drills", keywords: ["essay", "thesis", "dbq", "leq", "saq", "rhetoric", "writing", "paper"] },
-      { num: 3, title: "Timed Practice & Revision", learn: "Practice full timed responses, line-of-reasoning check & rubric self-scoring", drill: "Polish weak paragraphs & review high-yield themes", keywords: ["review", "rubric", "draft", "outline", "vocab"] },
-    ],
   };
 
   // --- Safe Local Date Utilities (never shift by UTC offset!) ---
@@ -289,21 +265,24 @@
   }
 
   // --- Smart AI Study Plan Generator Engine ---
-  function detectSubjects(text, overrideId) {
+  function detectSubjects(text, overrideId, allSubjects = DEFAULT_SUBJECTS) {
     if (overrideId && overrideId !== "auto") return [overrideId];
     const t = text.toLowerCase();
     const found = [];
     const checks = [
       { id: "physics", re: /\b(phys|physics|kinematic|projectile|dynamics|newton|force|friction|pulley|atwood|circular|gravitation|momentum|impulse|collision|torque|rotational|inertia|angular|oscillation|shm|pendulum|fluid|buoyancy|bernoulli|work[\s-]energy)\b/i },
       { id: "calculus", re: /\b(calc|calculus|ab|bc|limit|continuity|ivt|deriv|differentiation|chain rule|implicit|related rate|l'?hopital|mvt|concavity|optimization|integral|integration|riemann|ftc|u-sub|diffeq|differential eq|slope field|euler|washer|cross[\s-]section|parametric|polar|taylor|maclaurin|series|lagrange|convergence)\b/i },
-      { id: "cs", re: /\b(cs|comp sci|computer science|apcsa|apcsp|java|python|coding|program|array|arraylist|recursion|polymorphism|inheritance|algorithm|sorting|loop)\b/i },
-      { id: "math", re: /\b(precalc|algebra|geometry|trig|trigonometry|sat math|act math|logarithm|polynomial|conic|matrix|matrices|statistics|stats)\b/i },
-      { id: "humanities", re: /\b(history|apush|euro|world|gov|government|english|ap lang|ap lit|essay|dbq|leq|saq|reading|novel|literature|vocab|spanish|french|psych|psychology|econ|economics)\b/i },
     ];
     for (const c of checks) {
       if (c.re.test(t)) found.push(c.id);
     }
-    return found.length ? found : ["other"];
+    // Also detect any user-created custom subjects by name
+    allSubjects.forEach((s) => {
+      if (s.id !== "physics" && s.id !== "calculus" && s.name && t.includes(s.name.toLowerCase())) {
+        found.push(s.id);
+      }
+    });
+    return found.length ? found : ["physics"];
   }
 
   function extractUnitNumbers(text, maxUnit) {
@@ -466,7 +445,7 @@
     const baseDur = durationMap[pace] || 45;
     const maxPerDay = pace === "intensive" ? 3 : pace === "balanced" ? 2 : 1;
 
-    const subjectIds = detectSubjects(goalText, opts.subjectOverride);
+    const subjectIds = detectSubjects(goalText, opts.subjectOverride, allSubjects);
     const multi = subjectIds.length > 1;
 
     // Build interleaved learning units across all detected subjects
@@ -1168,7 +1147,7 @@
 
       const customSubFormHTML = ui.showCustomSubjectForm ? `
         <form class="sp-custom-sub-bar" id="spCustomSubForm">
-          <input type="text" id="spCustomSubName" required maxlength="28" placeholder="Subject name (e.g., AP Stats, Spanish)..." />
+          <input type="text" id="spCustomSubName" required maxlength="28" placeholder="Add your own subject name..." />
           <div class="sp-swatch-row">
             ${CUSTOM_SWATCHES.map((sw, i) => `
               <button type="button" class="sp-swatch-btn ${ui.customSwatchIdx === i ? "active" : ""}" data-swatch-idx="${i}" title="${sw.name}" style="background:${sw.color};"></button>`).join("")}

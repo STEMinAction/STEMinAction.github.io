@@ -2521,7 +2521,7 @@ input[type="range"] {
 }
 
 .sp-legend-dot.all {
-  background: conic-gradient(#2563eb, #ea580c, #059669, #7c3aed, #db2777, #2563eb);
+  background: conic-gradient(#2563eb 0deg 180deg, #ea580c 180deg 360deg);
 }
 
 .sp-legend-count {
