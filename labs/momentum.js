@@ -47,6 +47,7 @@
         { code: "MOM-C-01", name: "Perfectly Inelastic Carts" },
         { code: "MOM-C-02", name: "Spring Recoil Explosion" },
         { code: "MOM-C-03", name: "Center-of-Mass Velocity" },
+        { code: "MOM-C-04", name: "Open Cart + Falling Sand" },
       ],
     },
     elastic: {
@@ -61,6 +62,7 @@
       problems: [
         { code: "MOM-F-01", name: "AP FRQ: Ballistic Pendulum" },
         { code: "MOM-F-02", name: "2D Glancing Collision" },
+        { code: "MOM-F-03", name: "Block + Movable Wedge" },
       ],
     },
   };
@@ -536,6 +538,100 @@
       };
     }
 
+    if (code === "MOM-C-04") {
+      const p = custom || { mCart: 6, v0: 8, mSand: 2 };
+      const vf = (p.mCart * p.v0) / (p.mCart + p.mSand);
+      const ke0 = 0.5 * p.mCart * p.v0 * p.v0;
+      const kef = 0.5 * (p.mCart + p.mSand) * vf * vf;
+      return {
+        code,
+        title: "AP QQT Classic — Sand Dropped Vertically into Rolling Cart",
+        params: p,
+        totalTime: 3.0,
+        sliders: [
+          { key: "mCart", label: "Cart Mass (M)", unit: "kg", min: 2, max: 15, step: 0.5 },
+          { key: "v0", label: "Initial Speed (v₀)", unit: "m/s", min: 2, max: 16, step: 0.5 },
+          { key: "mSand", label: "Sand Dropped (Δm)", unit: "kg", min: 0.5, max: 10, step: 0.5 },
+        ],
+        promptHTML: `<p><strong>AP Paragraph Argument Favorite:</strong> A <strong>${p.mCart} kg</strong> open cart glides frictionlessly at <strong>${p.v0} m/s</strong> when <strong>${p.mSand} kg</strong> of sand drops straight down into it (zero horizontal velocity).</p>
+          <p class="prompt-question"><strong>Find:</strong> the cart&rsquo;s new speed <strong>v<sub>f</sub></strong> and explain why horizontal momentum is conserved while kinetic energy decreases.</p>`,
+        quiz: {
+          promptHTML: `When rain or sand falls vertically into a frictionless rolling cart, what happens to the cart-plus-sand system&rsquo;s <strong>horizontal momentum pₓ</strong> and <strong>kinetic energy KE</strong>?`,
+          options: [
+            { label: "pₓ stays constant; KE decreases (inelastic capture)", correct: true },
+            { label: "Both pₓ and KE stay constant", correct: false },
+            { label: "pₓ increases; KE stays constant", correct: false },
+            { label: "Both pₓ and KE decrease", correct: false },
+          ],
+          correctMsg: `Spot on! Zero external horizontal force keeps pₓ = Mv₀ constant, so v_f = ${vf.toFixed(2)} m/s, while internal friction accelerates the sand horizontally and dissipates ${(ke0 - kef).toFixed(1)} J as heat!`,
+          wrongMsg: "Vertical gravity is perpendicular to horizontal motion, so horizontal momentum pₓ is conserved — but catching the sand is perfectly inelastic, so KE drops!",
+        },
+        solHTML: `<p class="mono-block">
+          1. Horizontal momentum conserved: M·v₀ = (M + Δm)·v<sub>f</sub><br />
+          v<sub>f</sub> = (${p.mCart} × ${p.v0}) / (${p.mCart} + ${p.mSand}) = <strong>${vf.toFixed(2)} m/s</strong><br />
+          2. KE lost to internal friction: ΔKE = ${ke0.toFixed(1)} − ${kef.toFixed(1)} = <strong>${(ke0 - kef).toFixed(1)} J</strong>
+        </p>`,
+        telemetry: (prog) => {
+          const hit = prog >= 0.42;
+          return [
+            { label: "Speed v", val: `${(hit ? vf : p.v0).toFixed(2)} m/s` },
+            { label: "System p_x", val: `${(p.mCart * p.v0).toFixed(1)} kg·m/s` },
+            { label: "KE Lost", val: `${(hit ? ke0 - kef : 0).toFixed(1)} J` },
+          ];
+        },
+        preds: [
+          { label: "Final Speed v_f", val: `${vf.toFixed(2)} m/s` },
+          { label: "KE Dissipated", val: `${(ke0 - kef).toFixed(1)} J` },
+        ],
+        eq: `M·v₀ = (M + Δm)·v_f → v_f = ${vf.toFixed(2)} m/s`,
+      };
+    }
+
+    if (code === "MOM-F-03") {
+      const p = custom || { m: 2, M: 6, h: 3.0 };
+      const vWedge = Math.sqrt((2 * G * p.h * p.m * p.m) / (p.M * (p.m + p.M)));
+      const vBlock = (p.M / p.m) * vWedge;
+      return {
+        code,
+        title: "AP Hard Synthesis — Block Sliding Down a Movable Frictionless Wedge",
+        params: p,
+        totalTime: 2.8,
+        sliders: [
+          { key: "m", label: "Block Mass (m)", unit: "kg", min: 1, max: 8, step: 0.5 },
+          { key: "M", label: "Wedge Mass (M)", unit: "kg", min: 2, max: 16, step: 1 },
+          { key: "h", label: "Drop Height (h)", unit: "m", min: 1, max: 6, step: 0.5 },
+        ],
+        promptHTML: `<p>A <strong>${p.m} kg</strong> block starts from rest at height <strong>h = ${p.h} m</strong> atop a <strong>${p.M} kg</strong> curved ramp that rests on a <strong>frictionless ice floor</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> the horizontal exit speed of the block <strong>v</strong> and recoil speed of the wedge <strong>V</strong> (momentum + energy together!).</p>`,
+        quiz: {
+          promptHTML: `Compared to a bolted-down ramp, when the ramp is <strong>free to recoil</strong> on frictionless ice, how does the block&rsquo;s exit speed compare?`,
+          options: [
+            { label: "Smaller — the block shares mgh with the recoiling wedge", correct: true },
+            { label: "Identical — v = √(2gh) always", correct: false },
+            { label: "Larger — the wedge pushes it forward", correct: false },
+            { label: "Zero — momentum cancels out", correct: false },
+          ],
+          correctMsg: `Yes! Total p_x = 0 forces the wedge to recoil at V = ${vWedge.toFixed(2)} m/s, taking part of mgh so the block exits at ${vBlock.toFixed(2)} m/s (less than √(2gh) = ${Math.sqrt(2 * G * p.h).toFixed(2)} m/s)!`,
+          wrongMsg: "Both objects gain kinetic energy from the same mgh, so the block exits slower than √(2gh)!",
+        },
+        solHTML: `<p class="mono-block">
+          1. Horizontal momentum: 0 = m·v − M·V → v = (M/m)·V<br />
+          2. Energy: mgh = ½m·v² + ½M·V² = ½M(1 + M/m)·V²<br />
+          3. Wedge recoil <strong>V = ${vWedge.toFixed(2)} m/s</strong> · Block exit <strong>v = ${vBlock.toFixed(2)} m/s</strong>
+        </p>`,
+        telemetry: (prog) => [
+          { label: "Block v", val: `${(prog * vBlock).toFixed(2)} m/s` },
+          { label: "Wedge Recoil V", val: `${(prog * vWedge).toFixed(2)} m/s` },
+          { label: "Total p_x", val: "0.0 kg·m/s" },
+        ],
+        preds: [
+          { label: "Block Exit v", val: `${vBlock.toFixed(2)} m/s` },
+          { label: "Wedge Recoil V", val: `${vWedge.toFixed(2)} m/s` },
+        ],
+        eq: `m·v = M·V · mgh = ½mv² + ½MV²`,
+      };
+    }
+
     // MOM-F-02: 2D Glancing Collision
     const p = custom || { m1: 2, v1: 10, m2: 2, v2: 6 };
     const px = p.m1 * p.v1;
@@ -642,8 +738,12 @@
       };
       range.addEventListener("input", () => { num.value = range.value; apply(Number(range.value)); });
       num.addEventListener("change", () => {
-        const v = Number(num.value);
-        if (Number.isFinite(v)) { range.value = Math.max(s.min, Math.min(s.max, v)); apply(v); }
+        const raw = Number(num.value);
+        if (!Number.isFinite(raw)) { num.value = def.params[s.key]; return; }
+        const v = window.stemSafeNum ? window.stemSafeNum(raw, s) : raw;
+        num.value = v;
+        range.value = Math.max(s.min, Math.min(s.max, v));
+        apply(v);
       });
 
       group.append(row, range);
@@ -652,28 +752,34 @@
   }
 
   function updateTextAndQuiz() {
+    const clean = window.stemCleanMathHTML || ((x) => x);
     els.codeBadge.textContent = def.code;
     els.secBadge.textContent = SECTIONS[state.section].label;
     els.title.textContent = def.title;
-    els.prompt.innerHTML = def.promptHTML;
-    els.solBody.innerHTML = def.solHTML;
+    els.prompt.innerHTML = clean(def.promptHTML);
+    els.solBody.innerHTML = clean(def.solHTML);
     els.solDetails.open = false;
-    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${pr.label}</span><span class="pred-val">${pr.val}</span></div>`).join("");
-    els.eqBox.innerHTML = `<div class="eq-line">${def.eq}</div>`;
+    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${clean(pr.label)}</span><span class="pred-val">${clean(pr.val)}</span></div>`).join("");
+    els.eqBox.innerHTML = `<div class="eq-line">${clean(def.eq)}</div>`;
 
-    els.quizPrompt.innerHTML = def.quiz.promptHTML;
+    els.quizPrompt.innerHTML = clean(def.quiz.promptHTML);
     els.quizOpts.innerHTML = "";
     els.quizFb.textContent = "";
     els.quizFb.className = "quiz-feedback";
-    def.quiz.options.forEach((opt) => {
+    const opts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+    opts.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-option";
-      btn.textContent = opt.label;
+      btn.textContent = clean(opt.label);
+      if (opt.correct) btn.dataset.isCorrect = "true";
       btn.addEventListener("click", () => {
-        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; });
+        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.isCorrect === "true") b.classList.add("correct");
+        });
         btn.classList.add(opt.correct ? "correct" : "wrong");
-        els.quizFb.textContent = opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg;
+        els.quizFb.textContent = clean(opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg);
         els.quizFb.className = `quiz-feedback ${opt.correct ? "ok" : "err"}`;
       });
       els.quizOpts.appendChild(btn);
@@ -895,6 +1001,44 @@
       return;
     }
 
+    if (state.code === "MOM-C-04") {
+      const hitT = 0.42;
+      const vf = (p.mCart * p.v0) / (p.mCart + p.mSand);
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(40, 310, 820, 14);
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath(); ctx.moveTo(355, 45); ctx.lineTo(435, 45); ctx.lineTo(410, 115); ctx.lineTo(380, 115); ctx.closePath(); ctx.fill();
+      const cx = prog < hitT ? 140 + (prog / hitT) * 255 : 395 + ((prog - hitT) / (1 - hitT)) * 280 * (vf / Math.max(1, p.v0));
+      if (prog < hitT) {
+        const sy = 120 + (prog / hitT) * 125;
+        ctx.fillStyle = "#d97706";
+        ctx.beginPath(); ctx.arc(395, sy, 14, 0, Math.PI * 2); ctx.fill();
+        drawPill(`Sand Δm=${p.mSand}kg (v_x=0)`, 520, sy, "#b45309");
+      }
+      drawCart(cx - 55, 250, 110, 56, "#2563eb", `Cart ${p.mCart}kg`, prog >= hitT ? `+ ${p.mSand}kg sand` : `${p.v0} m/s`);
+      if (prog >= hitT) {
+        ctx.fillStyle = "#f59e0b";
+        ctx.beginPath(); ctx.arc(cx, 254, 16, Math.PI, 0); ctx.fill();
+      }
+      drawPill(`p_x = ${(p.mCart * p.v0).toFixed(1)} kg·m/s CONSTANT · v_f = ${vf.toFixed(2)} m/s`, 450, 34, "#1d4ed8");
+      return;
+    }
+
+    if (state.code === "MOM-F-03") {
+      const vWedge = Math.sqrt((2 * G * p.h * p.m * p.m) / (p.M * (p.m + p.M)));
+      const vBlock = (p.M / p.m) * vWedge;
+      ctx.fillStyle = "#e0f2fe"; ctx.fillRect(40, 315, 820, 14);
+      const wx = 410 - prog * 130 * (vWedge / Math.max(1, vBlock + vWedge)) * 2.2;
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath(); ctx.moveTo(wx - 90, 315); ctx.lineTo(wx - 90, 165); ctx.quadraticCurveTo(wx - 50, 315, wx + 90, 315); ctx.closePath(); ctx.fill();
+      const bx = prog < 0.65 ? (wx - 80) + (prog / 0.65) * 165 : (wx + 85) + ((prog - 0.65) / 0.35) * 210;
+      const by = prog < 0.65 ? 165 + Math.pow(prog / 0.65, 0.7) * 136 : 301;
+      ctx.fillStyle = "#ea580c"; ctx.fillRect(bx - 16, by - 26, 32, 26);
+      drawPill(`Wedge M=${p.M}kg ← V=${vWedge.toFixed(2)} m/s`, wx - 20, 354, "#334155");
+      drawPill(`Block m=${p.m}kg → v=${vBlock.toFixed(2)} m/s`, Math.min(770, bx), by - 46, "#c2410c");
+      drawPill("Frictionless Ice: Total p_x = 0 at ALL times!", 450, 36, "#0369a1");
+      return;
+    }
+
     // MOM-F-02: 2D Glancing Collision
     const cx = 420, cy = 225;
     const hitT = 0.45;
@@ -976,6 +1120,10 @@
       c = { m1: pickD([2, 4], [1, 2, 3, 5], [1.5, 2.4, 3.6, 4.8], p.m1), v1: pickD([6, 8, 10], [6, 8, 10, 14], [7.5, 10.8, 13.6, 15.4], p.v1), m2: pickD([2, 4], [2, 3, 4, 6], [2.5, 4.4, 6.8, 9.2], p.m2), v2: pickD([0], [-2, 0, 2], [-5.5, -2.8, 1.6, 3.4], p.v2) };
     } else if (state.code === "MOM-F-01") {
       c = { m: pickD([0.05, 0.1], [0.04, 0.05, 0.08, 0.15], [0.03, 0.06, 0.12, 0.18], p.m), M: pickD([0.95, 1.9, 2.9], [1.2, 1.95, 2.5, 3.5], [1.45, 2.35, 3.25, 4.4], p.M), v0: pickD([60, 100, 120], [80, 100, 120, 160], [95, 135, 165, 195], p.v0) };
+    } else if (state.code === "MOM-C-04") {
+      c = { mCart: pickD([4, 6, 8], [4, 6, 8, 10], [4.5, 6.8, 9.2, 12.5], p.mCart), v0: pickD([6, 8, 10], [6, 8, 10, 12], [7.4, 9.6, 12.8, 15.2], p.v0), mSand: pickD([2, 4], [1.5, 2, 3, 4], [1.8, 3.2, 4.6, 6.5], p.mSand) };
+    } else if (state.code === "MOM-F-03") {
+      c = { m: pickD([2, 3], [1.5, 2, 3, 4], [1.8, 2.6, 4.2, 5.5], p.m), M: pickD([4, 6, 8], [4, 6, 8, 10], [5, 7.5, 10.5, 13], p.M), h: pickD([2, 4], [2, 3, 4, 5], [2.4, 3.6, 4.8, 5.6], p.h) };
     } else {
       c = { m1: pickD([2, 4], [2, 3, 4, 6], [2.5, 3.6, 5.4, 7.2], p.m1), v1: pickD([6, 8, 10], [6, 8, 10, 12], [7.4, 9.8, 12.6, 15.2], p.v1), m2: pickD([2, 4], [2, 3, 5, 6], [2.8, 4.2, 6.4, 8.2], p.m2), v2: pickD([6, 8], [4, 6, 8, 10], [5.2, 7.8, 10.4, 13.6], p.v2) };
     }

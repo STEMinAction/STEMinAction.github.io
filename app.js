@@ -1845,11 +1845,12 @@
       altActions.hidden = true;
     }
 
-    // Render Quick Check quiz
+    // Render Quick Check quiz (shuffled so correct answer isn't stuck in one slot!)
     quizPrompt.innerHTML = prob.quiz.promptHTML;
     quizFeedback.textContent = "";
     quizOptions.innerHTML = "";
-    prob.quiz.options.forEach((opt) => {
+    const shuffledOpts = window.stemShuffle ? window.stemShuffle(prob.quiz.options) : prob.quiz.options;
+    shuffledOpts.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-btn";

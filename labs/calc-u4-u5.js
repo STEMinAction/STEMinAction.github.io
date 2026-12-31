@@ -836,6 +836,57 @@
             },
             randomize: (p) => ({ zeroX: pickD([1, 2], [1, 1.5, 2, 2.5], [0.5, 1.5, 2.5, 3], p.zeroX), peakX: pickD([4, 5], [3.5, 4, 5], [3.5, 4.5, 5.5], p.peakX) }),
           },
+          {
+            code: "C5-S-05",
+            name: "Connecting f, f' & f'' Signs (AP Table FRQ)",
+            build(custom) {
+              const p = custom || { r1: 1, r2: 3 };
+              // f'(x) = (x - r1)(x - r2) -> f''(x) = 2x - (r1 + r2)
+              const infX = 0.5 * (p.r1 + p.r2);
+              const f = (x) => (x ** 3) / 3 - infX * x * x + p.r1 * p.r2 * x;
+              const fp = (x) => (x - p.r1) * (x - p.r2);
+              const fpp = (x) => 2 * x - (p.r1 + p.r2);
+              return {
+                title: "AP Table & Graph Synthesis — Reading f, f', and f'' Together",
+                params: p,
+                sliders: [
+                  { key: "r1", label: "Local Max (r₁)", unit: "", min: 0, max: 2, step: 0.5 },
+                  { key: "r2", label: "Local Min (r₂)", unit: "", min: 2.5, max: 4.5, step: 0.5 },
+                ],
+                promptHTML: `<p>Given <strong>f'(x) = (x − ${p.r1})(x − ${p.r2})</strong>, determine on which interval <strong>f</strong> is BOTH <strong>decreasing AND concave up</strong>!</p>`,
+                quiz: {
+                  promptHTML: `On which open interval is the original function <strong>f(x)</strong> BOTH <strong>decreasing (f' &lt; 0)</strong> and <strong>concave up (f'' &gt; 0)</strong>?`,
+                  options: [
+                    { label: `(${infX.toFixed(1)}, ${p.r2}) — where f' is negative AND increasing`, correct: true },
+                    { label: `(${p.r1}, ${infX.toFixed(1)}) — where f' is negative and decreasing`, correct: false },
+                    { label: `(${p.r2}, ∞) — where f' is positive and increasing`, correct: false },
+                    { label: `(−∞, ${p.r1}) — where f' is positive and decreasing`, correct: false },
+                  ],
+                  correctMsg: `Yes! f decreasing means f' < 0 (between ${p.r1} and ${p.r2}); f concave up means f'' > 0 (x > ${infX.toFixed(1)}). Their overlap is (${infX.toFixed(1)}, ${p.r2})!`,
+                  wrongMsg: "Check BOTH signs simultaneously: f decreases where f' < 0, and f is concave up where f'' > 0 (i.e., where f' is INCREASING)!",
+                },
+                solHTML: `<p class="mono-block">1. f'(x) &lt; 0 on (${p.r1}, ${p.r2}) → f is decreasing<br />2. f''(x) = 2x − ${(p.r1 + p.r2).toFixed(1)} &gt; 0 for x &gt; ${infX.toFixed(1)} → f is concave up<br />3. Overlap (Decreasing + Concave Up): <strong>(${infX.toFixed(1)}, ${p.r2})</strong></p>`,
+                telemetry: (prog) => {
+                  const x = -0.5 + prog * 5.5;
+                  return [{ label: "x", val: x.toFixed(2) }, { label: "f'(x)", val: `${fp(x) >= 0 ? "+" : "−"} (${fp(x).toFixed(1)})` }, { label: "f''(x)", val: `${fpp(x) >= 0 ? "+ (CU)" : "− (CD)"}` }];
+                },
+                preds: [{ label: "Inflection x", val: infX.toFixed(1) }, { label: "Decr + Conc Up", val: `(${infX.toFixed(1)}, ${p.r2})` }],
+                eq: `f' < 0 and f'' > 0 on (${infX.toFixed(1)}, ${p.r2})`,
+                draw(g, prog) {
+                  g.clear();
+                  const pl = g.makePlane(-0.5, 5, -4, 6);
+                  pl.shade(fp, infX, p.r2, "rgba(22,163,74,0.22)");
+                  pl.plot(f, "#2563eb", 3);
+                  pl.plot(fp, "#ea580c", 2.2, [6, 4]);
+                  pl.dot(infX, f(infX), "#16a34a", 7);
+                  const x = -0.5 + prog * 5.5;
+                  pl.dot(x, f(x), "#2563eb", 6);
+                  g.pill(`Blue: f(x) · Orange dashed: f'(x) · Green shade: Decr & Concave Up (${infX.toFixed(1)}, ${p.r2})`, 450, 22, "#047857");
+                },
+              };
+            },
+            randomize: (p) => ({ r1: pickD([0, 1], [0.5, 1, 1.5], [0, 1, 1.5, 2], p.r1), r2: pickD([3, 4], [2.5, 3, 4], [3, 3.5, 4.5], p.r2) }),
+          },
         ],
       },
       {

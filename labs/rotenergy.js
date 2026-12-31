@@ -39,6 +39,7 @@
         { code: "ANG-R-01", name: "Ramp Race (Hoop vs. Disk vs. Sphere)" },
         { code: "ANG-R-02", name: "Rolling Up a Ramp (Energy)" },
         { code: "ANG-R-03", name: "Rolling vs. Frictionless Slide" },
+        { code: "ANG-R-04", name: "Rolling Loop-the-Loop (2.7R)" },
       ],
     },
     angmom: {
@@ -47,6 +48,7 @@
         { code: "ANG-L-01", name: "Skater Spin-Up (I₁ω₁ = I₂ω₂)" },
         { code: "ANG-L-02", name: "AP FRQ: Clay on Spinning Disk" },
         { code: "ANG-L-03", name: "Dart Hits Pivoted Rod (mvr)" },
+        { code: "ANG-L-04", name: "Bug Walks Out on Turntable" },
       ],
     },
     orbits: {
@@ -416,6 +418,107 @@
       };
     }
 
+    if (code === "ANG-R-04") {
+      const p = custom || { R: 2.0, c: 0.4 };
+      const hSlide = 2.5 * p.R;
+      const hRoll = (2 + 0.5 * (1 + p.c)) * p.R;
+      const vTopMin = Math.sqrt(G * p.R);
+      return {
+        code,
+        title: "AP QQT Classic — Rolling Ball Loop-the-Loop (2.7R vs. 2.5R)",
+        params: p,
+        totalTime: 3.0,
+        sliders: [
+          { key: "R", label: "Loop Radius (R)", unit: "m", min: 1.0, max: 6.0, step: 0.5 },
+          { key: "c", label: "Shape Factor (c = I/mR²)", unit: "", min: 0.4, max: 1.0, step: 0.1 },
+        ],
+        promptHTML: `<p>A rolling object (<strong>I = ${p.c.toFixed(1)} mR²</strong>) rolls without slipping from rest into a vertical circular loop of radius <strong>R = ${p.R} m</strong>.</p>
+          <p class="prompt-question"><strong>Compare:</strong> the minimum release height <strong>h<sub>min</sub></strong> needed to clear the top without falling off, versus a frictionless sliding block (<strong>2.5R</strong>)!</p>`,
+        quiz: {
+          promptHTML: `Why must a <strong>rolling solid sphere</strong> start HIGHER (<strong>2.7R</strong>) than a frictionless sliding block (<strong>2.5R</strong>) to complete the same loop?`,
+          options: [
+            { label: "Some mgh goes into rotational kinetic energy ½Iω², leaving less for ½mv²", correct: true },
+            { label: "Rolling friction dissipates 20% of the energy as heat", correct: false },
+            { label: "A sphere needs a higher minimum speed at the top than √(gR)", correct: false },
+            { label: "It actually starts LOWER because rotation helps push it around", correct: false },
+          ],
+          correctMsg: `Spot on! Both need v_top = √(gR), so mgh = mg(2R) + ½(1+c)m(gR) → h_min = (2.5 + 0.5c)R = ${hRoll.toFixed(2)} m vs. ${hSlide.toFixed(2)} m!`,
+          wrongMsg: "Static friction does ZERO work during pure rolling! The extra height is purely needed to fund rotational kinetic energy ½Iω².",
+        },
+        solHTML: `<p class="mono-block">
+          1. Minimum top speed (F<sub>N</sub> = 0): v<sub>top</sub>² = gR → v<sub>top</sub> = <strong>${vTopMin.toFixed(2)} m/s</strong><br />
+          2. Energy: mgh<sub>min</sub> = mg(2R) + ½(1 + c)m·v<sub>top</sub>² = (2.5 + 0.5c)mgR<br />
+          3. Rolling <strong>h<sub>min</sub> = ${(2.5 + 0.5 * p.c).toFixed(2)}R = ${hRoll.toFixed(2)} m</strong> (vs. sliding 2.5R = ${hSlide.toFixed(2)} m)
+        </p>`,
+        telemetry: () => [
+          { label: "Rolling h_min", val: `${hRoll.toFixed(2)} m` },
+          { label: "Sliding 2.5R", val: `${hSlide.toFixed(2)} m` },
+          { label: "Min Top Speed", val: `${vTopMin.toFixed(2)} m/s` },
+        ],
+        preds: [
+          { label: "Rolling h_min", val: `${hRoll.toFixed(2)} m` },
+          { label: "Height Ratio", val: `${(2.5 + 0.5 * p.c).toFixed(2)}R` },
+        ],
+        eq: `h_min = (2.5 + 0.5c)R = ${hRoll.toFixed(2)} m (2.7R for sphere!)`,
+      };
+    }
+
+    if (code === "ANG-L-04") {
+      const p = custom || { M: 4.0, R: 1.0, mBug: 0.5, r1: 0.2, r2: 0.9, w1: 6.0 };
+      const iDisk = 0.5 * p.M * p.R * p.R;
+      const i1 = iDisk + p.mBug * p.r1 * p.r1;
+      const i2 = iDisk + p.mBug * p.r2 * p.r2;
+      const w2 = (i1 * p.w1) / i2;
+      const k1 = 0.5 * i1 * p.w1 * p.w1;
+      const k2 = 0.5 * i2 * w2 * w2;
+      return {
+        code,
+        title: "AP FRQ Favorite — Bug Walking Radially Outward on a Turntable",
+        params: p,
+        totalTime: 3.0,
+        sliders: [
+          { key: "M", label: "Disk Mass (M)", unit: "kg", min: 1, max: 10, step: 0.5 },
+          { key: "mBug", label: "Bug Mass (m)", unit: "kg", min: 0.2, max: 3.0, step: 0.1 },
+          { key: "r1", label: "Start Radius (r₁)", unit: "m", min: 0.1, max: 0.5, step: 0.1 },
+          { key: "r2", label: "End Radius (r₂)", unit: "m", min: 0.6, max: 1.0, step: 0.1 },
+          { key: "w1", label: "Initial ω₁", unit: "rad/s", min: 2, max: 12, step: 0.5 },
+        ],
+        promptHTML: `<p>A <strong>${p.mBug} kg</strong> bug stands at <strong>r₁ = ${p.r1} m</strong> on a frictionless spinning disk (<strong>M = ${p.M} kg</strong>, <strong>R = ${p.R} m</strong>, <strong>ω₁ = ${p.w1} rad/s</strong>) and walks radially out to <strong>r₂ = ${p.r2} m</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> the final angular velocity <strong>ω₂</strong> and whether rotational kinetic energy increases or decreases!</p>`,
+        quiz: {
+          promptHTML: `As the bug walks <strong>outward toward the rim</strong>, what happens to the disk-plus-bug system&rsquo;s <strong>angular momentum L</strong> and <strong>kinetic energy K</strong>?`,
+          options: [
+            { label: "L stays constant; K decreases (I increases, ω drops)", correct: true },
+            { label: "Both L and K stay constant", correct: false },
+            { label: "L increases; K increases", correct: false },
+            { label: "L stays constant; K increases", correct: false },
+          ],
+          correctMsg: `Yes! Zero external torque keeps L = Iω constant, while K = L²/(2I) drops from ${k1.toFixed(1)} J to ${k2.toFixed(1)} J because I grows from ${i1.toFixed(2)} to ${i2.toFixed(2)} kg·m²!`,
+          wrongMsg: "Use K = L² / (2I)! Because L is constant and I increases as the bug walks outward, K must decrease!",
+        },
+        solHTML: `<p class="mono-block">
+          1. I<sub>1</sub> = ½MR² + m·r₁² = ${i1.toFixed(2)} kg·m² · I<sub>2</sub> = ½MR² + m·r₂² = ${i2.toFixed(2)} kg·m²<br />
+          2. Conservation of L: ω<sub>2</sub> = (I<sub>1</sub> / I<sub>2</sub>)·ω<sub>1</sub> = <strong>${w2.toFixed(2)} rad/s</strong><br />
+          3. Kinetic energy: K<sub>1</sub> = ${k1.toFixed(1)} J → K<sub>2</sub> = <strong>${k2.toFixed(1)} J</strong> (negative internal work!)
+        </p>`,
+        telemetry: (prog) => {
+          const rNow = p.r1 + prog * (p.r2 - p.r1);
+          const iNow = iDisk + p.mBug * rNow * rNow;
+          const wNow = (i1 * p.w1) / iNow;
+          return [
+            { label: "Bug Radius r", val: `${rNow.toFixed(2)} m` },
+            { label: "Angular ω", val: `${wNow.toFixed(2)} rad/s` },
+            { label: "System L", val: `${(i1 * p.w1).toFixed(2)} kg·m²/s` },
+          ];
+        },
+        preds: [
+          { label: "Final ω₂", val: `${w2.toFixed(2)} rad/s` },
+          { label: "Final K₂", val: `${k2.toFixed(1)} J` },
+        ],
+        eq: `(½MR² + mr₁²)ω₁ = (½MR² + mr₂²)ω₂ → ω₂ = ${w2.toFixed(2)} rad/s`,
+      };
+    }
+
     // ANG-O-02: Elliptical Orbit (Kepler's 2nd Law / L = mrv)
     const p = custom || { rp: 2.0, ra: 6.0, vp: 9.0 };
     const va = (p.rp * p.vp) / p.ra;
@@ -502,32 +605,40 @@
         updateTextAndQuiz(); updateReadouts(); draw();
       };
       range.addEventListener("input", () => { num.value = range.value; apply(Number(range.value)); });
-      num.addEventListener("change", () => { const v = Number(num.value); if (Number.isFinite(v)) { range.value = Math.max(s.min, Math.min(s.max, v)); apply(v); } });
+      num.addEventListener("change", () => {
+        const raw = Number(num.value);
+        if (!Number.isFinite(raw)) { num.value = def.params[s.key]; return; }
+        const v = window.stemSafeNum ? window.stemSafeNum(raw, s) : raw;
+        num.value = v; range.value = Math.max(s.min, Math.min(s.max, v)); apply(v);
+      });
       group.append(row, range);
       els.controls.appendChild(group);
     });
   }
 
   function updateTextAndQuiz() {
+    const clean = window.stemCleanMathHTML || ((x) => x);
     els.codeBadge.textContent = def.code;
     els.secBadge.textContent = SECTIONS[state.section].label;
     els.title.textContent = def.title;
-    els.prompt.innerHTML = def.promptHTML;
-    els.solBody.innerHTML = def.solHTML;
+    els.prompt.innerHTML = clean(def.promptHTML);
+    els.solBody.innerHTML = clean(def.solHTML);
     els.solDetails.open = false;
-    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${pr.label}</span><span class="pred-val">${pr.val}</span></div>`).join("");
-    els.eqBox.innerHTML = `<div class="eq-line">${def.eq}</div>`;
-    els.quizPrompt.innerHTML = def.quiz.promptHTML;
+    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${clean(pr.label)}</span><span class="pred-val">${clean(pr.val)}</span></div>`).join("");
+    els.eqBox.innerHTML = `<div class="eq-line">${clean(def.eq)}</div>`;
+    els.quizPrompt.innerHTML = clean(def.quiz.promptHTML);
     els.quizOpts.innerHTML = "";
     els.quizFb.textContent = "";
     els.quizFb.className = "quiz-feedback";
-    def.quiz.options.forEach((opt) => {
+    const opts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+    opts.forEach((opt) => {
       const btn = document.createElement("button");
-      btn.type = "button"; btn.className = "quiz-option"; btn.textContent = opt.label;
+      btn.type = "button"; btn.className = "quiz-option"; btn.textContent = clean(opt.label);
+      if (opt.correct) btn.dataset.isCorrect = "true";
       btn.addEventListener("click", () => {
-        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; });
+        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; if (b.dataset.isCorrect === "true") b.classList.add("correct"); });
         btn.classList.add(opt.correct ? "correct" : "wrong");
-        els.quizFb.textContent = opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg;
+        els.quizFb.textContent = clean(opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg);
         els.quizFb.className = `quiz-feedback ${opt.correct ? "ok" : "err"}`;
       });
       els.quizOpts.appendChild(btn);
@@ -665,6 +776,48 @@
       return;
     }
 
+    if (state.code === "ANG-R-04") {
+      const hRoll = (2.5 + 0.5 * p.c) * p.R;
+      const loopCx = 590, loopCy = 235, lr = 95;
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.moveTo(95, 115); ctx.quadraticCurveTo(210, 330, loopCx, loopCy + lr); ctx.stroke();
+      ctx.beginPath(); ctx.arc(loopCx, loopCy, lr, 0, Math.PI * 2); ctx.stroke();
+      let bx, by;
+      if (prog < 0.45) {
+        const f = prog / 0.45;
+        bx = 95 + f * (loopCx - 95);
+        by = 115 + Math.pow(f, 0.72) * (loopCy + lr - 115);
+      } else {
+        const ang = Math.PI / 2 - ((prog - 0.45) / 0.55) * Math.PI * 2;
+        bx = loopCx + (lr - 14) * Math.cos(ang);
+        by = loopCy + (lr - 14) * Math.sin(ang);
+      }
+      ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.arc(bx, by, 13, 0, Math.PI * 2); ctx.fill();
+      drawPill(`Rolling h_min = ${(2.5 + 0.5 * p.c).toFixed(2)}R = ${hRoll.toFixed(2)} m`, 250, 52, "#1d4ed8");
+      drawPill(`vs. Sliding Block: 2.5R = ${(2.5 * p.R).toFixed(2)} m`, 250, 82, "#ea580c");
+      return;
+    }
+
+    if (state.code === "ANG-L-04") {
+      const iDisk = 0.5 * p.M * p.R * p.R;
+      const i1 = iDisk + p.mBug * p.r1 * p.r1;
+      const rNow = p.r1 + prog * (p.r2 - p.r1);
+      const iNow = iDisk + p.mBug * rNow * rNow;
+      const wNow = (i1 * p.w1) / iNow;
+      const cx = 450, cy = 205, radPx = 135;
+      const spin = prog * wNow * 1.4;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(spin);
+      ctx.fillStyle = "#dbeafe"; ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(0, 0, radPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = "rgba(37,99,235,0.35)"; ctx.lineWidth = 2;
+      for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(-radPx, 0); ctx.lineTo(radPx, 0); ctx.stroke(); ctx.rotate(Math.PI / 4); }
+      const bugX = (rNow / p.R) * (radPx - 12);
+      ctx.fillStyle = "#dc2626"; ctx.beginPath(); ctx.arc(bugX, 0, 11, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawPill(`r = ${rNow.toFixed(2)} m → ω slows to ${wNow.toFixed(2)} rad/s`, 450, 36, "#b91c1c");
+      return;
+    }
+
     // ANG-O-02: Elliptical Orbit
     ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
     const cx = 450, cy = 205, a = 290, b = 135;
@@ -718,6 +871,8 @@
     else if (state.code === "ANG-L-02") c = { M: pickD([2, 4, 8], [3, 4, 6, 8], [3.5, 5.5, 7.5, 10.5], p.M), R: pickD([0.5, 1.0], [0.4, 0.5, 0.8, 1.0], [0.35, 0.65, 0.95, 1.15], p.R), w0: pickD([4, 6, 8], [4, 6, 8, 10], [5.5, 7.8, 10.4, 13.2], p.w0), mClay: pickD([1, 2], [0.5, 1.0, 1.5, 2.5], [0.8, 1.4, 2.2, 3.6], p.mClay) };
     else if (state.code === "ANG-L-03") c = { m: pickD([0.2, 0.5], [0.2, 0.3, 0.4, 0.6], [0.15, 0.35, 0.55, 0.85], p.m), v0: pickD([10, 15, 20], [12, 15, 18, 24], [13.5, 19.2, 24.8, 29.4], p.v0), M: pickD([1.5, 3.0], [1.5, 1.8, 2.5, 4.0], [1.6, 2.8, 4.2, 5.5], p.M), L: pickD([1.0, 2.0], [0.8, 1.0, 1.5, 2.0], [0.9, 1.3, 1.8, 2.3], p.L) };
     else if (state.code === "ANG-O-01") c = { I: pickD([2, 5], [2, 2.5, 4, 6], [1.8, 3.4, 5.8, 8.5], p.I), tau: pickD([5, 10, 20], [6, 10, 15, 24], [7.5, 13.5, 19.5, 27.5], p.tau), dt: pickD([2, 4], [2, 3, 4, 6], [2.5, 3.5, 5.5, 7.5], p.dt), w0: pickD([0, 2], [0, 1, 2, 4], [1.5, 3.2, 5.8, 8.4], p.w0) };
+    else if (state.code === "ANG-R-04") c = { R: pickD([2.0, 4.0], [1.5, 2.0, 3.0, 4.0], [1.8, 2.6, 3.8, 5.2], p.R), c: pickD([0.4, 0.5], [0.4, 0.5, 0.67, 1.0], [0.4, 0.5, 0.7, 1.0], p.c) };
+    else if (state.code === "ANG-L-04") c = { M: pickD([2, 4], [2, 4, 6, 8], [2.5, 4.5, 6.5, 9.0], p.M), R: 1.0, mBug: pickD([0.5, 1.0], [0.4, 0.5, 0.8, 1.2], [0.6, 1.1, 1.8, 2.4], p.mBug), r1: pickD([0.2], [0.1, 0.2, 0.3], [0.1, 0.2, 0.4], p.r1), r2: pickD([0.8, 1.0], [0.7, 0.8, 0.9, 1.0], [0.6, 0.8, 0.9, 1.0], p.r2), w1: pickD([4, 6, 8], [4, 6, 8, 10], [5.5, 7.5, 9.5, 11.5], p.w1) };
     else c = { rp: pickD([2.0, 3.0], [1.5, 2.0, 2.5, 3.0], [1.4, 2.2, 2.8, 3.6], p.rp), ra: pickD([4.0, 6.0, 8.0], [4.5, 6.0, 7.5, 9.0], [5.2, 6.8, 8.4, 9.8], p.ra), vp: pickD([6, 8, 10], [6, 8, 9, 12], [7.4, 9.6, 11.8, 13.5], p.vp) };
 
     def = buildProblem(state.code, c);

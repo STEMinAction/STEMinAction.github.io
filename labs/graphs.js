@@ -196,7 +196,8 @@
     els.quizPrompt.innerHTML = m.quiz.promptHTML;
     els.quizFb.textContent = "";
     els.quizOpts.innerHTML = "";
-    m.quiz.options.forEach((opt) => {
+    const grOpts = window.stemShuffle ? window.stemShuffle(m.quiz.options) : m.quiz.options;
+    grOpts.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-btn";
@@ -449,6 +450,13 @@
 
   els.newBtn.addEventListener("click", () => {
     state.variant = (state.variant + 1) % 3;
+    models = makeModels();
+    loadCode(state.code);
+  });
+
+  window.addEventListener("stem:difficulty-change", (e) => {
+    const lvl = e && e.detail && e.detail.level;
+    state.variant = lvl === "easy" ? 0 : lvl === "hard" ? 2 : 1;
     models = makeModels();
     loadCode(state.code);
   });

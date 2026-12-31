@@ -1077,27 +1077,29 @@
   }
 
   function updateTextAndQuiz() {
+    const clean = window.stemCleanMathHTML || ((x) => x);
     els.codeBadge.textContent = def.code;
     els.title.textContent = def.title;
-    els.prompt.innerHTML = def.promptHTML;
-    els.quizPrompt.innerHTML = def.quiz.promptHTML;
+    els.prompt.innerHTML = clean(def.promptHTML);
+    els.quizPrompt.innerHTML = clean(def.quiz.promptHTML);
     els.quizFb.textContent = "";
     els.quizOpts.innerHTML = "";
-    def.quiz.options.forEach((opt) => {
+    const opts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+    opts.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-btn";
-      btn.textContent = opt.label;
+      btn.textContent = clean(opt.label);
       btn.addEventListener("click", () => {
         els.quizOpts.querySelectorAll(".quiz-btn").forEach((b) => b.classList.remove("correct", "wrong"));
         btn.classList.add(opt.correct ? "correct" : "wrong");
-        els.quizFb.textContent = opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg;
+        els.quizFb.textContent = clean(opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg);
       });
       els.quizOpts.appendChild(btn);
     });
     els.solDetails.open = false;
     els.solSummary.textContent = `Show Step-by-Step Solution (${def.code})`;
-    els.solBody.innerHTML = def.solHTML;
+    els.solBody.innerHTML = clean(def.solHTML);
   }
 
   function updateReadouts() {

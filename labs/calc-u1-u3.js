@@ -1460,6 +1460,53 @@
             },
             randomize: (p) => ({ n: pickD([4, 5, 8], [13, 19, 27, 34], [21, 29, 35, 39], p.n), k: pickD([1], [1, 2], [2, 3], p.k) }),
           },
+          {
+            code: "C3-V-04",
+            name: "Exponential Base aˣ & Logarithmic Diff (xˣ)",
+            build(custom) {
+              const p = custom || { base: 3, x0: 1.5 };
+              const f = (x) => Math.pow(p.base, x);
+              const df = (x) => Math.pow(p.base, x) * Math.log(p.base);
+              const y0 = f(p.x0);
+              const slope = df(p.x0);
+              return {
+                title: "Derivative of General Exponential aˣ & Log Differentiation Trap",
+                params: p,
+                sliders: [
+                  { key: "base", label: "Base (a)", unit: "", min: 2, max: 6, step: 1 },
+                  { key: "x0", label: "Point (x₀)", unit: "", min: 0, max: 2.5, step: 0.5 },
+                ],
+                promptHTML: `<p><strong>Classic AP MCQ Trap:</strong> Find the derivative of <strong>f(x) = ${p.base}<sup>x</sup></strong> at <strong>x₀ = ${p.x0}</strong>! Never apply the Power Rule x·${p.base}<sup>x−1</sup> when x is in the EXPONENT!</p>`,
+                quiz: {
+                  promptHTML: `What is <strong>d/dx [ ${p.base}<sup>x</sup> ]</strong>?`,
+                  options: [
+                    { label: `${p.base}ˣ · ln(${p.base})`, correct: true },
+                    { label: `x · ${p.base}ˣ⁻¹`, correct: false },
+                    { label: `${p.base}ˣ`, correct: false },
+                    { label: `${p.base}ˣ / ln(${p.base})`, correct: false },
+                  ],
+                  correctMsg: `Spot on! Taking ln of both sides gives ln y = x·ln(${p.base}) → y'/y = ln(${p.base}) → y' = ${p.base}ˣ·ln(${p.base}) = ${slope.toFixed(2)} at x₀ = ${p.x0}!`,
+                  wrongMsg: "Power Rule only applies when the variable is the BASE! For aˣ, d/dx[aˣ] = aˣ · ln(a).",
+                },
+                solHTML: `<p class="mono-block">1. Rewrite using natural log: ln(y) = x·ln(${p.base})<br />2. Differentiate: y'/y = ln(${p.base}) → f'(x) = ${p.base}<sup>x</sup>·ln(${p.base})<br />3. At x₀ = ${p.x0}: f'(${p.x0}) = ${y0.toFixed(2)} × ${Math.log(p.base).toFixed(3)} = <strong>${slope.toFixed(2)}</strong></p>`,
+                telemetry: (prog) => {
+                  const x = -0.5 + prog * 3.0;
+                  return [{ label: "x", val: x.toFixed(2) }, { label: `${p.base}ˣ`, val: f(x).toFixed(2) }, { label: "Slope f'(x)", val: df(x).toFixed(2) }];
+                },
+                preds: [{ label: `f'(${p.x0})`, val: slope.toFixed(2) }, { label: `Factor ln(${p.base})`, val: Math.log(p.base).toFixed(3) }],
+                eq: `d/dx[${p.base}ˣ] = ${p.base}ˣ·ln(${p.base}) · f'(${p.x0}) = ${slope.toFixed(2)}`,
+                draw(g, prog) {
+                  g.clear();
+                  const pl = g.makePlane(-1, 3, -1, Math.max(12, f(2.6)));
+                  pl.plot(f, "#2563eb", 3);
+                  pl.lineThrough(p.x0, y0, slope, "#ea580c", 2.5, [6, 4]);
+                  pl.dot(p.x0, y0, "#dc2626", 7);
+                  g.pill(`f(x) = ${p.base}ˣ · Tangent slope at x=${p.x0} is ${slope.toFixed(2)} (includes ln ${p.base}!)`, 450, 22, "#1d4ed8");
+                },
+              };
+            },
+            randomize: (p) => ({ base: pickD([2, 3], [2, 3, 4, 5], [3, 4, 5, 6], p.base), x0: pickD([0, 1], [0.5, 1, 1.5, 2], [0.5, 1.5, 2.0, 2.5], p.x0) }),
+          },
         ],
       },
     ],

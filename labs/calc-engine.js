@@ -433,8 +433,12 @@
           };
           range.addEventListener("input", () => { num.value = range.value; apply(Number(range.value)); });
           num.addEventListener("change", () => {
-            const v = Number(num.value);
-            if (Number.isFinite(v)) { range.value = Math.max(s.min, Math.min(s.max, v)); apply(v); }
+            const raw = Number(num.value);
+            if (!Number.isFinite(raw)) { num.value = def.params[s.key]; return; }
+            const v = window.stemSafeNum ? window.stemSafeNum(raw, s) : raw;
+            num.value = v;
+            range.value = Math.max(s.min, Math.min(s.max, v));
+            apply(v);
           });
           group.append(row, range);
           els.controls.appendChild(group);
@@ -442,31 +446,37 @@
       }
 
       function updateTextAndQuiz() {
+        const clean = window.stemCleanMathHTML || ((x) => x);
         const isBC = Boolean(currentEntry.meta.bcOnly || registry.unitMap[state.unitId].bcOnly);
         els.courseBadge.textContent = isBC ? "AP Calculus BC" : "AP Calculus AB / BC";
         els.courseBadge.className = `badge ${isBC ? "badge-purple" : "badge-orange"}`;
         els.secBadge.textContent = currentEntry.secLabel;
         els.codeBadge.textContent = def.code || state.code;
         els.title.textContent = def.title;
-        els.prompt.innerHTML = def.promptHTML;
-        els.solBody.innerHTML = def.solHTML;
+        els.prompt.innerHTML = clean(def.promptHTML);
+        els.solBody.innerHTML = clean(def.solHTML);
         els.solDetails.open = false;
-        els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${pr.label}</span><span class="pred-val">${pr.val}</span></div>`).join("");
-        els.eqBox.innerHTML = `<div class="eq-line">${def.eq}</div>`;
+        els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${clean(pr.label)}</span><span class="pred-val">${clean(pr.val)}</span></div>`).join("");
+        els.eqBox.innerHTML = `<div class="eq-line">${clean(def.eq)}</div>`;
 
-        els.quizPrompt.innerHTML = def.quiz.promptHTML;
+        els.quizPrompt.innerHTML = clean(def.quiz.promptHTML);
         els.quizOpts.innerHTML = "";
         els.quizFb.textContent = "";
         els.quizFb.className = "quiz-feedback";
-        def.quiz.options.forEach((opt) => {
+        const opts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+        opts.forEach((opt) => {
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "quiz-option";
-          btn.textContent = opt.label;
+          btn.textContent = clean(opt.label);
+          if (opt.correct) btn.dataset.isCorrect = "true";
           btn.addEventListener("click", () => {
-            els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; });
+            els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => {
+              b.disabled = true;
+              if (b.dataset.isCorrect === "true") b.classList.add("correct");
+            });
             btn.classList.add(opt.correct ? "correct" : "wrong");
-            els.quizFb.textContent = opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg;
+            els.quizFb.textContent = clean(opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg);
             els.quizFb.className = `quiz-feedback ${opt.correct ? "ok" : "err"}`;
           });
           els.quizOpts.appendChild(btn);
@@ -474,9 +484,10 @@
       }
 
       function updateReadouts() {
+        const clean = window.stemCleanMathHTML || ((x) => x);
         const prog = state.totalTime > 0 ? Math.min(1, state.t / state.totalTime) : 0;
         const items = def.telemetry(prog);
-        els.telemetry.innerHTML = items.map((it) => `<div class="tele-item"><span class="tele-label">${it.label}</span><span class="tele-val">${it.val}</span></div>`).join("");
+        els.telemetry.innerHTML = items.map((it) => `<div class="tele-item"><span class="tele-label">${clean(it.label)}</span><span class="tele-val">${clean(it.val)}</span></div>`).join("");
         els.playBtn.textContent = state.playing ? "❚❚ Pause" : state.t >= state.totalTime ? "↻ Replay" : "▶ Animate";
       }
 
@@ -507,9 +518,13 @@
         const entry = registry.problemMap[code];
         if (!entry) return;
         currentEntry = entry;
+        const prevUnit = state.unitId;
         state.unitId = entry.unitId;
         state.secId = entry.secId;
         state.code = code;
+        if (prevUnit !== state.unitId) {
+          window.dispatchEvent(new CustomEvent("stem:calc-unit-change", { detail: { unitId: state.unitId } }));
+        }
         state.t = 0;
         state.playing = false;
         state.lastTs = null;

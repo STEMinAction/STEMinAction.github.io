@@ -102,6 +102,21 @@
         if (code && window.loadEnergyProblem) window.loadEnergyProblem(code);
         const hub = document.getElementById("energy-hub");
         if (hub && hub.scrollIntoView) hub.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (target === "unit-4-momentum") {
+        showPhysicsUnit("unit-4-momentum");
+        if (code && window.loadMomentumProblem) window.loadMomentumProblem(code);
+      } else if (target === "unit-5-torque") {
+        showPhysicsUnit("unit-5-torque");
+        if (code && window.loadTorqueProblem) window.loadTorqueProblem(code);
+      } else if (target === "unit-6-rotenergy") {
+        showPhysicsUnit("unit-6-rotenergy");
+        if (code && window.loadRotEnergyProblem) window.loadRotEnergyProblem(code);
+      } else if (target === "unit-7-oscillations") {
+        showPhysicsUnit("unit-7-oscillations");
+        if (code && window.loadOscillationsProblem) window.loadOscillationsProblem(code);
+      } else if (target === "unit-8-fluids") {
+        showPhysicsUnit("unit-8-fluids");
+        if (code && window.loadFluidsProblem) window.loadFluidsProblem(code);
       } else {
         showPhysicsTopic(target, true);
         if (target === "p1-kin-01" && code && window.loadProjectileProblem) {

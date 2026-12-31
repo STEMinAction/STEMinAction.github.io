@@ -674,7 +674,7 @@
     // Final safety cleanup: strip remaining symbols & normalize punctuation/spacing
     s = s
       .replace(/_/g, " ")
-      .replace(/[{}\[\]()|⟨⟩✓★•⁽⁾]/g, " ")
+      .replace(/[{}\[\]()|⟨⟩✓★•⁽⁾↑↓←→]/g, " ")
       .replace(/\s+/g, " ")
       // Deduplicate doubled label-symbol phrases AFTER parentheses are stripped
       .replace(/\bMax Height maximum height\b/gi, "Maximum height")

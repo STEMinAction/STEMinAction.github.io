@@ -1044,6 +1044,61 @@
             },
             randomize: (p) => ({ deg: pickD([2, 3], [2, 3, 4], [3, 4, 5], p.deg), x: pickD([0.5, 1.0], [0.2, 0.5, 0.8], [0.3, 0.4, 0.6, 0.9], p.x), M: pickD([1, 2, 4], [2, 3, 6, 8], [3, 5, 9, 12], p.M) }),
           },
+          {
+            code: "C10-T-05",
+            name: "Term-by-Term Series Integration (ln(1+x), arctan) [BC]",
+            bcOnly: true,
+            build(custom) {
+              const p = custom || { x: 0.6, terms: 4 };
+              // ln(1+x) = ∫ 1/(1+t) dt = x - x^2/2 + x^3/3 - x^4/4 + ...
+              const approx = (x) => {
+                let s = 0;
+                for (let n = 1; n <= p.terms; n++) s += ((n % 2 === 1 ? 1 : -1) * Math.pow(x, n)) / n;
+                return s;
+              };
+              const exact = Math.log(1 + p.x);
+              const val = approx(p.x);
+              const nextBound = Math.pow(Math.abs(p.x), p.terms + 1) / (p.terms + 1);
+              return {
+                title: "[BC] AP FRQ #6 Classic — Integrate 1/(1+x) Term-by-Term to Build ln(1+x)!",
+                params: p,
+                sliders: [
+                  { key: "x", label: "Evaluate at x", unit: "", min: -0.7, max: 0.9, step: 0.1 },
+                  { key: "terms", label: "Number of Terms", unit: "", min: 2, max: 6, step: 1 },
+                ],
+                promptHTML: `<p><strong>Guaranteed BC FRQ #6 Move:</strong> Start from geometric series <strong>1/(1 + t) = 1 − t + t² − t³ + …</strong> and integrate term-by-term from 0 to x to derive <strong>ln(1 + x) = x − x²/2 + x³/3 − …</strong>! Check accuracy at <strong>x = ${p.x}</strong>.</p>`,
+                quiz: {
+                  promptHTML: `When you integrate <strong>1/(1 + t) = Σ (−1)ⁿ tⁿ</strong> (which converges on (−1, 1)) to obtain <strong>ln(1 + x) = Σ (−1)ⁿ⁻¹ xⁿ / n</strong>, what happens to the Radius of Convergence R?`,
+                  options: [
+                    { label: "R stays EXACTLY the same (R = 1), though endpoints must be re-tested!", correct: true },
+                    { label: "R doubles to 2", correct: false },
+                    { label: "R shrinks to 1/2", correct: false },
+                    { label: "The new series converges for all real x", correct: false },
+                  ],
+                  correctMsg: `100% BC Rubric! Differentiating or integrating a power series NEVER changes R (still R = 1), and for ln(1+x) the right endpoint x = 1 now converges by AST → (−1, 1]!`,
+                  wrongMsg: "Term-by-term differentiation or integration preserves the exact same radius R, and you only re-check the endpoints!",
+                },
+                solHTML: `<p class="mono-block">1. ∫₀ˣ (1 − t + t² − t³ + …) dt = x − x²/2 + x³/3 − x⁴/4 + …<br />2. ${p.terms}-term sum at x = ${p.x}: <strong>${val.toFixed(4)}</strong> vs. exact ln(${(1 + p.x).toFixed(1)}) = <strong>${exact.toFixed(4)}</strong><br />3. Alternating error bound ≤ |x|<sup>${p.terms + 1}</sup>/${p.terms + 1} = ${nextBound.toFixed(4)}</p>`,
+                telemetry: () => [
+                  { label: `${p.terms}-Term Sum`, val: val.toFixed(4) },
+                  { label: "Exact ln(1+x)", val: exact.toFixed(4) },
+                  { label: "Actual |Err|", val: Math.abs(exact - val).toFixed(4) },
+                ],
+                preds: [{ label: "Series Approx", val: val.toFixed(4) }, { label: "Interval of Conv", val: "(−1, 1]" }],
+                eq: `ln(1+x) = x − x²/2 + x³/3 − x⁴/4 + … (R = 1)`,
+                draw(g) {
+                  g.clear();
+                  const pl = g.makePlane(-0.95, 1.3, -2, 1.2);
+                  pl.plot((x) => (x > -0.99 ? Math.log(1 + x) : NaN), "#2563eb", 3, [], -0.92, 1.3);
+                  pl.plot(approx, "#ea580c", 2.5, [6, 4]);
+                  pl.dot(p.x, exact, "#2563eb", 6);
+                  pl.dot(p.x, val, "#ea580c", 6);
+                  g.pill(`Blue: ln(1+x) · Orange dashed: ${p.terms}-term integrated series · Matches inside (−1, 1]!`, 450, 22, "#6d28d9");
+                },
+              };
+            },
+            randomize: (p) => ({ x: pickD([0.5, -0.5], [0.4, 0.6, 0.8, -0.4], [0.7, 0.9, -0.6, -0.7], p.x), terms: pickD([2, 3], [3, 4, 5], [4, 5, 6], p.terms) }),
+          },
         ],
       },
     ],

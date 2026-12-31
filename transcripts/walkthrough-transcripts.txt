@@ -1330,7 +1330,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 
 
 ######################################################################
-# AP Physics 1 — Unit 4 Linear Momentum & Impulse (10 Problems)
+# AP Physics 1 — Unit 4 Linear Momentum & Impulse (12 Problems)
 ######################################################################
 
 --- [MOM-I-01] Force–Time Graph Impulse (Area = Δp) ---
@@ -1462,6 +1462,29 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Total Mass M comes out to 8.0 kilograms.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [MOM-C-04] AP QQT Classic — Sand Dropped Vertically into Rolling Cart ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP Qualitative Quantitative Translation Classic, Sand Dropped Vertically into Rolling Cart together.
+    (guide, pause 360ms): AP Paragraph Argument Favorite: A 6 kilograms open cart glides frictionlessly at 8 meters per second when 2 kilograms of sand drops straight down into it zero horizontal velocity. Find: the cart's new speed v final and explain why horizontal momentum is conserved while kinetic energy decreases.
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: M times v naught equals M plus delta m times v final, which gives v final equals 6.00 meters per second.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. Horizontal momentum conserved: M times v naught equals M plus delta m times v final.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): v final equals 6 times 8 over 6 plus 2 equals 6.00 meters per second.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 2. kinetic energy lost to internal friction: change in kinetic energy equals 192.0 minus 144.0 equals 48.0 joules.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Final Speed v final comes out to 6.00 meters per second.
+    (reveal, pause 300ms): And kinetic energy Dissipated comes out to 48.0 joules.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 --- [MOM-E-01] 1D Elastic Collision (Both p & KE Conserved) ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through 1D Elastic Collision Both p and kinetic energy Conserved together.
@@ -1556,9 +1579,34 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Angle theta comes out to 31.0 degrees N of E.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [MOM-F-03] AP Hard Synthesis — Block Sliding Down a Movable Frictionless Wedge ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP Hard Synthesis, Block Sliding Down a Movable Frictionless Wedge together.
+    (guide, pause 360ms): A 2 kilograms block starts from rest at height h equals 3 meters atop a 6 kilograms curved ramp that rests on a frictionless ice floor. Find: the horizontal exit speed of the block v and recoil speed of the wedge V momentum plus energy together!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: m times v equals M times V times m g h equals one half m v squared plus one half MV squared.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 270ms): 1. Horizontal momentum: 0 equals m times v minus M times V.
+    (reveal, pause 380ms): And that gives us, v equals M over m times V.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Energy: m g h equals one half m times v squared plus one half M times V squared equals one half M 1 plus M over m times V squared.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. Wedge recoil V equals 2.21 meters per second.
+    (reveal, pause 300ms): Next, Block exit v equals 6.64 meters per second.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Block Exit v comes out to 6.64 meters per second.
+    (reveal, pause 300ms): And Wedge Recoil V comes out to 2.21 meters per second.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 
 ######################################################################
-# AP Physics 1 — Unit 5 Torque & Rotational Dynamics (9 Problems)
+# AP Physics 1 — Unit 5 Torque & Rotational Dynamics (11 Problems)
 ######################################################################
 
 --- [ROT-K-01] Spinning Wheel — Constant Angular Acceleration (α, ω, θ) ---
@@ -1672,6 +1720,31 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Hinge horizontal hinge force comes out to 260.1 newtons.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [ROT-T-04] Leaning Ladder Against a Frictionless Wall — Static Equilibrium ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through Leaning Ladder Against a Frictionless Wall, Static Equilibrium together.
+    (guide, pause 360ms): A uniform 16 kilograms ladder leans at 55 degrees above a rough floor mu s equals 0.45 against a frictionless vertical wall. Find: the minimum static friction coefficient mu min equals 1 over 2 tangent theta required so the ladder does not slip!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: mu min equals 1 over 2 tangent theta equals 0.35 times Mass and L cancel!
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 270ms): 1. Torque about floor contact: m g L over 2 cosine theta equals F wall times L sine theta.
+    (reveal, pause 380ms): And that gives us, F wall equals m g over 2 tangent theta equals 54.9 newtons.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 270ms): 2. Horizontal balance: static friction equals F wall is less than or equal to mu s times m g.
+    (reveal, pause 380ms): And that gives us, mu min equals 1 over 2 tangent 55 degrees equals 0.35.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. Status mu s equals 0.45: STABLE, Holds!
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Min Friction mu min comes out to 0.35.
+    (reveal, pause 300ms): And Wall Normal F w comes out to 54.9 newtons.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 --- [ROT-I-01] AP FRQ Classic — Massive Pulley + Hanging Block (τ = Iα) ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through AP Free Response Classic, Massive Pulley plus Hanging Block tau equals I alpha together.
@@ -1721,6 +1794,29 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
     (math, pause 300ms): Sphere I comes out to 0.20 kilogram meters squared.
     (reveal, pause 300ms): And Hoop I comes out to 0.50 kilogram meters squared.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
+--- [ROT-I-03] Parallel-Axis Theorem (I = I_cm + Md²) — Moving the Pivot ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through Parallel-Axis Theorem I equals I cm plus Md squared, Moving the Pivot together.
+    (guide, pause 360ms): A uniform 3 kilograms, 2 meters rod I cm equals M L squared over 12 has its pivot shifted a distance d equals 0.5 meters away from its center of mass and feels a torque of 6 newton meters. Find: the new rotational inertia I equals I cm plus Md squared and resulting angular acceleration alpha.
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: I equals I cm plus Md squared equals 1.75 kilogram meters squared times alpha equals 3.43 radians per second squared.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. Center-of-mass inertia: I cm equals 1 over 12 M L squared equals 1.00 kilogram meters squared.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Parallel-Axis Theorem: I equals I cm plus Md squared equals 1.00 plus 3 times 0.5 squared equals 1.75 kilogram meters squared.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. Angular accel: alpha equals tau over I equals 6 over 1.75 equals 3.43 radians per second squared.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Shifted Inertia I comes out to 1.75 kilogram meters squared.
+    (reveal, pause 300ms): And Angular Acceleration alpha comes out to 3.43 radians per second squared.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
 --- [ROT-C-01] Unwinding Yo-Yo (Solid Disk Spool: a = ⅔g, T = ⅓mg) ---
@@ -1775,7 +1871,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 
 
 ######################################################################
-# AP Physics 1 — Unit 6 Energy & Momentum of Rotating Systems (8 Problems)
+# AP Physics 1 — Unit 6 Energy & Momentum of Rotating Systems (10 Problems)
 ######################################################################
 
 --- [ANG-R-01] The Great Ramp Race — Sphere vs. Disk vs. Hoop ---
@@ -1843,6 +1939,30 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
     (math, pause 300ms): Block Speed comes out to 12.52 meters per second.
     (reveal, pause 300ms): And Disk Speed comes out to 10.22 meters per second.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
+--- [ANG-R-04] AP QQT Classic — Rolling Ball Loop-the-Loop (2.7R vs. 2.5R) ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP Qualitative Quantitative Translation Classic, Rolling Ball Loop-the-Loop 2.7 R versus 2.5 R together.
+    (guide, pause 360ms): A rolling object I equals 0.4 meters R squared rolls without slipping from rest into a vertical circular loop of radius R equals 2 meters. Compare: the minimum release height minimum height needed to clear the top without falling off, versus a frictionless sliding block 2.5 R!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: minimum height equals 2.5 plus 0.5 c R equals 5.40 meters 2.7 R for sphere!
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 270ms): 1. Minimum top speed normal force equals 0: speed at the top squared equals g R.
+    (reveal, pause 380ms): And that gives us, speed at the top equals 4.43 meters per second.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Energy: m g minimum height equals m g 2 R plus one half 1 plus c m times speed at the top squared equals 2.5 plus 0.5 c mgR.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. Rolling minimum height equals 2.70 R equals 5.40 meters versus sliding 2.5 R equals 5.00 meters.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Rolling minimum height comes out to 5.40 meters.
+    (reveal, pause 300ms): And Height Ratio comes out to 2.70 R.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
 --- [ANG-L-01] Figure Skater Spin-Up (I₁ω₁ = I₂ω₂ & K_rot Increases!) ---
@@ -1917,6 +2037,31 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Final Spin final omega comes out to 3.75 radians per second.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [ANG-L-04] AP FRQ Favorite — Bug Walking Radially Outward on a Turntable ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP Free Response Favorite, Bug Walking Radially Outward on a Turntable together.
+    (guide, pause 360ms): A 0.5 kilograms bug stands at r 1 equals 0.2 meters on a frictionless spinning disk M equals 4 kilograms, R equals 1 meter, omega 1 equals 6 radians per second and walks radially out to r 2 equals 0.9 meters. Find: the final angular velocity omega 2 and whether rotational kinetic energy increases or decreases!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: one half M R squared plus mr 1 squared omega 1 equals one half M R squared plus mr 2 squared omega 2, which gives omega 2 equals 5.04 radians per second.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. I 1 equals one half M R squared plus m times r 1 squared equals 2.02 kilogram meters squared.
+    (reveal, pause 300ms): Next, I 2 equals one half M R squared plus m times r 2 squared equals 2.41 kilogram meters squared.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Conservation of L: omega 2 equals I 1 over I 2 times omega 1 equals 5.04 radians per second.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 270ms): 3. Kinetic energy: K 1 equals 36.4 joules.
+    (reveal, pause 380ms): And that gives us, K 2 equals 30.5 joules negative internal work!
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Final omega 2 comes out to 5.04 radians per second.
+    (reveal, pause 300ms): And Final K 2 comes out to 30.5 joules.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 --- [ANG-O-01] Angular Impulse (ΔL = τ · Δt = Area under τ–t Graph) ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through Angular Impulse delta L equals tau times delta t equals Area under tau, t Graph together.
@@ -1959,7 +2104,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 
 
 ######################################################################
-# AP Physics 1 — Unit 7 Oscillations & SHM (7 Problems)
+# AP Physics 1 — Unit 7 Oscillations & SHM (10 Problems)
 ######################################################################
 
 --- [SHM-S-01] Horizontal Mass-Spring Oscillator (T = 2π√(m/k)) ---
@@ -2030,6 +2175,28 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And kinetic energy Share comes out to 75%.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [SHM-S-04] Springs in Parallel vs. Series — Equivalent Stiffness & Period ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through Springs in Parallel versus Series, Equivalent Stiffness and Period together.
+    (guide, pause 360ms): Two springs k 1 equals 60 newtons per meter, k 2 equals 60 newtons per meter hold a 2 kilograms block, first side-by-side parallel, then end-to-end series. Compare: the equivalent spring constant k eq and oscillation period T of both setups!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: k par equals k 1 plus k 2 equals 120, and k ser equals k 1 k 2 over k 1 plus k 2 equals 30.0 newtons per meter.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 2]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 270ms): 1. Parallel: k par equals k 1 plus k 2 equals 120.0 newtons per meter.
+    (reveal, pause 380ms): And that gives us, T par equals 0.81 seconds.
+  [CALCULATION · STEP 2 OF 2]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 270ms): 2. Series: k ser equals k 1 k 2 over k 1 plus k 2 equals 30.0 newtons per meter.
+    (reveal, pause 380ms): And that gives us, T ser equals 1.62 seconds.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Parallel Period comes out to 0.81 seconds.
+    (reveal, pause 300ms): And Series Period comes out to 1.62 seconds.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 --- [SHM-P-01] Simple Pendulum Period (T = 2π√(L/g) — Mass Cancels!) ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through Simple Pendulum Period T equals 2 pi the square root of L over g, Mass Cancels! together.
@@ -2071,6 +2238,27 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
     (math, pause 300ms): Slope 4 pi squared over g comes out to 4.03 seconds squared per meter.
     (reveal, pause 300ms): And Extracted g comes out to 9.80 meters per second squared.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
+--- [SHM-P-03] Pendulum in an Accelerating Elevator — Effective Gravity (g_eff) ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through Pendulum in an Accelerating Elevator, Effective Gravity effective gravity together.
+    (guide, pause 360ms): A 1.5 meters simple pendulum hangs inside an elevator accelerating vertically at a equals plus 3 meters per second squared upward. Find: the effective gravity effective gravity equals g plus a and how the period T changes compared to a stationary elevator!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: T equals 2 pi the square root of L over g plus a equals 2.15 seconds.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 2]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. Effective gravity: effective gravity equals g plus a equals 9.8 plus 3 equals 12.8 meters per second squared.
+  [CALCULATION · STEP 2 OF 2]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Stationary T 0 equals 2 pi the square root of 1.5 over 9.8 equals 2.46 seconds.
+    (reveal, pause 300ms): Next, Elevator T equals 2 pi the square root of 1.5 over 12.8 equals 2.15 seconds.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Elevator Period T comes out to 2.15 seconds.
+    (reveal, pause 300ms): And Effective effective gravity comes out to 12.8 meters per second squared.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
 --- [SHM-G-01] Phase Sync — Position x(t), Velocity v(t) & Acceleration a(t) ---
@@ -2121,9 +2309,33 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And New Amplitude A 2 comes out to 0.283 meters.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [SHM-G-03] AP Synthesis — Small Block Riding on an Oscillating Mass-Spring ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP Synthesis, Small Block Riding on an Oscillating Mass-Spring together.
+    (guide, pause 360ms): A small coin rests atop a 3 kilograms block oscillating on a spring k equals 75 newtons per meter, mu s equals 0.40 with amplitude A equals 0.14 meters. Find: the maximum amplitude A max equals mu s M g over k before the coin slips off at the turnaround points!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: A max equals mu s times M times g over k equals 0.157 meters.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. Slip condition at x equals plus or minus A: maximum acceleration equals omega squared A equals k over M times A is less than or equal to mu s g.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Max safe amplitude: A max equals mu s M g over k equals 0.157 meters.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 270ms): 3. Current A equals 0.14 meters.
+    (reveal, pause 380ms): And that gives us, STAYS PUT No Slip!
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Max Safe A max comes out to 0.157 meters.
+    (reveal, pause 300ms): And Peak Acceleration omega squared A comes out to 3.50 meters per second squared.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 
 ######################################################################
-# AP Physics 1 — Unit 8 Fluids (8 Problems)
+# AP Physics 1 — Unit 8 Fluids (11 Problems)
 ######################################################################
 
 --- [FLU-P-01] Hydrostatic Depth Pressure (P = P₀ + ρgh) ---
@@ -2168,6 +2380,29 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
     (math, pause 300ms): Lift Force F 2 comes out to 5000 newtons.
     (reveal, pause 300ms): And Max Lift Mass comes out to 510 kilograms.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
+--- [FLU-P-03] Open U-Tube Manometer — Balancing Two Immiscible Fluids ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through Open U-Tube Manometer, Balancing Two Immiscible Fluids together.
+    (guide, pause 360ms): An open U-tube contains water rho 2 equals 1000 kilograms per cubic meter. You pour a 25 centimeters column of lighter oil rho 1 equals 800 kilograms per cubic meter into the left arm. Find: the matching height h 2 of water above the oil, water interface on the right arm!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: rho 1 h 1 equals rho 2 h 2, which gives h 2 equals 20.0 centimeters.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. Equal pressure at interface: P naught plus rho 1 g h 1 equals P naught plus rho 2 g h 2.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. h 2 equals rho 1 over rho 2 times h 1 equals 800 over 1000 times 25 centimeters equals 20.0 centimeters.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. Oil top sits 5.0 centimeters higher than water top!
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Water Height h 2 comes out to 20.0 centimeters.
+    (reveal, pause 300ms): And Top Difference delta h comes out to 5.0 centimeters.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
 --- [FLU-B-01] Floating Block — Submerged Fraction (V_sub / V = ρ_obj / ρ_fluid) ---
@@ -2234,6 +2469,31 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
     (math, pause 300ms): Vertical Acceleration comes out to plus 3.27 meters per second squared.
     (reveal, pause 300ms): And Direction comes out to Upward.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
+--- [FLU-B-04] Famous AP Fluids Paradox — Throwing a Heavy Anchor Overboard! ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through Famous AP Fluids Paradox, Throwing a Heavy Anchor Overboard! together.
+    (guide, pause 360ms): number 1 AP Conceptual Trap: A boat floats in a small swimming pool carrying a dense 40 kilograms steel anchor rho equals 8000 kilograms per cubic meter. You toss the anchor overboard and it sinks to the bottom. Predict: Does the pool's water level RISE, FALL, or STAY THE SAME?
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: V float equals m over water density is greater than V sunk equals m over rho anchor, which gives Water Level FALLS!
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 270ms): 1. In boat floating: displaces weight.
+    (reveal, pause 380ms): And that gives us, V 1 equals m over water density equals 40.0 L.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 270ms): 2. On bottom sunk: displaces own volume.
+    (reveal, pause 380ms): And that gives us, V 2 equals m over rho anchor equals 5.0 L.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. Since V 2 is less than V 1, water level FALLS displaces 35.0 L less!
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Water Level comes out to FALLS.
+    (reveal, pause 300ms): And Vol Drop delta V comes out to 35.0 L.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
 --- [FLU-F-01] Pipe Constriction (Venturi) — Continuity + Bernoulli's Principle ---
@@ -2303,9 +2563,29 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Height Term rho g delta y comes out to 39.2 kilopascals.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [FLU-F-04] Airplane Wing Bernoulli Lift Force — Faster Air = Lower Pressure ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through Airplane Wing Bernoulli Lift Force, Faster Air equals Lower Pressure together.
+    (guide, pause 360ms): Air rho equals 1.22 kilograms per cubic meter streams over an airplane wing of area 18 square meters at speed at the top equals 70 meters per second on top and speed at the bottom equals 55 meters per second underneath. Find: the Bernoulli pressure difference delta P and upward aerodynamic lift force lift force equals delta P times A!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: lift force equals one half rho air speed at the top squared minus speed at the bottom squared times A equals 20.59 kilonewtons.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 2]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. delta P equals P bot minus P top equals one half rho air speed at the top squared minus speed at the bottom squared equals 1144 Pa.
+  [CALCULATION · STEP 2 OF 2]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Upward Lift: lift force equals delta P times A equals 1144 times 18 equals 20.59 kilonewtons.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Lift Force lift force comes out to 20.59 kilonewtons.
+    (reveal, pause 300ms): And Pressure Diff delta P comes out to 1144 Pa.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 
 ######################################################################
-# AP Calculus AB — Units 1–3 (Limits, Continuity & Differentiation) (29 Problems)
+# AP Calculus AB — Units 1–3 (Limits, Continuity & Differentiation) (30 Problems)
 ######################################################################
 
 --- [C1-L-01] Removable Hole Limit — Factor & Cancel 0/0 ---
@@ -2391,7 +2671,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 --- [C1-D-01] Continuity at a Point — Solve for Parameter k ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through Continuity at a Point, Solve for Parameter k together.
-    (guide, pause 360ms): Find the constant k that makes f of x equals 1 x squared plus 3 for x is less than or equal to 2 and f of x equals x plus k for x is greater than 2 continuous at x equals 2. AP 3-Part Continuity Test: 1 f of c exists, 2 the limit as x approaches c of f of x exists, 3 the limit as x approaches c of f of x equals f of c factorial.
+    (guide, pause 360ms): Find the constant k that makes f of x equals x squared plus 3 for x is less than or equal to 2 and f of x equals x plus k for x is greater than 2 continuous at x equals 2. AP 3-Part Continuity Test: 1 f of c exists, 2 the limit as x approaches c of f of x exists, 3 the limit as x approaches c of f of x equals f of c factorial.
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.
     (formula, pause 420ms): Our key formula here is: f of c from the left equals f of c from the right, which gives k equals 5.00.
@@ -2456,14 +2736,14 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 --- [C1-T-01] Squeeze Theorem — Trapped Between Upper & Lower Envelopes ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through Squeeze Theorem, Trapped Between Upper and Lower Envelopes together.
-    (guide, pause 360ms): Since 2 minus 1 x squared is less than or equal to f of x is less than or equal to 2 plus 1 x squared everywhere near x equals 0, watch the oscillating middle curve get pinched to L equals 2! AP Justification: Both bounding functions converge to 2 as x, which gives 0, so f of x MUST converge to 2 too!
+    (guide, pause 360ms): Since 2 minus x squared is less than or equal to f of x is less than or equal to 2 plus x squared everywhere near x equals 0, watch the oscillating middle curve get pinched to L equals 2! AP Justification: Both bounding functions converge to 2 as x, which gives 0, so f of x MUST converge to 2 too!
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.
-    (formula, pause 420ms): Our key formula here is: 2 minus 1 x squared is less than or equal to f of x is less than or equal to 2 plus 1 x squared, which gives the limit equals 2.
+    (formula, pause 420ms): Our key formula here is: 2 minus x squared is less than or equal to f of x is less than or equal to 2 plus x squared, which gives the limit equals 2.
     (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
   [CALCULATION · STEP 1 OF 2]
     (hook, pause 280ms): Alright, let's jump into step one.
-    (math, pause 300ms): the limit as x approaches 0 of 2 minus 1 x squared equals 2 and the limit as x approaches 0 of 2 plus 1 x squared equals 2.
+    (math, pause 300ms): the limit as x approaches 0 of 2 minus x squared equals 2 and the limit as x approaches 0 of 2 plus x squared equals 2.
   [CALCULATION · STEP 2 OF 2]
     (guide, pause 280ms): Nice! Now let's handle the next step.
     (math, pause 300ms): By the Squeeze Theorem, the limit as x approaches 0 of f of x equals 2!
@@ -2578,7 +2858,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 --- [C2-R-01] Power Rule & Tangent Line Equation y − y₀ = m(x − x₀) ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through Power Rule and Tangent Line Equation y minus y naught equals m x minus x naught together.
-    (guide, pause 360ms): For f of x equals 1 x cubed minus 3 x, find f prime of 2 and the equation of the tangent line at x equals 2.
+    (guide, pause 360ms): For f of x equals x cubed minus 3 x, find f prime of 2 and the equation of the tangent line at x equals 2.
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.
     (formula, pause 420ms): Our key formula here is: y equals 2.00 plus 9.00 x minus 2.
@@ -2667,7 +2947,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (guide, pause 360ms): Differentiate the product h of x equals x squared times e to the x at x naught equals 1 using u times v ' equals u prime times v plus u times v prime.
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.
-    (formula, pause 420ms): Our key formula here is: x squared e to the x ' equals e to the x 2 x to the 1 plus x squared.
+    (formula, pause 420ms): Our key formula here is: x squared e to the x ' equals e to the x 2 x plus x squared.
     (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
   [CALCULATION · STEP 1 OF 2]
     (hook, pause 280ms): Alright, let's jump into step one.
@@ -2912,9 +3192,33 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Derivative comes out to 2 to the 27 minus cosine of 2 x.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [C3-V-04] Derivative of General Exponential aˣ & Log Differentiation Trap ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through Derivative of General Exponential a x and Log Differentiation Trap together.
+    (guide, pause 360ms): Classic AP Multiple Choice Trap: Find the derivative of f of x equals 3 to the x at x naught equals 1.5! Never apply the Power Rule x times 3 to the x minus 1 when x is in the EXPONENT!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: the derivative with respect to x of 3 x equals 3 x times natural log of 3 times f prime of 1.5 equals 5.71.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. Rewrite using natural log: natural log of y equals x times natural log of 3.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 270ms): 2. Differentiate: y prime over y equals natural log of 3.
+    (reveal, pause 380ms): And that gives us, f prime of x equals 3 to the x times natural log of 3.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. At x naught equals 1.5: f prime of 1.5 equals 5.20 times 1.099 equals 5.71.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): f prime of 1.5 comes out to 5.71.
+    (reveal, pause 300ms): And Factor natural log of 3 comes out to 1.099.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 
 ######################################################################
-# AP Calculus AB — Units 4–5 (Contextual & Analytical Applications) (20 Problems)
+# AP Calculus AB — Units 4–5 (Contextual & Analytical Applications) (21 Problems)
 ######################################################################
 
 --- [C4-M-01] Straight-Line Particle Motion — Turning Points Where v(t) Changes Sign ---
@@ -3112,17 +3416,17 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 --- [C4-A-03] L'Hôpital's Rule (∞/∞) — Exponentials Beat ALL Polynomials! ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through L'Hôpital's Rule infinity over infinity, Exponentials Beat ALL Polynomials! together.
-    (guide, pause 360ms): Evaluate the limit as x approaches infinity of 4 x squared over e to the 1 x. Apply L'Hôpital's Rule twice until x squared differentiates down to a constant while e to the 1 x keeps growing forever!
+    (guide, pause 360ms): Evaluate the limit as x approaches infinity of 4 x squared over e to the x. Apply L'Hôpital's Rule twice until x squared differentiates down to a constant while e to the x keeps growing forever!
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.
-    (formula, pause 420ms): Our key formula here is: the limit as x approaches infinity of 4 x squared over e to the 1 x equals 0.
+    (formula, pause 420ms): Our key formula here is: the limit as x approaches infinity of 4 x squared over e to the x equals 0.
     (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
   [CALCULATION · STEP 1 OF 2]
     (hook, pause 280ms): Alright, let's jump into step one.
-    (math, pause 300ms): 1st L'Hôpital: 8 x over 1 e to the 1 x still infinity over infinity.
+    (math, pause 300ms): 1st L'Hôpital: 8 x over 1 e to the x still infinity over infinity.
   [CALCULATION · STEP 2 OF 2]
     (guide, pause 280ms): Nice! Now let's handle the next step.
-    (math, pause 270ms): 2nd L'Hôpital: 8 over 1.00 e to the 1 x.
+    (math, pause 270ms): 2nd L'Hôpital: 8 over 1.00 e to the x.
     (reveal, pause 380ms): And that gives us, 0!
   [FINAL ANSWER & RECAP]
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
@@ -3201,7 +3505,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 --- [C5-S-01] First Derivative Test — f' Sign Flip (+→− Max, −→+ Min) ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through First Derivative Test, f prime Sign Flip plus, which gives minus Max, minus, which gives plus Min together.
-    (guide, pause 360ms): Given f prime of x equals x minus -1 x minus 3, identify the intervals where f is increasing or decreasing and justify the local max at x equals negative 1 and local min at x equals 3!
+    (guide, pause 360ms): Given f prime of x equals x plus 1 x minus 3, identify the intervals where f is increasing or decreasing and justify the local max at x equals negative 1 and local min at x equals 3!
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.
     (formula, pause 420ms): Our key formula here is: f prime changes plus, which gives minus at negative 1 Max and minus, which gives plus at 3 Min.
@@ -3287,6 +3591,31 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And f Inflection comes out to x equals 4.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
+--- [C5-S-05] AP Table & Graph Synthesis — Reading f, f', and f'' Together ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP Table and Graph Synthesis, Reading f, f prime, and f double prime Together together.
+    (guide, pause 360ms): Given f prime of x equals x minus 1 x minus 3, determine on which interval f is BOTH decreasing AND concave up!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: f prime 0 on 2.0, 3.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 270ms): 1. f prime of x is less than 0 on 1, 3.
+    (reveal, pause 380ms): And that gives us, f is decreasing.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 270ms): 2. f double prime of x equals 2 x minus 4.0 is greater than 0 for x is greater than 2.0.
+    (reveal, pause 380ms): And that gives us, f is concave up.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. Overlap Decreasing plus Concave Up: 2.0, 3.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Inflection x comes out to 2.0.
+    (reveal, pause 300ms): And Decr plus Conc Up comes out to 2.0, 3.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
 --- [C5-O-01] Optimization — Maximum Area Fence Against a River (2x + y = P) ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through Optimization, Maximum Area Fence Against a River 2 x plus y equals P together.
@@ -3360,7 +3689,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 
 
 ######################################################################
-# AP Calculus AB/BC — Units 6–8 (Integration, Differential Equations & Applications) (30 Problems)
+# AP Calculus AB/BC — Units 6–8 (Integration, Differential Equations & Applications) (31 Problems)
 ######################################################################
 
 --- [C6-R-01] Riemann Sums → Exact Definite Integral as n → ∞ ---
@@ -3532,17 +3861,17 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 --- [C6-T-03] [BC] Integration by Parts — ∫ u dv = uv − ∫ v du (LIATE Rule) ---
   [SCENE 1 · GIVEN NUMBERS]
     (hook, pause 340ms): Hey! Let's walk through AP Calculus B C. Integration by Parts, the integral of u d v equals u times v minus the integral of v d u LIATE Rule together.
-    (guide, pause 360ms): AP Calculus B C Essential: Evaluate the integral from 0 to 2 of x times e to the 1 x d x by choosing u equals x differentiates to 0! and d v equals e to the 1 x d x.
+    (guide, pause 360ms): AP Calculus B C Essential: Evaluate the integral from 0 to 2 of x times e to the x d x by choosing u equals x differentiates to 0! and d v equals e to the x d x.
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.
-    (formula, pause 420ms): Our key formula here is: the integral from 0 to 2 of x e to the 1 x d x equals 8.389.
+    (formula, pause 420ms): Our key formula here is: the integral from 0 to 2 of x e to the x d x equals 8.389.
     (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
   [CALCULATION · STEP 1 OF 2]
     (hook, pause 280ms): Alright, let's jump into step one.
-    (math, pause 300ms): u equals x, d u equals d x times d v equals e to the 1 x d x, v equals 1 over 1 e to the 1 x.
+    (math, pause 300ms): u equals x, d u equals d x times d v equals e to the x d x, v equals 1 over 1 e to the x.
   [CALCULATION · STEP 2 OF 2]
     (guide, pause 280ms): Nice! Now let's handle the next step.
-    (math, pause 300ms): u times v minus the integral of v d u equals x over 1 minus 1 over 1.00 e to the 1 x 0 squared equals 8.389.
+    (math, pause 300ms): u times v minus the integral of v d u equals x over 1 minus 1 over 1.00 e to the x 0 squared equals 8.389.
   [FINAL ANSWER & RECAP]
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
     (math, pause 300ms): Exact Value comes out to 8.389.
@@ -3584,6 +3913,26 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
     (math, pause 300ms): Convergence comes out to CONVERGES p is greater than 1.
     (reveal, pause 300ms): And Integral comes out to 1.000.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
+--- [C6-T-06] AP AB/BC Trick — Completing the Square for ∫ dx / (x² + bx + c) ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP A B and B C Trick, Completing the Square for the integral of d x over x squared plus b x plus c together.
+    (guide, pause 360ms): AP Non-Calculator Favorite: Evaluate the integral from 1 to 3 of d x over x squared minus 2 x plus 5 by completing the square in the denominator!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: the integral of d x over x minus 1 squared plus 2 squared equals 1 over 2 arc tangent of x minus 1 over 2.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 2]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. Complete square: x squared minus 2 x plus 5 equals x minus 1 squared plus 2 squared.
+  [CALCULATION · STEP 2 OF 2]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Let u equals x minus 1: 1 over 2 arc tangent of u over 2 0 squared equals 1 over 2 pi over 4 minus 0 equals pi over 8 is approximately 0.3927.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Exact Value comes out to pi over 8 times 0.393.
+    (reveal, pause 300ms): And Square Form comes out to x minus 1 squared plus 4.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
 --- [C7-S-01] Slope Field Explorer — dy/dx = x ---
@@ -3979,7 +4328,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 
 
 ######################################################################
-# AP Calculus BC — Units 9–10 (Parametric, Polar, Vectors & Infinite Series) (21 Problems)
+# AP Calculus BC — Units 9–10 (Parametric, Polar, Vectors & Infinite Series) (22 Problems)
 ######################################################################
 
 --- [C9-P-01] [BC] Parametric Slope — dy/dx = (dy/dt) / (dx/dt) & Vertical/Horizontal Tangents ---
@@ -4137,7 +4486,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (guide, pause 360ms): Classic AP B C Free Response Question: On the cardioid r equals 2 1 plus cosine theta at theta equals 60 degrees, remember x equals r cosine theta and y equals r sine theta, so d y over d x equals d y over d theta over d x over d theta!
   [SCENE 2 · KEY FORMULA]
     (think, pause 340ms): Now pause for a second, and pick the right relationship first.
-    (formula, pause 420ms): Our key formula here is: x equals r cosine theta, y equals r sine theta, which gives d y over d x equals negative 0.00.
+    (formula, pause 420ms): Our key formula here is: x equals r cosine theta, y equals r sine theta, which gives d y over d x equals 0.00.
     (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
   [CALCULATION · STEP 1 OF 2]
     (hook, pause 280ms): Alright, let's jump into step one.
@@ -4145,10 +4494,10 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 380ms): And that gives us, moving toward origin!
   [CALCULATION · STEP 2 OF 2]
     (guide, pause 280ms): Nice! Now let's handle the next step.
-    (math, pause 300ms): d y over d x equals d r times sine theta plus r times cosine theta over d r times cosine theta minus r times sine theta equals negative 0.00.
+    (math, pause 300ms): d y over d x equals d r times sine theta plus r times cosine theta over d r times cosine theta minus r times sine theta equals 0.00.
   [FINAL ANSWER & RECAP]
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
-    (math, pause 300ms): d y over d x comes out to negative 0.00.
+    (math, pause 300ms): d y over d x comes out to 0.00.
     (reveal, pause 300ms): And To Origin? comes out to Moving Toward!
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
@@ -4427,4 +4776,27 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Next Derivative order comes out to 4th.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
-TOTAL PROBLEMS TRANSCRIBED: 196
+--- [C10-T-05] [BC] AP FRQ #6 Classic — Integrate 1/(1+x) Term-by-Term to Build ln(1+x)! ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP Calculus B C. AP Free Response number 6 Classic, Integrate 1 over 1 plus x Term-by-Term to Build natural log of 1 plus x factorial together.
+    (guide, pause 360ms): Guaranteed B C Free Response Question number 6 Move: Start from geometric series 1 over 1 plus t equals 1 minus t plus t squared minus t cubed plus, and so on, and integrate term-by-term from 0 to x to derive natural log of 1 plus x equals x minus x squared over 2 plus x cubed over 3 minus, and so on,! Check accuracy at x equals 0.6.
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: natural log of 1 plus x equals x minus x squared over 2 plus x cubed over 3 minus x to the fourth over 4 plus, and so on, R equals 1.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 3]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 300ms): 1. the integral of 0 x 1 minus t plus t squared minus t cubed plus, and so on, d t equals x minus x squared over 2 plus x cubed over 3 minus x to the fourth over 4 plus, and so on.
+  [CALCULATION · STEP 2 OF 3]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. 4-term sum at x equals 0.6: 0.4596 versus exact natural log of 1.6 equals 0.4700.
+  [CALCULATION · STEP 3 OF 3]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 3. Alternating error bound is less than or equal to the absolute value of x to the 5 over 5 equals 0.0156.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Series Approximately comes out to 0.4596.
+    (reveal, pause 300ms): And Interval of Conv comes out to minus 1, 1.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
+TOTAL PROBLEMS TRANSCRIBED: 212

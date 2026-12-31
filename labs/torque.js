@@ -46,6 +46,7 @@
         { code: "ROT-T-01", name: "Wrench & Angled Force" },
         { code: "ROT-T-02", name: "Seesaw Balance (Στ = 0)" },
         { code: "ROT-T-03", name: "Cantilever Beam + Cable" },
+        { code: "ROT-T-04", name: "Leaning Ladder Friction" },
       ],
     },
     inertia: {
@@ -53,6 +54,7 @@
       problems: [
         { code: "ROT-I-01", name: "AP FRQ: Massive Pulley" },
         { code: "ROT-I-02", name: "Ring vs. Disk Inertia" },
+        { code: "ROT-I-03", name: "Parallel-Axis Pivot Shift" },
       ],
     },
     coupled: {
@@ -501,6 +503,100 @@
       };
     }
 
+    if (code === "ROT-T-04") {
+      const p = custom || { m: 16, theta: 55, mu: 0.45 };
+      const rad = (p.theta * Math.PI) / 180;
+      const muMin = 1 / (2 * Math.tan(rad));
+      const fWall = (p.m * G) / (2 * Math.tan(rad));
+      const holds = p.mu >= muMin;
+      return {
+        code,
+        title: "Leaning Ladder Against a Frictionless Wall — Static Equilibrium",
+        params: p,
+        totalTime: 2.6,
+        sliders: [
+          { key: "m", label: "Ladder Mass (m)", unit: "kg", min: 5, max: 40, step: 1 },
+          { key: "theta", label: "Floor Angle (θ)", unit: "°", min: 25, max: 75, step: 1 },
+          { key: "mu", label: "Floor Friction (μ_s)", unit: "", min: 0.1, max: 1.0, step: 0.05 },
+        ],
+        promptHTML: `<p>A uniform <strong>${p.m} kg</strong> ladder leans at <strong>${p.theta}°</strong> above a rough floor (<strong>μ<sub>s</sub> = ${p.mu.toFixed(2)}</strong>) against a <strong>frictionless vertical wall</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> the minimum static friction coefficient <strong>μ<sub>min</sub> = 1 / (2 tan θ)</strong> required so the ladder does not slip!</p>`,
+        quiz: {
+          promptHTML: `Taking the <strong>bottom of the ladder</strong> as the pivot, which force balances gravity&rsquo;s torque to keep the ladder from rotating downward?`,
+          options: [
+            { label: "The horizontal normal force from the smooth wall", correct: true },
+            { label: "The vertical normal force from the floor", correct: false },
+            { label: "Static friction at the bottom", correct: false },
+            { label: "Air resistance on the ladder", correct: false },
+          ],
+          correctMsg: `Yes! Both floor forces pass through the bottom pivot (zero lever arm!), leaving only wall normal force F_wall = ${fWall.toFixed(1)} N balancing mg → μ_min = 1/(2 tan ${p.theta}°) = ${muMin.toFixed(2)}!`,
+          wrongMsg: "Forces acting AT the pivot produce zero torque! Only the smooth wall's horizontal normal force counteracts gravity's torque.",
+        },
+        solHTML: `<p class="mono-block">
+          1. Torque about floor contact: mg(L/2)cos θ = F<sub>wall</sub>·L sin θ → F<sub>wall</sub> = mg / (2 tan θ) = <strong>${fWall.toFixed(1)} N</strong><br />
+          2. Horizontal balance: f<sub>s</sub> = F<sub>wall</sub> ≤ μ<sub>s</sub>·mg → <strong>μ<sub>min</sub> = 1 / (2 tan ${p.theta}°) = ${muMin.toFixed(2)}</strong><br />
+          3. Status (μ<sub>s</sub> = ${p.mu.toFixed(2)}): <strong>${holds ? "STABLE — Holds!" : "SLIPS — Angle too shallow!"}</strong>
+        </p>`,
+        telemetry: () => [
+          { label: "Wall Force F_w", val: `${fWall.toFixed(1)} N` },
+          { label: "Min μ_s Needed", val: `${muMin.toFixed(2)}` },
+          { label: "Status", val: holds ? "Holds!" : "Slips!" },
+        ],
+        preds: [
+          { label: "Min Friction μ_min", val: `${muMin.toFixed(2)}` },
+          { label: "Wall Normal F_w", val: `${fWall.toFixed(1)} N` },
+        ],
+        eq: `μ_min = 1 / (2 tan θ) = ${muMin.toFixed(2)} · Mass & L cancel!`,
+      };
+    }
+
+    if (code === "ROT-I-03") {
+      const p = custom || { M: 3.0, L: 2.0, d: 0.5, tau: 6.0 };
+      const iCm = (1 / 12) * p.M * p.L * p.L;
+      const iPar = iCm + p.M * p.d * p.d;
+      const alphaPar = p.tau / iPar;
+      return {
+        code,
+        title: "Parallel-Axis Theorem (I = I_cm + Md²) — Moving the Pivot",
+        params: p,
+        totalTime: 2.8,
+        sliders: [
+          { key: "M", label: "Rod Mass (M)", unit: "kg", min: 1, max: 8, step: 0.5 },
+          { key: "L", label: "Rod Length (L)", unit: "m", min: 1.0, max: 4.0, step: 0.2 },
+          { key: "d", label: "Pivot Shift (d)", unit: "m", min: 0, max: 1.0, step: 0.1 },
+          { key: "tau", label: "Applied Torque (τ)", unit: "N·m", min: 2, max: 20, step: 1 },
+        ],
+        promptHTML: `<p>A uniform <strong>${p.M} kg</strong>, <strong>${p.L} m</strong> rod (<strong>I<sub>cm</sub> = ML²/12</strong>) has its pivot shifted a distance <strong>d = ${p.d} m</strong> away from its center of mass and feels a torque of <strong>${p.tau} N·m</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> the new rotational inertia <strong>I = I<sub>cm</sub> + Md²</strong> and resulting angular acceleration <strong>α</strong>.</p>`,
+        quiz: {
+          promptHTML: `Where should you place the pivot axis of any rigid body to achieve the <strong>SMALLEST possible rotational inertia I</strong>?`,
+          options: [
+            { label: "Right through its center of mass (d = 0)", correct: true },
+            { label: "At the very end of the rod (d = L/2)", correct: false },
+            { label: "Outside the object", correct: false },
+            { label: "Pivot location does not affect I", correct: false },
+          ],
+          correctMsg: `Yes! By I = I_cm + Md², since Md² ≥ 0 always, I is strictly minimized at the center of mass (I_cm = ${iCm.toFixed(2)} vs. I = ${iPar.toFixed(2)} kg·m²)!`,
+          wrongMsg: "I = I_cm + Md² always ADDS Md² ≥ 0 as you move away from the center of mass, so I is always smallest at the CM!",
+        },
+        solHTML: `<p class="mono-block">
+          1. Center-of-mass inertia: I<sub>cm</sub> = (1/12)ML² = <strong>${iCm.toFixed(2)} kg·m²</strong><br />
+          2. Parallel-Axis Theorem: I = I<sub>cm</sub> + Md² = ${iCm.toFixed(2)} + ${p.M}(${p.d})² = <strong>${iPar.toFixed(2)} kg·m²</strong><br />
+          3. Angular accel: α = τ / I = ${p.tau} / ${iPar.toFixed(2)} = <strong>${alphaPar.toFixed(2)} rad/s²</strong>
+        </p>`,
+        telemetry: () => [
+          { label: "I_cm (d=0)", val: `${iCm.toFixed(2)} kg·m²` },
+          { label: "Shifted I", val: `${iPar.toFixed(2)} kg·m²` },
+          { label: "Accel α", val: `${alphaPar.toFixed(2)} rad/s²` },
+        ],
+        preds: [
+          { label: "Shifted Inertia I", val: `${iPar.toFixed(2)} kg·m²` },
+          { label: "Angular Accel α", val: `${alphaPar.toFixed(2)} rad/s²` },
+        ],
+        eq: `I = I_cm + Md² = ${iPar.toFixed(2)} kg·m² · α = ${alphaPar.toFixed(2)} rad/s²`,
+      };
+    }
+
     // ROT-C-02: Hinged Rod Released from Rest
     const p = custom || { M: 2.0, L: 1.5 };
     const alpha0 = (1.5 * G) / p.L;
@@ -601,8 +697,12 @@
       };
       range.addEventListener("input", () => { num.value = range.value; apply(Number(range.value)); });
       num.addEventListener("change", () => {
-        const v = Number(num.value);
-        if (Number.isFinite(v)) { range.value = Math.max(s.min, Math.min(s.max, v)); apply(v); }
+        const raw = Number(num.value);
+        if (!Number.isFinite(raw)) { num.value = def.params[s.key]; return; }
+        const v = window.stemSafeNum ? window.stemSafeNum(raw, s) : raw;
+        num.value = v;
+        range.value = Math.max(s.min, Math.min(s.max, v));
+        apply(v);
       });
 
       group.append(row, range);
@@ -611,28 +711,34 @@
   }
 
   function updateTextAndQuiz() {
+    const clean = window.stemCleanMathHTML || ((x) => x);
     els.codeBadge.textContent = def.code;
     els.secBadge.textContent = SECTIONS[state.section].label;
     els.title.textContent = def.title;
-    els.prompt.innerHTML = def.promptHTML;
-    els.solBody.innerHTML = def.solHTML;
+    els.prompt.innerHTML = clean(def.promptHTML);
+    els.solBody.innerHTML = clean(def.solHTML);
     els.solDetails.open = false;
-    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${pr.label}</span><span class="pred-val">${pr.val}</span></div>`).join("");
-    els.eqBox.innerHTML = `<div class="eq-line">${def.eq}</div>`;
+    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${clean(pr.label)}</span><span class="pred-val">${clean(pr.val)}</span></div>`).join("");
+    els.eqBox.innerHTML = `<div class="eq-line">${clean(def.eq)}</div>`;
 
-    els.quizPrompt.innerHTML = def.quiz.promptHTML;
+    els.quizPrompt.innerHTML = clean(def.quiz.promptHTML);
     els.quizOpts.innerHTML = "";
     els.quizFb.textContent = "";
     els.quizFb.className = "quiz-feedback";
-    def.quiz.options.forEach((opt) => {
+    const opts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+    opts.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-option";
-      btn.textContent = opt.label;
+      btn.textContent = clean(opt.label);
+      if (opt.correct) btn.dataset.isCorrect = "true";
       btn.addEventListener("click", () => {
-        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; });
+        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => {
+          b.disabled = true;
+          if (b.dataset.isCorrect === "true") b.classList.add("correct");
+        });
         btn.classList.add(opt.correct ? "correct" : "wrong");
-        els.quizFb.textContent = opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg;
+        els.quizFb.textContent = clean(opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg);
         els.quizFb.className = `quiz-feedback ${opt.correct ? "ok" : "err"}`;
       });
       els.quizOpts.appendChild(btn);
@@ -814,6 +920,43 @@
       return;
     }
 
+    if (state.code === "ROT-T-04") {
+      const rad = (p.theta * Math.PI) / 180;
+      const muMin = 1 / (2 * Math.tan(rad));
+      const holds = p.mu >= muMin;
+      const wallX = 630, floorY = 330, Lpx = 250;
+      const slipRad = holds ? rad : Math.max(0.18, rad - prog * (rad - 0.18));
+      const bx = wallX - Lpx * Math.cos(slipRad);
+      const ty = floorY - Lpx * Math.sin(slipRad);
+      ctx.fillStyle = "#94a3b8"; ctx.fillRect(wallX, 55, 22, floorY - 55);
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(140, floorY, 540, 16);
+      ctx.strokeStyle = "#b45309"; ctx.lineWidth = 10; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(bx, floorY - 4); ctx.lineTo(wallX - 4, ty); ctx.stroke();
+      drawPill(`θ = ${p.theta}° · μ_min = ${muMin.toFixed(2)}`, 360, 52, holds ? "#047857" : "#b91c1c");
+      drawPill(holds ? "Equilibrium: ΣF = 0, Στ = 0 ✓" : "SLIPPING! μ_s < 1/(2 tan θ)", 360, 82, holds ? "#047857" : "#dc2626");
+      return;
+    }
+
+    if (state.code === "ROT-I-03") {
+      const iCm = (1 / 12) * p.M * p.L * p.L;
+      const iPar = iCm + p.M * p.d * p.d;
+      const a1 = p.tau / iCm, a2 = p.tau / iPar;
+      const rodLen = 200;
+      const shiftPx = (p.d / Math.max(0.5, p.L)) * rodLen;
+      [[240, 200, 0, a1, "#2563eb", "Pivot at CM (Fastest α)"], [640, 200, shiftPx, a2, "#ea580c", `Shifted d=${p.d}m (Larger I)`]].forEach(([cx, cy, sh, al, col, lbl]) => {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(0.5 * al * (prog * 1.4) * (prog * 1.4));
+        ctx.fillStyle = col;
+        ctx.fillRect(-rodLen / 2 - sh, -9, rodLen, 18);
+        ctx.restore();
+        ctx.fillStyle = "#0f172a"; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+        drawPill(lbl, cx, 55, col);
+      });
+      drawPill(`I_cm = ${iCm.toFixed(2)} → I_shifted = ${iPar.toFixed(2)} kg·m²`, 450, 355, "#0f172a");
+      return;
+    }
+
     // ROT-C-02: Hinged Rod Falling
     const hx = 240, hy = 155, len = 340;
     const ang = prog * prog * (Math.PI / 2);
@@ -873,6 +1016,8 @@
     else if (state.code === "ROT-I-01") c = { M: pickD([2, 4, 8], [2, 4, 6, 8], [3.5, 5.5, 7.5, 10.5], p.M), m: pickD([2, 4], [1.5, 2, 3, 5], [2.5, 4.2, 6.8, 9.4], p.m), R: pickD([0.2, 0.5], [0.2, 0.25, 0.4, 0.5], [0.15, 0.35, 0.45, 0.55], p.R) };
     else if (state.code === "ROT-I-02") c = { M: pickD([2, 4], [2, 3, 5, 6], [2.5, 4.4, 6.8, 8.5], p.M), R: pickD([0.5, 1.0], [0.4, 0.5, 0.8, 1.0], [0.35, 0.65, 0.85, 1.15], p.R), tau: pickD([4, 8, 10], [4, 6, 10, 14], [5, 9, 13, 18], p.tau) };
     else if (state.code === "ROT-C-01") c = { m: pickD([0.3, 0.6, 1.2], [0.5, 0.9, 1.5, 2.4], [0.45, 0.85, 1.75, 3.2], p.m), R: pickD([0.05, 0.1], [0.06, 0.08, 0.12, 0.16], [0.07, 0.11, 0.17, 0.22], p.R) };
+    else if (state.code === "ROT-T-04") c = { m: pickD([10, 20], [12, 16, 20, 28], [14, 19, 26, 35], p.m), theta: pickD([45, 60], [40, 50, 55, 65], [32, 42, 58, 68], p.theta), mu: pickD([0.3, 0.6], [0.25, 0.4, 0.55, 0.7], [0.2, 0.35, 0.5, 0.8], p.mu) };
+    else if (state.code === "ROT-I-03") c = { M: pickD([2, 4], [2, 3, 4, 6], [2.5, 3.8, 5.4, 7.2], p.M), L: pickD([2.0, 3.0], [1.6, 2.0, 2.4, 3.0], [1.4, 2.2, 2.8, 3.6], p.L), d: pickD([0.5, 1.0], [0.3, 0.5, 0.7, 0.9], [0.2, 0.4, 0.6, 0.8], p.d), tau: pickD([4, 8, 12], [6, 8, 12, 16], [5, 9, 14, 19], p.tau) };
     else c = { M: pickD([1, 2, 4], [1.5, 2, 3, 5], [1.8, 3.4, 5.6, 8.2], p.M), L: pickD([1.0, 2.0, 3.0], [1.2, 1.5, 2.0, 2.5], [1.3, 1.8, 2.7, 3.6], p.L) };
 
     def = buildProblem(state.code, c);

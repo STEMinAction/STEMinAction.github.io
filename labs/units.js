@@ -100,7 +100,8 @@
     els.quizPrompt.innerHTML = promptHTML;
     els.quizFb.textContent = "";
     els.quizOpts.innerHTML = "";
-    options.forEach((opt) => {
+    const shuf = window.stemShuffle ? window.stemShuffle(options) : options;
+    shuf.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-btn";
@@ -188,6 +189,7 @@
   }
 
   els.newBtn.addEventListener("click", () => loadCode(code));
+  window.addEventListener("stem:difficulty-change", () => loadCode(code));
   els.tabs.forEach((b) => b.addEventListener("click", () => loadCode(b.dataset.unitProblem)));
   window.loadUnitsProblem = loadCode;
 

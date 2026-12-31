@@ -403,7 +403,9 @@
     els.quizPrompt.innerHTML = def.quiz.promptHTML;
     els.quizFb.textContent = "";
     els.quizOpts.innerHTML = "";
-    def.quiz.options.forEach((opt) => {
+    const clean = window.stemCleanMathHTML || ((x) => x);
+    const k1Opts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+    k1Opts.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-btn";
@@ -417,7 +419,7 @@
     });
     els.solDetails.open = false;
     els.solSummary.textContent = `Show Step-by-Step Solution (${def.code})`;
-    els.solBody.innerHTML = def.solHTML;
+    els.solBody.innerHTML = clean(def.solHTML);
   }
 
   function setCards(target, items) {

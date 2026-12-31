@@ -532,6 +532,55 @@
             },
             randomize: (p) => ({ pow: pickD([0.5, 1, 2], [0.5, 1, 1.5, 2, 3], [0.75, 1, 1.25, 2.25, 3.25], p.pow) }),
           },
+          {
+            code: "C6-T-06",
+            name: "Completing the Square → Arctan Integral",
+            build(custom) {
+              const p = custom || { h: 1, a: 2 };
+              // ∫ 1 / ((x - h)^2 + a^2) dx = (1/a) arctan((x - h)/a)
+              const f = (x) => 1 / ((x - p.h) * (x - p.h) + p.a * p.a);
+              const exact = (Math.atan((p.h + p.a - p.h) / p.a) - Math.atan((p.h - p.h) / p.a)) / p.a; // (pi/4)/a
+              const bCoef = -2 * p.h;
+              const cConst = p.h * p.h + p.a * p.a;
+              return {
+                title: "AP AB/BC Trick — Completing the Square for ∫ dx / (x² + bx + c)",
+                params: p,
+                sliders: [
+                  { key: "h", label: "Shift (h)", unit: "", min: 1, max: 4, step: 1 },
+                  { key: "a", label: "Scale (a)", unit: "", min: 1, max: 4, step: 1 },
+                ],
+                promptHTML: `<p><strong>AP Non-Calculator Favorite:</strong> Evaluate <strong>∫<sub>${p.h}</sub><sup>${p.h + p.a}</sup> dx / (x² ${bCoef < 0 ? "− " + Math.abs(bCoef) : "+ " + bCoef}x + ${cConst})</strong> by completing the square in the denominator!</p>`,
+                quiz: {
+                  promptHTML: `After rewriting <strong>x² − ${2 * p.h}x + ${cConst}</strong> as <strong>(x − ${p.h})² + ${p.a * p.a}</strong>, which antiderivative family appears?`,
+                  options: [
+                    { label: `(1/${p.a}) arctan((x − ${p.h}) / ${p.a})`, correct: true },
+                    { label: `ln |x² − ${2 * p.h}x + ${cConst}|`, correct: false },
+                    { label: `arcsin((x − ${p.h}) / ${p.a})`, correct: false },
+                    { label: `−1 / (x − ${p.h})`, correct: false },
+                  ],
+                  correctMsg: `Yes! ∫ du / (u² + a²) = (1/a) arctan(u/a) → from u = 0 to u = ${p.a} gives (1/${p.a})·(π/4) = π/${4 * p.a} ≈ ${exact.toFixed(4)}!`,
+                  wrongMsg: "Whenever an irreducible quadratic has NO linear term in the numerator, complete the square to get (u² + a²) → (1/a) arctan(u/a)!",
+                },
+                solHTML: `<p class="mono-block">1. Complete square: x² − ${2 * p.h}x + ${cConst} = (x − ${p.h})² + ${p.a}²<br />2. Let u = x − ${p.h}: (1/${p.a}) [arctan(u/${p.a})]<sub>0</sub><sup>${p.a}</sup> = (1/${p.a})(π/4 − 0) = <strong>π / ${4 * p.a} ≈ ${exact.toFixed(4)}</strong></p>`,
+                telemetry: (prog) => {
+                  const x = p.h + prog * p.a;
+                  const cur = Math.atan((x - p.h) / p.a) / p.a;
+                  return [{ label: "Upper x", val: x.toFixed(2) }, { label: "Area So Far", val: cur.toFixed(4) }, { label: "Exact π/(4a)", val: exact.toFixed(4) }];
+                },
+                preds: [{ label: "Exact Value", val: `π/${4 * p.a} (${exact.toFixed(3)})` }, { label: "Square Form", val: `(x−${p.h})²+${p.a * p.a}` }],
+                eq: `∫ dx/((x−${p.h})²+${p.a}²) = (1/${p.a}) arctan((x−${p.h})/${p.a})`,
+                draw(g, prog) {
+                  g.clear();
+                  const pl = g.makePlane(p.h - 2, p.h + p.a + 2, -0.05, Math.max(0.4, f(p.h) * 1.25));
+                  const xEnd = p.h + Math.max(0.05, prog) * p.a;
+                  pl.shade(f, p.h, xEnd, "rgba(37,99,235,0.28)");
+                  pl.plot(f, "#2563eb", 3);
+                  g.pill(`Complete the square → (x−${p.h})² + ${p.a}² · Area = π/${4 * p.a} ≈ ${exact.toFixed(3)}`, 450, 22, "#1d4ed8");
+                },
+              };
+            },
+            randomize: (p) => ({ h: pickD([1, 2], [1, 2, 3], [2, 3, 4], p.h), a: pickD([1, 2], [1, 2, 3], [2, 3, 4], p.a) }),
+          },
         ],
       },
     ],

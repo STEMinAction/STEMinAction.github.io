@@ -39,6 +39,7 @@
         { code: "SHM-S-01", name: "Horizontal Mass-Spring" },
         { code: "SHM-S-02", name: "Vertical Spring SHM" },
         { code: "SHM-S-03", name: "SHM Energy (KE + U_s)" },
+        { code: "SHM-S-04", name: "Springs in Series vs. Parallel" },
       ],
     },
     pendulum: {
@@ -46,6 +47,7 @@
       problems: [
         { code: "SHM-P-01", name: "Pendulum Period (2π√L/g)" },
         { code: "SHM-P-02", name: "AP FRQ: T² vs. L Lab" },
+        { code: "SHM-P-03", name: "Pendulum in Accel Elevator" },
       ],
     },
     graphs: {
@@ -53,6 +55,7 @@
       problems: [
         { code: "SHM-G-01", name: "Phase Sync: x, v, a Graphs" },
         { code: "SHM-G-02", name: "AP FRQ: Mass Drop on SHM" },
+        { code: "SHM-G-03", name: "Riding Block Slip Limit" },
       ],
     },
   };
@@ -399,6 +402,145 @@
       };
     }
 
+    if (code === "SHM-S-04") {
+      const p = custom || { m: 2.0, k1: 60, k2: 60 };
+      const kPar = p.k1 + p.k2;
+      const kSer = (p.k1 * p.k2) / (p.k1 + p.k2);
+      const tPar = 2 * Math.PI * Math.sqrt(p.m / kPar);
+      const tSer = 2 * Math.PI * Math.sqrt(p.m / kSer);
+      return {
+        code,
+        title: "Springs in Parallel vs. Series — Equivalent Stiffness & Period",
+        params: p,
+        totalTime: 3.2,
+        sliders: [
+          { key: "m", label: "Block Mass (m)", unit: "kg", min: 0.5, max: 8, step: 0.5 },
+          { key: "k1", label: "Spring k₁", unit: "N/m", min: 20, max: 160, step: 10 },
+          { key: "k2", label: "Spring k₂", unit: "N/m", min: 20, max: 160, step: 10 },
+        ],
+        promptHTML: `<p>Two springs (<strong>k₁ = ${p.k1} N/m</strong>, <strong>k₂ = ${p.k2} N/m</strong>) hold a <strong>${p.m} kg</strong> block — first side-by-side (<strong>parallel</strong>), then end-to-end (<strong>series</strong>).</p>
+          <p class="prompt-question"><strong>Compare:</strong> the equivalent spring constant <strong>k<sub>eq</sub></strong> and oscillation period <strong>T</strong> of both setups!</p>`,
+        quiz: {
+          promptHTML: `Putting two identical springs in <strong>series (end-to-end)</strong> instead of a single spring makes the system&rsquo;s period:`,
+          options: [
+            { label: "Longer by √2 (k_eq drops in half!)", correct: true },
+            { label: "Shorter by √2 (k_eq doubles)", correct: false },
+            { label: "Unchanged", correct: false },
+            { label: "Twice as long", correct: false },
+          ],
+          correctMsg: `Spot on! Series springs stretch twice as easily (k_ser = ${kSer.toFixed(1)} N/m → T = ${tSer.toFixed(2)} s), whereas parallel springs double stiffness (k_par = ${kPar.toFixed(1)} N/m → T = ${tPar.toFixed(2)} s)!`,
+          wrongMsg: "Parallel springs share the load (k_par = k₁ + k₂, stiffer, faster); series springs add stretches (1/k_ser = 1/k₁ + 1/k₂, softer, slower)!",
+        },
+        solHTML: `<p class="mono-block">
+          1. Parallel: k<sub>par</sub> = k₁ + k₂ = ${kPar.toFixed(1)} N/m → <strong>T<sub>par</sub> = ${tPar.toFixed(2)} s</strong><br />
+          2. Series: k<sub>ser</sub> = (k₁k₂)/(k₁+k₂) = ${kSer.toFixed(1)} N/m → <strong>T<sub>ser</sub> = ${tSer.toFixed(2)} s</strong>
+        </p>`,
+        telemetry: () => [
+          { label: "Parallel T", val: `${tPar.toFixed(2)} s (k=${kPar})` },
+          { label: "Series T", val: `${tSer.toFixed(2)} s (k=${kSer.toFixed(1)})` },
+          { label: "Ratio T_ser/T_par", val: `${(tSer / tPar).toFixed(2)}×` },
+        ],
+        preds: [
+          { label: "Parallel Period", val: `${tPar.toFixed(2)} s` },
+          { label: "Series Period", val: `${tSer.toFixed(2)} s` },
+        ],
+        eq: `k_par = k₁ + k₂ = ${kPar} · k_ser = k₁k₂/(k₁+k₂) = ${kSer.toFixed(1)} N/m`,
+      };
+    }
+
+    if (code === "SHM-P-03") {
+      const p = custom || { L: 1.5, aElev: 3.0 };
+      const gEff = Math.max(1.0, G + p.aElev);
+      const tRest = 2 * Math.PI * Math.sqrt(p.L / G);
+      const tElev = 2 * Math.PI * Math.sqrt(p.L / gEff);
+      return {
+        code,
+        title: "Pendulum in an Accelerating Elevator — Effective Gravity (g_eff)",
+        params: p,
+        totalTime: 3.2,
+        sliders: [
+          { key: "L", label: "String Length (L)", unit: "m", min: 0.5, max: 4.0, step: 0.1 },
+          { key: "aElev", label: "Elevator Accel (a, +up)", unit: "m/s²", min: -6.0, max: 6.0, step: 0.5 },
+        ],
+        promptHTML: `<p>A <strong>${p.L} m</strong> simple pendulum hangs inside an elevator accelerating vertically at <strong>a = ${p.aElev >= 0 ? "+" : ""}${p.aElev} m/s²</strong> (${p.aElev >= 0 ? "upward" : "downward"}).</p>
+          <p class="prompt-question"><strong>Find:</strong> the effective gravity <strong>g<sub>eff</sub> = g + a</strong> and how the period <strong>T</strong> changes compared to a stationary elevator!</p>`,
+        quiz: {
+          promptHTML: `When an elevator accelerates <strong>UPWARD</strong> at a = +3 m/s², what happens to the pendulum&rsquo;s period T?`,
+          options: [
+            { label: "Period DECREASES because g_eff = g + a is larger", correct: true },
+            { label: "Period INCREASES because tension is larger", correct: false },
+            { label: "Period stays the same because L did not change", correct: false },
+            { label: "The pendulum stops swinging", correct: false },
+          ],
+          correctMsg: `Yes! Upward acceleration raises g_eff = g + a = ${gEff.toFixed(1)} m/s², making the restoring torque stronger and cutting period from ${tRest.toFixed(2)} s to ${tElev.toFixed(2)} s!`,
+          wrongMsg: "Inside an elevator accelerating upward (+a), g_eff = g + a increases, so T = 2π√(L/g_eff) gets SHORTER!",
+        },
+        solHTML: `<p class="mono-block">
+          1. Effective gravity: g<sub>eff</sub> = g + a = 9.8 + (${p.aElev}) = <strong>${gEff.toFixed(1)} m/s²</strong><br />
+          2. Stationary T₀ = 2π√(${p.L}/9.8) = ${tRest.toFixed(2)} s · Elevator <strong>T = 2π√(${p.L}/${gEff.toFixed(1)}) = ${tElev.toFixed(2)} s</strong>
+        </p>`,
+        telemetry: () => [
+          { label: "g_eff", val: `${gEff.toFixed(1)} m/s²` },
+          { label: "Rest Period T₀", val: `${tRest.toFixed(2)} s` },
+          { label: "Elevator T", val: `${tElev.toFixed(2)} s` },
+        ],
+        preds: [
+          { label: "Elevator Period T", val: `${tElev.toFixed(2)} s` },
+          { label: "Effective g_eff", val: `${gEff.toFixed(1)} m/s²` },
+        ],
+        eq: `T = 2π√(L / (g + a)) = ${tElev.toFixed(2)} s`,
+      };
+    }
+
+    if (code === "SHM-G-03") {
+      const p = custom || { M: 3.0, k: 75, mu: 0.4, A: 0.14 };
+      const omega = Math.sqrt(p.k / p.M);
+      const aMaxBlock = omega * omega * p.A;
+      const aSlip = p.mu * G;
+      const aMaxAmp = (p.mu * G) / (omega * omega);
+      const stays = aMaxBlock <= aSlip;
+      return {
+        code,
+        title: "AP Synthesis — Small Block Riding on an Oscillating Mass-Spring",
+        params: p,
+        totalTime: 3.0,
+        sliders: [
+          { key: "M", label: "Total Mass (M)", unit: "kg", min: 1, max: 8, step: 0.5 },
+          { key: "k", label: "Spring Constant (k)", unit: "N/m", min: 25, max: 150, step: 5 },
+          { key: "mu", label: "Static Friction (μ_s)", unit: "", min: 0.1, max: 0.8, step: 0.05 },
+          { key: "A", label: "Amplitude (A)", unit: "m", min: 0.05, max: 0.4, step: 0.01 },
+        ],
+        promptHTML: `<p>A small coin rests atop a <strong>${p.M} kg</strong> block oscillating on a spring (<strong>k = ${p.k} N/m</strong>, <strong>μ<sub>s</sub> = ${p.mu.toFixed(2)}</strong>) with amplitude <strong>A = ${p.A.toFixed(2)} m</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> the maximum amplitude <strong>A<sub>max</sub> = μ<sub>s</sub>Mg / k</strong> before the coin slips off at the turnaround points!</p>`,
+        quiz: {
+          promptHTML: `At WHICH point in the oscillation is the top block MOST likely to slip?`,
+          options: [
+            { label: "At the extreme endpoints (x = ±A), where acceleration a = ω²A is maximum!", correct: true },
+            { label: "At equilibrium (x = 0), where speed is maximum", correct: false },
+            { label: "Halfway to the endpoint", correct: false },
+            { label: "Equally likely everywhere", correct: false },
+          ],
+          correctMsg: `Spot on! Static friction provides f_s = m·a, which peaks at x = ±A (a_max = ω²A = ${aMaxBlock.toFixed(2)} m/s² vs. μ_s g = ${aSlip.toFixed(2)} m/s²) → A_max = ${aMaxAmp.toFixed(3)} m!`,
+          wrongMsg: "Slipping happens where the required horizontal force m·a is largest — at the turning points x = ±A where acceleration peaks!",
+        },
+        solHTML: `<p class="mono-block">
+          1. Slip condition at x = ±A: a<sub>max</sub> = ω²A = (k/M)·A ≤ μ<sub>s</sub>g<br />
+          2. Max safe amplitude: <strong>A<sub>max</sub> = μ<sub>s</sub>Mg / k = ${aMaxAmp.toFixed(3)} m</strong><br />
+          3. Current A = ${p.A.toFixed(2)} m → <strong>${stays ? "STAYS PUT (No Slip!)" : "SLIPS AT ENDPOINTS!"}</strong>
+        </p>`,
+        telemetry: () => [
+          { label: "Peak a_max", val: `${aMaxBlock.toFixed(2)} m/s²` },
+          { label: "Friction Limit μg", val: `${aSlip.toFixed(2)} m/s²` },
+          { label: "Status", val: stays ? "No Slip ✓" : "Slips!" },
+        ],
+        preds: [
+          { label: "Max Safe A_max", val: `${aMaxAmp.toFixed(3)} m` },
+          { label: "Peak Accel ω²A", val: `${aMaxBlock.toFixed(2)} m/s²` },
+        ],
+        eq: `A_max = μ_s·M·g / k = ${aMaxAmp.toFixed(3)} m`,
+      };
+    }
+
     // SHM-G-02: AP FRQ Mass Drops Onto Oscillating Block at x = 0
     const p = custom || { m1: 2.0, m2: 2.0, k: 80, A1: 0.4 };
     const T1 = 2 * Math.PI * Math.sqrt(p.m1 / p.k);
@@ -479,29 +621,37 @@
         updateTextAndQuiz(); updateReadouts(); draw();
       };
       range.addEventListener("input", () => { num.value = range.value; apply(Number(range.value)); });
-      num.addEventListener("change", () => { const v = Number(num.value); if (Number.isFinite(v)) { range.value = Math.max(s.min, Math.min(s.max, v)); apply(v); } });
+      num.addEventListener("change", () => {
+        const raw = Number(num.value);
+        if (!Number.isFinite(raw)) { num.value = def.params[s.key]; return; }
+        const v = window.stemSafeNum ? window.stemSafeNum(raw, s) : raw;
+        num.value = v; range.value = Math.max(s.min, Math.min(s.max, v)); apply(v);
+      });
       group.append(row, range); els.controls.appendChild(group);
     });
   }
 
   function updateTextAndQuiz() {
+    const clean = window.stemCleanMathHTML || ((x) => x);
     els.codeBadge.textContent = def.code;
     els.secBadge.textContent = SECTIONS[state.section].label;
     els.title.textContent = def.title;
-    els.prompt.innerHTML = def.promptHTML;
-    els.solBody.innerHTML = def.solHTML;
+    els.prompt.innerHTML = clean(def.promptHTML);
+    els.solBody.innerHTML = clean(def.solHTML);
     els.solDetails.open = false;
-    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${pr.label}</span><span class="pred-val">${pr.val}</span></div>`).join("");
-    els.eqBox.innerHTML = `<div class="eq-line">${def.eq}</div>`;
-    els.quizPrompt.innerHTML = def.quiz.promptHTML;
+    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${clean(pr.label)}</span><span class="pred-val">${clean(pr.val)}</span></div>`).join("");
+    els.eqBox.innerHTML = `<div class="eq-line">${clean(def.eq)}</div>`;
+    els.quizPrompt.innerHTML = clean(def.quiz.promptHTML);
     els.quizOpts.innerHTML = "";
     els.quizFb.textContent = ""; els.quizFb.className = "quiz-feedback";
-    def.quiz.options.forEach((opt) => {
-      const btn = document.createElement("button"); btn.type = "button"; btn.className = "quiz-option"; btn.textContent = opt.label;
+    const opts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+    opts.forEach((opt) => {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "quiz-option"; btn.textContent = clean(opt.label);
+      if (opt.correct) btn.dataset.isCorrect = "true";
       btn.addEventListener("click", () => {
-        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; });
+        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; if (b.dataset.isCorrect === "true") b.classList.add("correct"); });
         btn.classList.add(opt.correct ? "correct" : "wrong");
-        els.quizFb.textContent = opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg;
+        els.quizFb.textContent = clean(opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg);
         els.quizFb.className = `quiz-feedback ${opt.correct ? "ok" : "err"}`;
       });
       els.quizOpts.appendChild(btn);
@@ -601,6 +751,54 @@
       return;
     }
 
+    if (state.code === "SHM-S-04") {
+      const kPar = p.k1 + p.k2, kSer = (p.k1 * p.k2) / (p.k1 + p.k2);
+      const tPar = 2 * Math.PI * Math.sqrt(p.m / kPar), tSer = 2 * Math.PI * Math.sqrt(p.m / kSer);
+      const x1 = 440 + Math.cos((prog * 3.2 / tPar) * Math.PI * 2) * 95;
+      const x2 = 440 + Math.cos((prog * 3.2 / tSer) * Math.PI * 2) * 95;
+      ctx.fillStyle = "#475569"; ctx.fillRect(75, 70, 14, 275);
+      drawSpring(89, 128, x1 - 28, 128, 9, "#2563eb");
+      drawSpring(89, 158, x1 - 28, 158, 9, "#2563eb");
+      ctx.fillStyle = "#2563eb"; ctx.fillRect(x1 - 28, 118, 56, 50);
+      drawPill(`Parallel: T = ${tPar.toFixed(2)} s (Fast!)`, 680, 143, "#1d4ed8");
+      const mid = (89 + x2 - 28) / 2;
+      drawSpring(89, 275, mid, 275, 7, "#ea580c");
+      drawSpring(mid, 275, x2 - 28, 275, 7, "#16a34a");
+      ctx.fillStyle = "#ea580c"; ctx.fillRect(x2 - 28, 250, 56, 50);
+      drawPill(`Series: T = ${tSer.toFixed(2)} s (Slow!)`, 680, 275, "#c2410c");
+      return;
+    }
+
+    if (state.code === "SHM-P-03") {
+      const gEff = Math.max(1.0, G + p.aElev);
+      const tElev = 2 * Math.PI * Math.sqrt(p.L / gEff);
+      const ang = 0.42 * Math.cos((prog * 3.2 / tElev) * Math.PI * 2);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 5; ctx.strokeRect(265, 55, 370, 290);
+      const px = 450, py = 65, lenPx = 185;
+      const bx = px + Math.sin(ang) * lenPx, by = py + Math.cos(ang) * lenPx;
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+      ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.arc(bx, by, 18, 0, Math.PI * 2); ctx.fill();
+      drawPill(`Elevator a = ${p.aElev >= 0 ? "+" : ""}${p.aElev} m/s² → g_eff = ${gEff.toFixed(1)} m/s²`, 450, 32, "#1d4ed8");
+      drawPill(`T = ${tElev.toFixed(2)} s`, 450, 368, "#047857");
+      return;
+    }
+
+    if (state.code === "SHM-G-03") {
+      const omega = Math.sqrt(p.k / p.M);
+      const stays = omega * omega * p.A <= p.mu * G;
+      const phase = prog * Math.PI * 4;
+      const x = 450 + Math.cos(phase) * 145;
+      ctx.fillStyle = "#475569"; ctx.fillRect(75, 190, 14, 120);
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(75, 300, 750, 14);
+      drawSpring(89, 270, x - 45, 270, 11, "#2563eb");
+      ctx.fillStyle = "#2563eb"; ctx.fillRect(x - 45, 240, 90, 60);
+      const coinOffset = stays ? 0 : Math.sin(phase) * 28;
+      ctx.fillStyle = stays ? "#16a34a" : "#dc2626";
+      ctx.fillRect(x - 18 + coinOffset, 214, 36, 26);
+      drawPill(stays ? "Coin Holds On! (ω²A ≤ μ_s g)" : "SLIPPING AT ENDPOINTS! (ω²A > μ_s g)", 450, 48, stays ? "#047857" : "#dc2626");
+      return;
+    }
+
     // SHM-G-01: Synchronized x(t), v(t), a(t) waves
     const gx = 80, gw = 740;
     const waves = [
@@ -663,6 +861,9 @@
     } else if (state.code === "SHM-P-01") c = { L: pickD([1.0, 2.5, 4.0], [0.8, 1.2, 1.6, 2.4], [0.7, 1.35, 2.15, 3.4], p.L), m: pickD([1, 2, 5], [1.5, 2, 4, 6], [1.8, 3.2, 5.4, 8.5], p.m), g: pickD([9.8], [9.8, 1.6, 3.7], [1.6, 3.7, 8.9, 14.5], p.g) };
     else if (state.code === "SHM-P-02") c = { gTrue: pickD([9.8], [3.7, 9.8, 11.2], [4.2, 6.8, 12.6, 15.4], p.gTrue), Lmax: pickD([2.0], [1.5, 2.0, 2.5], [1.75, 2.25, 3.0], p.Lmax) };
     else if (state.code === "SHM-G-01") c = { A: pickD([0.5, 1.0], [0.3, 0.5, 0.7, 0.9], [0.35, 0.65, 0.85], p.A), T: pickD([2.0, 4.0], [1.6, 2.0, 2.5, 3.2], [1.4, 2.2, 2.8, 3.6], p.T) };
+    else if (state.code === "SHM-S-04") c = { m: pickD([1, 2, 4], [1.5, 2, 3, 5], [1.8, 2.6, 4.2, 6.5], p.m), k1: pickD([40, 60, 80], [40, 60, 80, 100], [50, 70, 110, 140], p.k1), k2: pickD([40, 60, 80], [40, 60, 80, 120], [30, 70, 90, 150], p.k2) };
+    else if (state.code === "SHM-P-03") c = { L: pickD([1.0, 2.0], [1.0, 1.5, 2.0, 2.5], [0.8, 1.4, 2.2, 3.2], p.L), aElev: pickD([2.0, -2.0], [-4.0, -2.0, 2.0, 4.0], [-5.5, -3.5, 3.5, 5.5], p.aElev) };
+    else if (state.code === "SHM-G-03") c = { M: pickD([2, 4], [2, 3, 4, 5], [2.5, 3.5, 5.5, 7.0], p.M), k: pickD([50, 100], [50, 75, 100, 125], [60, 85, 115, 145], p.k), mu: pickD([0.3, 0.5], [0.25, 0.35, 0.45, 0.6], [0.2, 0.3, 0.5, 0.7], p.mu), A: pickD([0.1, 0.2], [0.08, 0.14, 0.2, 0.28], [0.11, 0.17, 0.25, 0.34], p.A) };
     else c = { m1: pickD([2, 4], [1.5, 2, 3, 4], [1.8, 2.6, 3.8, 5.2], p.m1), m2: pickD([2, 4], [1, 2, 3, 4], [1.4, 2.5, 3.6, 4.8], p.m2), k: pickD([40, 80, 100], [50, 80, 120, 160], [65, 95, 135, 185], p.k), A1: pickD([0.4, 0.6], [0.3, 0.4, 0.5, 0.6], [0.35, 0.48, 0.62, 0.75], p.A1) };
 
     def = buildProblem(state.code, c);

@@ -258,7 +258,8 @@
     els.quizPrompt.innerHTML = def.quiz.promptHTML;
     els.quizFb.textContent = "";
     els.quizOpts.innerHTML = "";
-    def.quiz.options.forEach((opt) => {
+    const vecOpts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+    vecOpts.forEach((opt) => {
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "quiz-btn";
@@ -531,11 +532,12 @@
 
   els.resetBtn.addEventListener("click", () => { state.playing = false; state.t = 0; state.lastTs = null; updateReadouts(); draw(); });
 
-  els.newBtn.addEventListener("click", () => {
+  function randomizeVectors() {
+    const pickD = (e, m, h, av) => (window.stemPick ? window.stemPick(e, m, h, av) : pick(m, av));
     let custom;
-    if (state.code === "VEC-01") custom = { width: pick([80, 100, 120, 150, 180, 200], def.params.width), vSwim: pick([0.8, 1.0, 1.2, 1.5, 2.0, 2.5], def.params.vSwim), vCurr: pick([0.4, 0.6, 0.8, 1.0, 1.2, 1.6], def.params.vCurr) };
-    else if (state.code === "VEC-02") custom = { magA: pick([30, 40, 50, 60, 70, 80], def.params.magA), angA: pick([20, 28, 35, 45, 53], def.params.angA), magB: pick([25, 35, 40, 50, 60], def.params.magB), angB: pick([110, 125, 135, 145, 220], def.params.angB) };
-    else custom = { height: pick([45, 60, 80, 88, 100, 125], def.params.height), vPlane: pick([45, 50, 55, 60, 65], def.params.vPlane), vCar: pick([25, 30, 35, 40], def.params.vCar) };
+    if (state.code === "VEC-01") custom = { width: pickD([80, 100, 120], [80, 100, 120, 150, 180], [95, 135, 165, 210], def.params.width), vSwim: pickD([1.0, 2.0], [0.8, 1.0, 1.2, 1.5, 2.0], [1.1, 1.4, 1.8, 2.4], def.params.vSwim), vCurr: pickD([0.5, 1.0], [0.4, 0.6, 0.8, 1.0, 1.2], [0.7, 1.1, 1.4, 1.7], def.params.vCurr) };
+    else if (state.code === "VEC-02") custom = { magA: pickD([30, 40, 50], [30, 40, 50, 60, 70], [34, 48, 62, 76], def.params.magA), angA: pickD([0, 30, 45], [20, 28, 35, 45, 53], [18, 33, 47, 58], def.params.angA), magB: pickD([30, 40, 50], [25, 35, 40, 50, 60], [28, 42, 54, 66], def.params.magB), angB: pickD([90, 120, 135], [110, 125, 135, 145, 220], [115, 138, 162, 225], def.params.angB) };
+    else custom = { height: pickD([45, 80, 125], [45, 60, 80, 88, 100, 125], [52, 74, 96, 118], def.params.height), vPlane: pickD([40, 50, 60], [45, 50, 55, 60, 65], [48, 57, 64, 72], def.params.vPlane), vCar: pickD([20, 30], [25, 30, 35, 40], [22, 33, 41, 46], def.params.vCar) };
     def = buildDef(state.code, custom);
     state.totalTime = def.totalTime;
     state.t = 0;
@@ -544,7 +546,10 @@
     updateText();
     updateReadouts();
     draw();
-  });
+  }
+
+  els.newBtn.addEventListener("click", randomizeVectors);
+  window.addEventListener("stem:difficulty-change", randomizeVectors);
 
   els.tabs.forEach((b) => b.addEventListener("click", () => loadCode(b.dataset.vecProblem)));
 

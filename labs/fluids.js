@@ -39,6 +39,7 @@
       problems: [
         { code: "FLU-P-01", name: "Depth Pressure (P₀ + ρgh)" },
         { code: "FLU-P-02", name: "Hydraulic Lift (Pascal)" },
+        { code: "FLU-P-03", name: "U-Tube Manometer (2 Fluids)" },
       ],
     },
     buoyancy: {
@@ -47,6 +48,7 @@
         { code: "FLU-B-01", name: "Floating Submerged Fraction" },
         { code: "FLU-B-02", name: "Apparent Weight (Scale)" },
         { code: "FLU-B-03", name: "Sink vs. Float Dynamics" },
+        { code: "FLU-B-04", name: "Boat Drops Anchor Paradox" },
       ],
     },
     flow: {
@@ -55,6 +57,7 @@
         { code: "FLU-F-01", name: "Pipe Constriction (Venturi)" },
         { code: "FLU-F-02", name: "Torricelli Tank Leak" },
         { code: "FLU-F-03", name: "Elevated Pipe Bernoulli" },
+        { code: "FLU-F-04", name: "Airplane Wing Bernoulli Lift" },
       ],
     },
   };
@@ -414,6 +417,144 @@
       };
     }
 
+    if (code === "FLU-P-03") {
+      const p = custom || { rhoOil: 800, hOil: 0.25, rhoWater: 1000 };
+      const hWater = (p.rhoOil * p.hOil) / p.rhoWater;
+      const diffCm = (p.hOil - hWater) * 100;
+      return {
+        code,
+        title: "Open U-Tube Manometer — Balancing Two Immiscible Fluids",
+        params: p,
+        totalTime: 2.4,
+        sliders: [
+          { key: "rhoOil", label: "Oil Density (ρ₁)", unit: "kg/m³", min: 600, max: 950, step: 25 },
+          { key: "hOil", label: "Oil Column Height (h₁)", unit: "m", min: 0.1, max: 0.5, step: 0.05 },
+          { key: "rhoWater", label: "Water Density (ρ₂)", unit: "kg/m³", min: 980, max: 1400, step: 20 },
+        ],
+        promptHTML: `<p>An open U-tube contains water (<strong>ρ₂ = ${p.rhoWater} kg/m³</strong>). You pour a <strong>${(p.hOil * 100).toFixed(0)} cm</strong> column of lighter oil (<strong>ρ₁ = ${p.rhoOil} kg/m³</strong>) into the left arm.</p>
+          <p class="prompt-question"><strong>Find:</strong> the matching height <strong>h₂</strong> of water above the oil–water interface on the right arm!</p>`,
+        quiz: {
+          promptHTML: `At the horizontal level of the <strong>oil–water interface</strong>, how do the pressures in the left and right arms compare?`,
+          options: [
+            { label: "They are EQUAL (P_left = P_right → ρ₁gh₁ = ρ₂gh₂)", correct: true },
+            { label: "The taller oil column has greater pressure", correct: false },
+            { label: "The denser water arm has greater pressure", correct: false },
+            { label: "Pressure only depends on tube width", correct: false },
+          ],
+          correctMsg: `Spot on! Same continuous fluid at the same depth means equal pressure: ρ₁h₁ = ρ₂h₂ → h₂ = ${(hWater * 100).toFixed(1)} cm (oil stands ${diffCm.toFixed(1)} cm taller)!`,
+          wrongMsg: "In a static connected liquid, equal depth means equal pressure! So ρ₁gh₁ = ρ₂gh₂.",
+        },
+        solHTML: `<p class="mono-block">
+          1. Equal pressure at interface: P₀ + ρ₁gh₁ = P₀ + ρ₂gh₂<br />
+          2. h₂ = (ρ₁ / ρ₂)·h₁ = (${p.rhoOil} / ${p.rhoWater}) × ${(p.hOil * 100).toFixed(0)} cm = <strong>${(hWater * 100).toFixed(1)} cm</strong><br />
+          3. Oil top sits <strong>${diffCm.toFixed(1)} cm</strong> higher than water top!
+        </p>`,
+        telemetry: () => [
+          { label: "Oil Column h₁", val: `${(p.hOil * 100).toFixed(1)} cm` },
+          { label: "Water Column h₂", val: `${(hWater * 100).toFixed(1)} cm` },
+          { label: "Height Diff Δh", val: `${diffCm.toFixed(1)} cm` },
+        ],
+        preds: [
+          { label: "Water Height h₂", val: `${(hWater * 100).toFixed(1)} cm` },
+          { label: "Top Difference Δh", val: `${diffCm.toFixed(1)} cm` },
+        ],
+        eq: `ρ₁h₁ = ρ₂h₂ → h₂ = ${(hWater * 100).toFixed(1)} cm`,
+      };
+    }
+
+    if (code === "FLU-B-04") {
+      const p = custom || { mAnchor: 40, rhoAnchor: 8000 };
+      const vDisplacedBoat = p.mAnchor / 1000;
+      const vDisplacedSunk = p.mAnchor / p.rhoAnchor;
+      const ratio = vDisplacedBoat / vDisplacedSunk;
+      return {
+        code,
+        title: "Famous AP Fluids Paradox — Throwing a Heavy Anchor Overboard!",
+        params: p,
+        totalTime: 3.0,
+        sliders: [
+          { key: "mAnchor", label: "Anchor Mass (m)", unit: "kg", min: 10, max: 100, step: 5 },
+          { key: "rhoAnchor", label: "Anchor Density (ρ)", unit: "kg/m³", min: 2000, max: 12000, step: 500 },
+        ],
+        promptHTML: `<p><strong>#1 AP Conceptual Trap:</strong> A boat floats in a small swimming pool carrying a dense <strong>${p.mAnchor} kg</strong> steel anchor (<strong>ρ = ${p.rhoAnchor} kg/m³</strong>). You toss the anchor overboard and it sinks to the bottom.</p>
+          <p class="prompt-question"><strong>Predict:</strong> Does the pool&rsquo;s water level <strong>RISE, FALL, or STAY THE SAME</strong>?</p>`,
+        quiz: {
+          promptHTML: `When a heavy metal anchor is thrown from a floating boat and <strong>sinks to the bottom</strong>, the pool&rsquo;s water level:`,
+          options: [
+            { label: "FALLS — floating displaced its WEIGHT of water; sinking only displaces its VOLUME!", correct: true },
+            { label: "RISES — the anchor pushes water out of the way", correct: false },
+            { label: "STAYS THE SAME — total mass in the pool is unchanged", correct: false },
+            { label: "RISES first and then returns to the exact same height", correct: false },
+          ],
+          correctMsg: `100% AP 5-Score Insight! In the boat it displaced ${(vDisplacedBoat * 1000).toFixed(1)} L (its weight); sunk on the bottom it only displaces ${(vDisplacedSunk * 1000).toFixed(1)} L (its volume) — ${ratio.toFixed(1)}× LESS water!`,
+          wrongMsg: "Compare displaced water volumes! Floating: V = m/ρ_water. Sunk: V = m/ρ_anchor. Since ρ_anchor > ρ_water, less water is displaced when sunk → water level FALLS!",
+        },
+        solHTML: `<p class="mono-block">
+          1. In boat (floating): displaces weight → V<sub>1</sub> = m / ρ<sub>w</sub> = <strong>${(vDisplacedBoat * 1000).toFixed(1)} L</strong><br />
+          2. On bottom (sunk): displaces own volume → V<sub>2</sub> = m / ρ<sub>anchor</sub> = <strong>${(vDisplacedSunk * 1000).toFixed(1)} L</strong><br />
+          3. Since V<sub>2</sub> &lt; V<sub>1</sub>, water level <strong>FALLS</strong> (displaces ${((vDisplacedBoat - vDisplacedSunk) * 1000).toFixed(1)} L less)!
+        </p>`,
+        telemetry: (prog) => {
+          const dropped = prog >= 0.5;
+          return [
+            { label: "Displaced Vol", val: `${((dropped ? vDisplacedSunk : vDisplacedBoat) * 1000).toFixed(1)} L` },
+            { label: "Water Level", val: dropped ? "DROPPED ↓" : "High (In Boat)" },
+            { label: "Ratio V₁/V₂", val: `${ratio.toFixed(1)}×` },
+          ];
+        },
+        preds: [
+          { label: "Water Level", val: "FALLS ↓" },
+          { label: "Vol Drop ΔV", val: `${((vDisplacedBoat - vDisplacedSunk) * 1000).toFixed(1)} L` },
+        ],
+        eq: `V_float = m/ρ_w > V_sunk = m/ρ_anchor → Water Level FALLS!`,
+      };
+    }
+
+    if (code === "FLU-F-04") {
+      const p = custom || { vTop: 70, vBot: 55, area: 18 };
+      const rhoAir = 1.22;
+      const dP = 0.5 * rhoAir * (p.vTop * p.vTop - p.vBot * p.vBot);
+      const lift = dP * p.area;
+      return {
+        code,
+        title: "Airplane Wing Bernoulli Lift Force — Faster Air = Lower Pressure",
+        params: p,
+        totalTime: 2.8,
+        sliders: [
+          { key: "vTop", label: "Top Airspeed (v_top)", unit: "m/s", min: 40, max: 110, step: 2 },
+          { key: "vBot", label: "Bottom Airspeed (v_bot)", unit: "m/s", min: 30, max: 95, step: 2 },
+          { key: "area", label: "Wing Area (A)", unit: "m²", min: 5, max: 40, step: 1 },
+        ],
+        promptHTML: `<p>Air (<strong>ρ = 1.22 kg/m³</strong>) streams over an airplane wing of area <strong>${p.area} m²</strong> at <strong>v<sub>top</sub> = ${p.vTop} m/s</strong> on top and <strong>v<sub>bot</sub> = ${p.vBot} m/s</strong> underneath.</p>
+          <p class="prompt-question"><strong>Find:</strong> the Bernoulli pressure difference <strong>ΔP</strong> and upward aerodynamic lift force <strong>F<sub>lift</sub> = ΔP · A</strong>!</p>`,
+        quiz: {
+          promptHTML: `According to Bernoulli&rsquo;s Principle, where air flows <strong>FASTER</strong> over the curved top of a wing, the static air pressure is:`,
+          options: [
+            { label: "LOWER — creating a net upward pressure difference (lift!)", correct: true },
+            { label: "HIGHER — pushing the wing upward from above", correct: false },
+            { label: "EQUAL to the bottom pressure", correct: false },
+            { label: "Zero (vacuum)", correct: false },
+          ],
+          correctMsg: `Spot on! Faster flow over the top lowers P_top, giving ΔP = ½ρ(v_top² − v_bot²) = ${dP.toFixed(0)} Pa and F_lift = ${(lift / 1000).toFixed(2)} kN!`,
+          wrongMsg: "Bernoulli's equation P + ½ρv² = const tells us higher speed v means LOWER static pressure P!",
+        },
+        solHTML: `<p class="mono-block">
+          1. ΔP = P<sub>bot</sub> − P<sub>top</sub> = ½ρ<sub>air</sub>(v<sub>top</sub>² − v<sub>bot</sub>²) = <strong>${dP.toFixed(0)} Pa</strong><br />
+          2. Upward Lift: F<sub>lift</sub> = ΔP · A = ${dP.toFixed(0)} × ${p.area} = <strong>${(lift / 1000).toFixed(2)} kN</strong>
+        </p>`,
+        telemetry: () => [
+          { label: "Pressure Diff ΔP", val: `${dP.toFixed(0)} Pa` },
+          { label: "Lift Force", val: `${(lift / 1000).toFixed(2)} kN` },
+          { label: "Max Plane Mass", val: `${Math.max(0, lift / G).toFixed(0)} kg` },
+        ],
+        preds: [
+          { label: "Lift Force F_lift", val: `${(lift / 1000).toFixed(2)} kN` },
+          { label: "Pressure Diff ΔP", val: `${dP.toFixed(0)} Pa` },
+        ],
+        eq: `F_lift = ½ρ_air(v_top² − v_bot²)·A = ${(lift / 1000).toFixed(2)} kN`,
+      };
+    }
+
     // FLU-F-03: Elevated Pipe Full Bernoulli
     const p = custom || { p1Kpa: 220, v1: 2.0, v2: 6.0, dy: 4.0 };
     const p2Kpa = p.p1Kpa - (0.5 * 1000 * (p.v2 * p.v2 - p.v1 * p.v1) + 1000 * G * p.dy) / 1000;
@@ -492,29 +633,37 @@
         updateTextAndQuiz(); updateReadouts(); draw();
       };
       range.addEventListener("input", () => { num.value = range.value; apply(Number(range.value)); });
-      num.addEventListener("change", () => { const v = Number(num.value); if (Number.isFinite(v)) { range.value = Math.max(s.min, Math.min(s.max, v)); apply(v); } });
+      num.addEventListener("change", () => {
+        const raw = Number(num.value);
+        if (!Number.isFinite(raw)) { num.value = def.params[s.key]; return; }
+        const v = window.stemSafeNum ? window.stemSafeNum(raw, s) : raw;
+        num.value = v; range.value = Math.max(s.min, Math.min(s.max, v)); apply(v);
+      });
       group.append(row, range); els.controls.appendChild(group);
     });
   }
 
   function updateTextAndQuiz() {
+    const clean = window.stemCleanMathHTML || ((x) => x);
     els.codeBadge.textContent = def.code;
     els.secBadge.textContent = SECTIONS[state.section].label;
     els.title.textContent = def.title;
-    els.prompt.innerHTML = def.promptHTML;
-    els.solBody.innerHTML = def.solHTML;
+    els.prompt.innerHTML = clean(def.promptHTML);
+    els.solBody.innerHTML = clean(def.solHTML);
     els.solDetails.open = false;
-    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${pr.label}</span><span class="pred-val">${pr.val}</span></div>`).join("");
-    els.eqBox.innerHTML = `<div class="eq-line">${def.eq}</div>`;
-    els.quizPrompt.innerHTML = def.quiz.promptHTML;
+    els.predGrid.innerHTML = def.preds.map((pr) => `<div class="pred-item"><span class="pred-label">${clean(pr.label)}</span><span class="pred-val">${clean(pr.val)}</span></div>`).join("");
+    els.eqBox.innerHTML = `<div class="eq-line">${clean(def.eq)}</div>`;
+    els.quizPrompt.innerHTML = clean(def.quiz.promptHTML);
     els.quizOpts.innerHTML = "";
     els.quizFb.textContent = ""; els.quizFb.className = "quiz-feedback";
-    def.quiz.options.forEach((opt) => {
-      const btn = document.createElement("button"); btn.type = "button"; btn.className = "quiz-option"; btn.textContent = opt.label;
+    const opts = window.stemShuffle ? window.stemShuffle(def.quiz.options) : def.quiz.options;
+    opts.forEach((opt) => {
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "quiz-option"; btn.textContent = clean(opt.label);
+      if (opt.correct) btn.dataset.isCorrect = "true";
       btn.addEventListener("click", () => {
-        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; });
+        els.quizOpts.querySelectorAll(".quiz-option").forEach((b) => { b.disabled = true; if (b.dataset.isCorrect === "true") b.classList.add("correct"); });
         btn.classList.add(opt.correct ? "correct" : "wrong");
-        els.quizFb.textContent = opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg;
+        els.quizFb.textContent = clean(opt.correct ? def.quiz.correctMsg : def.quiz.wrongMsg);
         els.quizFb.className = `quiz-feedback ${opt.correct ? "ok" : "err"}`;
       });
       els.quizOpts.appendChild(btn);
@@ -612,6 +761,61 @@
       return;
     }
 
+    if (state.code === "FLU-P-03") {
+      const hWater = (p.rhoOil * p.hOil) / p.rhoWater;
+      const lx = 330, rx = 570, botY = 335, ifaceY = 260;
+      const oilPx = p.hOil * 320, watPx = hWater * 320;
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 42; ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.beginPath(); ctx.moveTo(lx, 70); ctx.lineTo(lx, botY); ctx.lineTo(rx, botY); ctx.lineTo(rx, 70); ctx.stroke();
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 34;
+      ctx.beginPath(); ctx.moveTo(lx, 70); ctx.lineTo(lx, botY); ctx.lineTo(rx, botY); ctx.lineTo(rx, 70); ctx.stroke();
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 32;
+      ctx.beginPath(); ctx.moveTo(lx, ifaceY); ctx.lineTo(lx, botY); ctx.lineTo(rx, botY); ctx.lineTo(rx, ifaceY - watPx); ctx.stroke();
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 32;
+      ctx.beginPath(); ctx.moveTo(lx, ifaceY); ctx.lineTo(lx, ifaceY - oilPx); ctx.stroke();
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(260, ifaceY); ctx.lineTo(640, ifaceY); ctx.stroke(); ctx.setLineDash([]);
+      drawPill(`Oil: ${(p.hOil * 100).toFixed(0)} cm (ρ=${p.rhoOil})`, lx - 125, ifaceY - oilPx / 2, "#b45309");
+      drawPill(`Water: ${(hWater * 100).toFixed(1)} cm (ρ=${p.rhoWater})`, rx + 135, ifaceY - watPx / 2, "#0369a1");
+      drawPill("Equal Pressure Interface: ρ₁h₁ = ρ₂h₂", 450, 36, "#dc2626");
+      return;
+    }
+
+    if (state.code === "FLU-B-04") {
+      const dropped = prog >= 0.45;
+      const waterY = dropped ? 185 : 152;
+      ctx.fillStyle = "rgba(56,189,248,0.38)"; ctx.fillRect(150, waterY, 600, 355 - waterY);
+      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(150, waterY); ctx.lineTo(750, waterY); ctx.stroke();
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 4; ctx.strokeRect(150, 85, 600, 270);
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 2; ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(150, 152); ctx.lineTo(750, 152); ctx.stroke(); ctx.setLineDash([]);
+      const boatY = waterY + (dropped ? -8 : 12);
+      ctx.fillStyle = "#b45309";
+      ctx.beginPath(); ctx.moveTo(350, boatY - 25); ctx.lineTo(550, boatY - 25); ctx.lineTo(520, boatY + 18); ctx.lineTo(380, boatY + 18); ctx.closePath(); ctx.fill();
+      const ax = 450, ay = !dropped ? boatY - 12 : Math.min(335, boatY + ((prog - 0.45) / 0.35) * (335 - boatY));
+      ctx.fillStyle = "#1e293b"; ctx.beginPath(); ctx.arc(ax, ay, 14, 0, Math.PI * 2); ctx.fill();
+      drawPill(dropped ? "Anchor Sunk → Water Level DROPPED! ↓" : "Anchor in Boat → Displacing FULL Weight!", 450, 44, dropped ? "#047857" : "#1d4ed8");
+      return;
+    }
+
+    if (state.code === "FLU-F-04") {
+      const dP = 0.5 * 1.22 * (p.vTop * p.vTop - p.vBot * p.vBot);
+      const lift = dP * p.area;
+      ctx.fillStyle = "#334155";
+      ctx.beginPath(); ctx.moveTo(280, 225); ctx.quadraticCurveTo(430, 125, 640, 225); ctx.quadraticCurveTo(460, 242, 280, 225); ctx.closePath(); ctx.fill();
+      for (let i = 0; i < 6; i++) {
+        const tx = 80 + ((prog * 620 + i * 130) % 740);
+        const ty = 135 - Math.exp(-Math.pow((tx - 450) / 140, 2)) * 28;
+        ctx.fillStyle = "#2563eb"; ctx.beginPath(); ctx.arc(tx, ty, 5, 0, Math.PI * 2); ctx.fill();
+        const bx = 80 + ((prog * 440 + i * 130) % 740);
+        ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.arc(bx, 268, 5, 0, Math.PI * 2); ctx.fill();
+      }
+      drawPill(`Faster Top Flow: ${p.vTop} m/s → LOWER Pressure`, 450, 56, "#1d4ed8");
+      drawPill(`Slower Bottom Flow: ${p.vBot} m/s → HIGHER Pressure`, 450, 326, "#c2410c");
+      drawPill(`Net Upward Lift F_lift = ${(lift / 1000).toFixed(2)} kN ↑`, 450, 366, "#047857");
+      return;
+    }
+
     // FLU-F-02: Torricelli Tank Leak + Parabolic Jet
     ctx.fillStyle = "#bae6fd"; ctx.fillRect(140, 85, 190, 200);
     ctx.strokeStyle = "#334155"; ctx.lineWidth = 4; ctx.strokeRect(140, 65, 190, 220);
@@ -666,6 +870,9 @@
     else if (state.code === "FLU-B-03") c = { rhoObj: pickD([500, 800], [600, 750, 900, 1200], [450, 720, 1150, 1450], p.rhoObj), rhoFlu: pickD([1000], [900, 1000, 1100, 1200], [850, 1025, 1150, 1350], p.rhoFlu) };
     else if (state.code === "FLU-F-01") c = { r1: pickD([0.06, 0.08], [0.06, 0.08, 0.1], [0.07, 0.09, 0.11], p.r1), v1: pickD([1, 2], [1.5, 2, 2.5, 3], [1.8, 2.6, 3.4, 4.2], p.v1), r2: pickD([0.03, 0.04], [0.025, 0.03, 0.04], [0.022, 0.032, 0.042], p.r2), p1Kpa: pickD([150, 200], [140, 160, 180, 220], [135, 175, 215, 245], p.p1Kpa) };
     else if (state.code === "FLU-F-02") c = { h: pickD([5, 10], [3, 5, 8, 12], [4.5, 7.5, 11.5, 14.5], p.h), yHole: pickD([2, 5], [2, 3, 5, 8], [2.5, 4.5, 7.5, 10.5], p.yHole) };
+    else if (state.code === "FLU-P-03") c = { rhoOil: pickD([750, 800], [700, 800, 850, 900], [675, 775, 825, 925], p.rhoOil), hOil: pickD([0.2, 0.4], [0.2, 0.25, 0.35, 0.45], [0.15, 0.3, 0.4, 0.5], p.hOil), rhoWater: pickD([1000], [1000, 1025, 1200], [1000, 1100, 1260, 1360], p.rhoWater) };
+    else if (state.code === "FLU-B-04") c = { mAnchor: pickD([20, 40, 60], [30, 40, 50, 80], [35, 55, 75, 95], p.mAnchor), rhoAnchor: pickD([4000, 8000], [5000, 7800, 8000, 10000], [3500, 6500, 8500, 11500], p.rhoAnchor) };
+    else if (state.code === "FLU-F-04") c = { vTop: pickD([60, 80], [65, 70, 80, 90], [72, 84, 96, 106], p.vTop), vBot: pickD([40, 60], [50, 55, 65, 70], [54, 62, 74, 82], p.vBot), area: pickD([10, 20], [12, 18, 24, 30], [14, 22, 28, 36], p.area) };
     else c = { p1Kpa: pickD([200, 250], [200, 220, 260, 300], [215, 255, 295, 340], p.p1Kpa), v1: pickD([2, 3], [1.5, 2, 3, 4], [1.8, 2.8, 3.8, 5.2], p.v1), v2: pickD([4, 6], [5, 6, 8, 10], [5.5, 7.5, 9.5, 11.5], p.v2), dy: pickD([2, 5], [3, 4, 6, 8], [3.5, 5.5, 7.5, 9.5], p.dy) };
 
     def = buildProblem(state.code, c);
