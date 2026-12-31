@@ -174,15 +174,25 @@
     return (el.textContent || "").replace(/\s+/g, " ").trim();
   }
 
+  // Genuine Neural Human Voices powered by Kokoro-82M (StyleTTS-2, 100% client-side, cached once)
+  const KOKORO_VOICES = [
+    { id: "kokoro:af_heart",   label: "★ Heart (HD Human · US F)" },
+    { id: "kokoro:af_bella",   label: "★ Bella (HD Human · US F)" },
+    { id: "kokoro:am_michael", label: "★ Michael (HD Human · US M)" },
+    { id: "kokoro:am_fenrir",  label: "★ Fenrir (HD Human · US M)" },
+    { id: "kokoro:bf_emma",    label: "★ Emma (HD Human · UK F)" },
+    { id: "kokoro:bm_george",  label: "★ George (HD Human · UK M)" },
+  ];
+
   // Expressive prosody tone presets (pitch + rate offsets for human-like cadence)
   const TONES = {
-    hook:    { pitch: 1.09, rate: 0.99 }, // warm, upbeat opener
-    guide:   { pitch: 1.02, rate: 0.95 }, // friendly conversational guide
-    think:   { pitch: 0.95, rate: 0.89 }, // thoughtful pause-setter before key idea
-    formula: { pitch: 0.93, rate: 0.86 }, // clear, deliberate, slightly deeper for equations
-    math:    { pitch: 1.00, rate: 0.91 }, // steady step-by-step substitution
-    reveal:  { pitch: 1.13, rate: 0.94 }, // enthusiastic lift on results & final answers
-    warm:    { pitch: 1.06, rate: 0.97 }, // encouraging closing voice
+    hook:    { pitch: 1.09, rate: 1.03 }, // warm, upbeat opener
+    guide:   { pitch: 1.02, rate: 0.99 }, // friendly conversational guide
+    think:   { pitch: 0.95, rate: 0.92 }, // thoughtful pause-setter before key idea
+    formula: { pitch: 0.93, rate: 0.89 }, // clear, deliberate pace for equations
+    math:    { pitch: 1.00, rate: 0.95 }, // steady step-by-step substitution
+    reveal:  { pitch: 1.13, rate: 1.01 }, // enthusiastic lift on results & final answers
+    warm:    { pitch: 1.06, rate: 1.00 }, // encouraging closing voice
   };
 
   // Split a visual math line into expressive spoken beats with natural micro-pauses
@@ -593,15 +603,27 @@
       playing: false,
       muted: false,
       speed: 1.0,
-      selectedVoiceName: "",
+      selectedVoiceId: "kokoro:af_heart",
       speaking: false,
       inPauseBeat: false,
+      waitingForAudio: false,
       activeCaption: "",
       speechFinished: false,
       lastTs: null,
       rafId: null,
       speechToken: 0,
       pauseTimer: null,
+      // Kokoro-82M Neural Voice Worker state
+      worker: null,
+      neuralReady: false,
+      neuralFailed: false,
+      neuralStatus: "",
+      neuralPct: 0,
+      neuralDevice: "",
+      currentAudio: null,
+      audioCache: new Map(), // key -> Promise<blobUrl>
+      pendingJobs: new Map(), // jobId -> { resolve, reject }
+      nextJobId: 1,
     };
 
     function setupDPI() {
@@ -609,6 +631,82 @@
       canvas.width = VIDEO_W * dpr;
       canvas.height = VIDEO_H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function ensureNeuralWorker() {
+      if (st.neuralFailed) return null;
+      if (st.worker) return st.worker;
+      if (typeof Worker === "undefined") {
+        st.neuralFailed = true;
+        return null;
+      }
+      try {
+        const w = new Worker("labs/neural-voice-worker.js?v=1", { type: "module" });
+        w.onmessage = (e) => {
+          const msg = e.data || {};
+          if (msg.type === "status") {
+            st.neuralStatus = msg.text || "Loading HD Human Voice...";
+            st.neuralPct = msg.pct || 0;
+          } else if (msg.type === "ready") {
+            st.neuralReady = true;
+            st.neuralDevice = msg.device || "wasm";
+            st.neuralPct = 100;
+            st.neuralStatus = `HD Human Voice Ready (${st.neuralDevice.toUpperCase()})`;
+          } else if (msg.type === "audio") {
+            const job = st.pendingJobs.get(msg.id);
+            if (job) {
+              st.pendingJobs.delete(msg.id);
+              const blob = new Blob([msg.wavBuffer], { type: "audio/wav" });
+              job.resolve(URL.createObjectURL(blob));
+            }
+          } else if (msg.type === "error") {
+            if (msg.id && st.pendingJobs.has(msg.id)) {
+              const job = st.pendingJobs.get(msg.id);
+              st.pendingJobs.delete(msg.id);
+              job.reject(new Error(msg.message || "Neural synth error"));
+            } else {
+              st.neuralFailed = true;
+              st.neuralStatus = "Using device voice (HD unavailable)";
+              st.pendingJobs.forEach((job) => job.reject(new Error(msg.message || "Worker init failed")));
+              st.pendingJobs.clear();
+            }
+          }
+        };
+        w.onerror = () => {
+          st.neuralFailed = true;
+          st.neuralStatus = "Using device voice (HD unavailable)";
+          st.pendingJobs.forEach((job) => job.reject(new Error("Worker failed")));
+          st.pendingJobs.clear();
+        };
+        st.worker = w;
+        st.neuralStatus = "Starting HD Human Voice engine...";
+        w.postMessage({ type: "init" });
+        return w;
+      } catch {
+        st.neuralFailed = true;
+        return null;
+      }
+    }
+
+    function requestNeuralBeat(text, kokoroVoice, beatSpeed) {
+      const clean = String(text || "").trim();
+      const spd = Math.max(0.75, Math.min(1.45, Number(beatSpeed.toFixed(2))));
+      const cacheKey = `${kokoroVoice}|${spd}|${clean}`;
+      if (st.audioCache.has(cacheKey)) return st.audioCache.get(cacheKey);
+
+      const w = ensureNeuralWorker();
+      if (!w) return Promise.reject(new Error("Neural voice unavailable"));
+
+      const id = st.nextJobId++;
+      const promise = new Promise((resolve, reject) => {
+        st.pendingJobs.set(id, { resolve, reject });
+        w.postMessage({ type: "synth", id, text: clean, voice: kokoroVoice, speed: spd });
+      }).catch((err) => {
+        st.audioCache.delete(cacheKey);
+        throw err;
+      });
+      st.audioCache.set(cacheKey, promise);
+      return promise;
     }
 
     function scoreVoice(v) {
@@ -622,7 +720,7 @@
       return score;
     }
 
-    function getRankedVoices() {
+    function getRankedDeviceVoices() {
       if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return [];
       const all = window.speechSynthesis.getVoices() || [];
       return all
@@ -632,39 +730,35 @@
 
     function populateVoices() {
       if (!els.voiceSel) return;
-      const ranked = getRankedVoices().slice(0, 12);
       els.voiceSel.innerHTML = "";
-      if (!ranked.length) {
+      KOKORO_VOICES.forEach((kv) => {
         const opt = document.createElement("option");
-        opt.value = "";
-        opt.textContent = "Default";
+        opt.value = kv.id;
+        opt.textContent = kv.label;
+        if (st.selectedVoiceId === kv.id) opt.selected = true;
         els.voiceSel.appendChild(opt);
-        return;
-      }
-      ranked.forEach((v, idx) => {
+      });
+      const devVoices = getRankedDeviceVoices().slice(0, 4);
+      devVoices.forEach((v) => {
         const opt = document.createElement("option");
-        opt.value = v.name;
-        opt.textContent = v.name.replace(/Microsoft |Google |Apple /g, "").slice(0, 22);
-        if (st.selectedVoiceName ? v.name === st.selectedVoiceName : idx === 0) {
-          opt.selected = true;
-          st.selectedVoiceName = v.name;
-        }
+        opt.value = `device:${v.name}`;
+        opt.textContent = `Device · ${v.name.replace(/Microsoft |Google |Apple /g, "").slice(0, 18)}`;
+        if (st.selectedVoiceId === opt.value) opt.selected = true;
         els.voiceSel.appendChild(opt);
       });
     }
 
-    if (window.speechSynthesis) {
-      populateVoices();
-      if ("onvoiceschanged" in window.speechSynthesis) {
-        window.speechSynthesis.onvoiceschanged = populateVoices;
-      }
+    populateVoices();
+    if (window.speechSynthesis && "onvoiceschanged" in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = populateVoices;
     }
 
-    function pickBestVoice() {
-      const ranked = getRankedVoices();
+    function pickBestDeviceVoice() {
+      const ranked = getRankedDeviceVoices();
       if (!ranked.length) return null;
-      if (st.selectedVoiceName) {
-        const chosen = ranked.find((v) => v.name === st.selectedVoiceName);
+      if (st.selectedVoiceId.startsWith("device:")) {
+        const target = st.selectedVoiceId.slice(7);
+        const chosen = ranked.find((v) => v.name === target);
         if (chosen) return chosen;
       }
       return ranked[0];
@@ -674,32 +768,33 @@
       st.speechToken += 1;
       st.speaking = false;
       st.inPauseBeat = false;
+      st.waitingForAudio = false;
       st.speechFinished = false;
       if (st.pauseTimer) {
         clearTimeout(st.pauseTimer);
         st.pauseTimer = null;
+      }
+      if (st.currentAudio) {
+        try {
+          st.currentAudio.pause();
+          st.currentAudio.onended = null;
+          st.currentAudio.onerror = null;
+        } catch {}
+        st.currentAudio = null;
       }
       if (window.speechSynthesis && window.speechSynthesis.cancel) {
         try { window.speechSynthesis.cancel(); } catch {}
       }
     }
 
-    // Speak each phrase beat individually with expressive pitch, rate, organic variation, and real breathing pauses!
-    function speakScene(scene) {
-      stopSpeech();
-      st.activeCaption = scene.caption || "";
-      if (st.muted || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+    // Fallback expressive browser SpeechSynthesis (used if user chooses Device Voice or offline)
+    function speakBeatsWithDevice(beats, startIdx, token) {
+      if (token !== st.speechToken || !st.playing || st.muted) return;
+      if (!window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
         st.speaking = false;
         st.speechFinished = true;
         return;
       }
-      const token = st.speechToken;
-      const beats = (scene.beats && scene.beats.length)
-        ? scene.beats
-        : [{ text: scene.narration, tone: "guide", pauseMs: 280, caption: scene.caption }];
-
-      st.speechFinished = false;
-
       function playBeat(idx) {
         if (token !== st.speechToken || !st.playing || st.muted) return;
         if (idx >= beats.length) {
@@ -708,20 +803,17 @@
           st.speechFinished = true;
           return;
         }
-
         const beat = beats[idx];
         const profile = TONES[beat.tone] || TONES.guide;
         if (beat.caption) {
           st.activeCaption = beat.caption;
           els.captions.textContent = beat.caption;
         }
-
         try {
           const utt = new SpeechSynthesisUtterance(beat.text);
-          const voice = pickBestVoice();
+          const voice = pickBestDeviceVoice();
           if (voice) utt.voice = voice;
           utt.lang = (voice && voice.lang) || "en-US";
-          // Subtle organic pitch/rate variation between consecutive beats prevents monotone flatness
           const jitter = ((idx % 3) - 1) * 0.025;
           utt.pitch = Math.max(0.75, Math.min(1.35, profile.pitch + jitter));
           utt.rate = Math.max(0.65, Math.min(1.6, profile.rate * st.speed));
@@ -739,16 +831,9 @@
               playBeat(idx + 1);
             }, gap);
           };
-
-          utt.onstart = () => {
-            if (token === st.speechToken) {
-              st.speaking = true;
-              st.inPauseBeat = false;
-            }
-          };
+          utt.onstart = () => { if (token === st.speechToken) { st.speaking = true; st.inPauseBeat = false; } };
           utt.onend = finishBeat;
           utt.onerror = finishBeat;
-
           st.speaking = true;
           st.inPauseBeat = false;
           window.speechSynthesis.speak(utt);
@@ -757,8 +842,118 @@
           st.speechFinished = true;
         }
       }
+      playBeat(startIdx);
+    }
 
-      playBeat(0);
+    // Speak each phrase beat with genuine Kokoro-82M Neural Human Voice + background prefetching!
+    function speakScene(scene) {
+      stopSpeech();
+      st.activeCaption = scene.caption || "";
+      if (st.muted) {
+        st.speaking = false;
+        st.speechFinished = true;
+        return;
+      }
+
+      const token = st.speechToken;
+      const beats = (scene.beats && scene.beats.length)
+        ? scene.beats
+        : [{ text: scene.narration, tone: "guide", pauseMs: 280, caption: scene.caption }];
+
+      const useKokoro = st.selectedVoiceId.startsWith("kokoro:") && !st.neuralFailed;
+      if (!useKokoro) {
+        speakBeatsWithDevice(beats, 0, token);
+        return;
+      }
+
+      const kokoroVoice = st.selectedVoiceId.slice(7) || "af_heart";
+      st.speechFinished = false;
+
+      function prefetchNext(idx) {
+        if (idx + 1 < beats.length) {
+          const nb = beats[idx + 1];
+          const np = TONES[nb.tone] || TONES.guide;
+          requestNeuralBeat(nb.text, kokoroVoice, np.rate * st.speed).catch(() => {});
+        } else if (st.lesson && st.sceneIdx + 1 < st.lesson.scenes.length) {
+          const nextSc = st.lesson.scenes[st.sceneIdx + 1];
+          const fb = nextSc.beats && nextSc.beats[0];
+          if (fb) {
+            const fp = TONES[fb.tone] || TONES.guide;
+            requestNeuralBeat(fb.text, kokoroVoice, fp.rate * st.speed).catch(() => {});
+          }
+        }
+      }
+
+      function playNeuralBeat(idx) {
+        if (token !== st.speechToken || !st.playing || st.muted) return;
+        if (idx >= beats.length) {
+          st.speaking = false;
+          st.inPauseBeat = false;
+          st.waitingForAudio = false;
+          st.speechFinished = true;
+          return;
+        }
+
+        const beat = beats[idx];
+        const profile = TONES[beat.tone] || TONES.guide;
+        if (beat.caption) {
+          st.activeCaption = beat.caption;
+          els.captions.textContent = beat.caption;
+        }
+
+        st.waitingForAudio = true;
+        st.speaking = false;
+        const beatRate = profile.rate * st.speed;
+
+        // Kick off generation of this beat + prefetch the next beat right away
+        const pAudio = requestNeuralBeat(beat.text, kokoroVoice, beatRate);
+        prefetchNext(idx);
+
+        pAudio
+          .then((blobUrl) => {
+            if (token !== st.speechToken || !st.playing || st.muted) return;
+            st.waitingForAudio = false;
+            const audioEl = new Audio(blobUrl);
+            st.currentAudio = audioEl;
+
+            let settled = false;
+            const finishBeat = () => {
+              if (settled || token !== st.speechToken) return;
+              settled = true;
+              st.speaking = false;
+              st.inPauseBeat = true;
+              st.currentAudio = null;
+              const gap = Math.round((beat.pauseMs || 260) / st.speed);
+              st.pauseTimer = setTimeout(() => {
+                if (token !== st.speechToken) return;
+                st.inPauseBeat = false;
+                playNeuralBeat(idx + 1);
+              }, gap);
+            };
+
+            audioEl.onplay = () => {
+              if (token === st.speechToken) {
+                st.speaking = true;
+                st.inPauseBeat = false;
+              }
+            };
+            audioEl.onended = finishBeat;
+            audioEl.onerror = finishBeat;
+
+            const playPromise = audioEl.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+              playPromise.catch(() => finishBeat());
+            }
+          })
+          .catch(() => {
+            if (token !== st.speechToken || !st.playing || st.muted) return;
+            st.waitingForAudio = false;
+            // Graceful fallback to device voice if neural CDN is blocked/offline
+            speakBeatsWithDevice(beats, idx, token);
+          });
+      }
+
+      playNeuralBeat(0);
     }
 
     function renderTicks() {
@@ -1033,7 +1228,7 @@
       ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
       ctx.strokeStyle = "rgba(148, 163, 184, 0.2)";
       ctx.lineWidth = 1;
-      ctx.beginPath(); ctx.roundRect(36, barY, 224, 40, 20); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.roundRect(36, barY, 286, 40, 20); ctx.fill(); ctx.stroke();
 
       // Teacher avatar circle
       ctx.fillStyle = accent;
@@ -1047,14 +1242,35 @@
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "700 12px 'Inter', sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(st.muted ? "Captions Mode" : !st.playing ? "Paused" : st.inPauseBeat ? "Taking a beat..." : "Tutor Speaking", 80, barY + 20);
+      const statusTxt = st.muted
+        ? "Captions Mode"
+        : !st.playing
+        ? "Paused"
+        : st.waitingForAudio
+        ? (st.neuralReady ? "Synthesizing..." : `Loading HD Voice ${st.neuralPct || ""}%`)
+        : st.inPauseBeat
+        ? "Taking a beat..."
+        : "HD Human Tutor";
+      ctx.fillText(statusTxt, 80, barY + 20);
 
       // Animated equalizer bars (smoothly dip during natural breathing pauses!)
       for (let i = 0; i < 6; i++) {
         const activeWave = st.playing && !st.muted && st.speaking && !st.inPauseBeat;
-        const h = activeWave ? 6 + 13 * Math.abs(Math.sin(st.sceneElapsed * 8.5 + i * 1.15)) : 4;
-        ctx.fillStyle = activeWave ? "#4ade80" : "#64748b";
-        ctx.fillRect(190 + i * 9, barY + 20 - h / 2, 5, h);
+        const h = activeWave ? 6 + 13 * Math.abs(Math.sin(st.sceneElapsed * 9 + i * 1.15)) : 4;
+        ctx.fillStyle = activeWave ? "#4ade80" : st.waitingForAudio ? "#fbbf24" : "#64748b";
+        ctx.fillRect(252 + i * 9, barY + 20 - h / 2, 5, h);
+      }
+
+      // Live Neural Voice download progress badge on bottom-right during first-time model fetch
+      if (st.waitingForAudio && st.neuralStatus && !st.neuralReady && !st.neuralFailed && !st.muted) {
+        ctx.fillStyle = "rgba(30, 41, 59, 0.92)";
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(VIDEO_W - 410, barY, 374, 40, 20); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#7dd3fc";
+        ctx.font = "700 11.5px 'JetBrains Mono', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(st.neuralStatus, VIDEO_W - 223, barY + 20);
       }
       ctx.restore();
     }
@@ -1076,12 +1292,15 @@
       st.lastTs = ts;
 
       if (st.playing && st.lesson) {
-        st.sceneElapsed += dt;
+        // Don't advance scene clock while first-time HD neural model is downloading/synthesizing
+        if (!st.waitingForAudio) {
+          st.sceneElapsed += dt;
+        }
         const sc = st.lesson.scenes[st.sceneIdx];
         const minDur = (sc.estDuration / st.speed);
         // Advance when BOTH speech ended (or muted) AND minimum visual read time passed — OR safety max timeout!
         const readyBySpeech = (st.muted || st.speechFinished) && st.sceneElapsed >= Math.min(minDur * 0.72, 2.5);
-        const safetyTimeout = st.sceneElapsed >= minDur * 1.85 + 2.5;
+        const safetyTimeout = !st.waitingForAudio && st.sceneElapsed >= minDur * 2.1 + 3.0;
         if (readyBySpeech || safetyTimeout) {
           if (st.sceneIdx < st.lesson.scenes.length - 1) {
             goToScene(st.sceneIdx + 1, true);
@@ -1164,7 +1383,7 @@
 
     if (els.voiceSel) {
       els.voiceSel.addEventListener("change", () => {
-        st.selectedVoiceName = els.voiceSel.value;
+        st.selectedVoiceId = els.voiceSel.value;
         if (st.playing && st.lesson) speakScene(st.lesson.scenes[st.sceneIdx]);
       });
     }
