@@ -103,7 +103,7 @@
       return true;
     }
 
-    // 1. Add all hand-crafted conceptual / FRQ / experimental design / table / graph problems first
+    // 1. Add all hand-crafted conceptual / AP-style / experimental design / table / graph problems first
     (staticList || []).forEach((q) => pushItem(q));
 
     // 2. Round-robin parameterized generators to fill up to exactly 100 distinct, varied problems
@@ -135,7 +135,7 @@
     const bank = banks[unitKey];
     if (!container || !bank) return;
 
-    const TYPES = ["All", "Conceptual", "Numerical", "Scaling", "Graph/Table", "AP FRQ/Lab"];
+    const TYPES = ["All", "Conceptual", "Numerical", "Scaling", "Graph/Table", "AP Style/Lab"];
     const st = {
       unitKey,
       typeFilter: "All",
@@ -155,7 +155,7 @@
               <span class="badge pb-score-badge" data-pb-score>Solved 0 / ${bank.problems.length}</span>
             </div>
             <h3 class="pb-title">AP Practice Problem Bank — ${bank.title}</h3>
-            <p class="pb-sub">College Board–aligned MCQ, symbolic scaling, graph/table analysis, experimental design, and FRQ-style drills with shuffled answers and AP rubric explanations.</p>
+            <p class="pb-sub">College Board–aligned conceptual, symbolic scaling, graph/table analysis, experimental design, and AP-style drills with shuffled answers and AP rubric explanations.</p>
           </div>
           <div class="pb-head-actions">
             <button type="button" class="btn btn-secondary btn-sm" data-pb-random>🎲 Random Unsolved</button>

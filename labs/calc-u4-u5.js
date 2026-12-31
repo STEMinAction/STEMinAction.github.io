@@ -72,12 +72,12 @@
           },
           {
             code: "C4-M-02",
-            name: "Speeding Up vs. Slowing Down (AP FRQ)",
+            name: "Speeding Up vs. Slowing Down (AP Style)",
             build(custom) {
               const p = custom || { v0: -4, a0: -2 };
               const sameSign = p.v0 * p.a0 > 0;
               return {
-                title: "AP FRQ Favorite — Speeding Up vs. Slowing Down (Signs of v & a)",
+                title: "AP Exam Favorite — Speeding Up vs. Slowing Down (Signs of v & a)",
                 params: p,
                 sliders: [
                   { key: "v0", label: "Velocity v(t₀)", unit: "m/s", min: -8, max: 8, step: 1 },
@@ -92,7 +92,7 @@
                     { label: "Moving right", correct: false },
                     { label: "At rest", correct: false },
                   ],
-                  correctMsg: "100% AP FRQ Rubric! Speed increases whenever v(t) and a(t) have the SAME sign (both + or both −)!",
+                  correctMsg: "100% AP Rubric! Speed increases whenever v(t) and a(t) have the SAME sign (both + or both −)!",
                   wrongMsg: "Don't fall for the 'negative a means slowing down' trap! Both v < 0 and a < 0 push LEFT → SPEEDING UP!",
                 },
                 solHTML: `<p class="mono-block">v(t₀) = ${p.v0}, a(t₀) = ${p.a0} → Product v·a = ${p.v0 * p.a0}<br />Status: <strong>${p.v0 === 0 || p.a0 === 0 ? "Instantaneous zero v or a" : sameSign ? "SPEEDING UP (same sign!)" : "SLOWING DOWN (opposite signs!)"}</strong></p>`,
@@ -119,21 +119,21 @@
           },
           {
             code: "C4-M-03",
-            name: "Rate-In vs. Rate-Out Context (AP FRQ #1)",
+            name: "Rate-In vs. Rate-Out Context (AP Style)",
             build(custom) {
               const p = custom || { rIn: 8, rOut: 5, t0: 4 };
               const netRate = p.rIn - p.rOut;
               return {
-                title: "AP FRQ #1 Pattern — Interpreting W'(t) = Rate_In − Rate_Out with Units!",
+                title: "AP Exam Pattern — Interpreting W'(t) = Rate_In − Rate_Out with Units!",
                 params: p,
                 sliders: [
                   { key: "rIn", label: "Inflow Rate E(t)", unit: "gal/hr", min: 2, max: 15, step: 1 },
                   { key: "rOut", label: "Outflow Rate L(t)", unit: "gal/hr", min: 2, max: 15, step: 1 },
                   { key: "t0", label: "Time t₀", unit: "hr", min: 1, max: 8, step: 1 },
                 ],
-                promptHTML: `<p><strong>Classic AP FRQ #1:</strong> Water enters a tank at <strong>E(${p.t0}) = ${p.rIn} gal/hr</strong> and drains at <strong>L(${p.t0}) = ${p.rOut} gal/hr</strong>. Is the water level rising or falling at t = ${p.t0} hr?</p>`,
+                promptHTML: `<p><strong>Classic AP Style:</strong> Water enters a tank at <strong>E(${p.t0}) = ${p.rIn} gal/hr</strong> and drains at <strong>L(${p.t0}) = ${p.rOut} gal/hr</strong>. Is the water level rising or falling at t = ${p.t0} hr?</p>`,
                 quiz: {
-                  promptHTML: `On an AP FRQ, what 3 things MUST every derivative interpretation sentence include for full credit?`,
+                  promptHTML: `On the AP exam, what 3 things MUST every derivative interpretation sentence include for full credit?`,
                   options: [
                     { label: "Only the number", correct: false },
                     { label: "Context (increasing/decreasing) + Units (gal/hr) + Exact Time (at t = t₀)!", correct: true },
@@ -261,14 +261,14 @@
           },
           {
             code: "C4-R-03",
-            name: "Conical Tank Draining (AP FRQ Classic)",
+            name: "Conical Tank Draining (AP Style Classic)",
             build(custom) {
               const p = custom || { R: 4, H: 12, h: 6, dvdt: -12 };
               const k = p.R / p.H;
               const rNow = k * p.h;
               const dhdt = p.dvdt / (Math.PI * rNow * rNow);
               return {
-                title: "AP FRQ Classic — Conical Water Tank (Similar Triangles r/h = R/H!)",
+                title: "AP Style Classic — Conical Water Tank (Similar Triangles r/h = R/H!)",
                 params: p,
                 sliders: [
                   { key: "R", label: "Top Radius (R)", unit: "m", min: 2, max: 8, step: 1 },
@@ -276,7 +276,7 @@
                   { key: "h", label: "Water Depth (h)", unit: "m", min: 2, max: 12, step: 1 },
                   { key: "dvdt", label: "Flow dV/dt", unit: "m³/min", min: -30, max: -2, step: 2 },
                 ],
-                promptHTML: `<p><strong>Classic AP FRQ:</strong> Water drains at <strong>${p.dvdt} m³/min</strong> from an inverted cone (radius <strong>${p.R} m</strong>, height <strong>${p.H} m</strong>). Find <strong>dh/dt</strong> when depth <strong>h = ${p.h} m</strong>!</p>
+                promptHTML: `<p><strong>Classic AP Style:</strong> Water drains at <strong>${p.dvdt} m³/min</strong> from an inverted cone (radius <strong>${p.R} m</strong>, height <strong>${p.H} m</strong>). Find <strong>dh/dt</strong> when depth <strong>h = ${p.h} m</strong>!</p>
                   <p class="prompt-question"><strong>Crucial first step:</strong> Eliminate <em>r</em> BEFORE differentiating using similar triangles: <strong>r = (${p.R}/${p.H})h</strong>!</p>`,
                 quiz: {
                   promptHTML: `Before differentiating <strong>V = (1/3)πr²h</strong> for a draining cone, what MUST you do to avoid an unknown dr/dt?`,
@@ -380,7 +380,7 @@
               const approx = f(p.x0) + df(p.x0) * p.dx;
               const exact = f(p.x0 + p.dx);
               return {
-                title: "Linear Approximation L(x) + Concavity Over/Under Justification (AP FRQ)",
+                title: "Linear Approximation L(x) + Concavity Over/Under Justification (AP Style)",
                 params: p,
                 sliders: [
                   { key: "x0", label: "Center x₀", unit: "", min: 1, max: 9, step: 1 },
@@ -396,7 +396,7 @@
                     { label: "Exact", correct: false },
                     { label: "Depends on f'(x)", correct: false },
                   ],
-                  correctMsg: "100% AP FRQ gold! Concave UP → tangent BELOW → Underestimate; Concave DOWN → tangent ABOVE → Overestimate!",
+                  correctMsg: "100% AP gold! Concave UP → tangent BELOW → Underestimate; Concave DOWN → tangent ABOVE → Overestimate!",
                   wrongMsg: "Draw a smiley cup (concave up): any tangent line lies UNDER the cup → Underestimate!",
                 },
                 solHTML: `<p class="mono-block">L(x) = √${p.x0} + (1 / 2√${p.x0})(x − ${p.x0})<br />Approx: <strong>${approx.toFixed(4)}</strong> vs. Exact: <strong>${exact.toFixed(4)}</strong> (Overestimate because f'' &lt; 0!)</p>`,
@@ -430,9 +430,9 @@
                   { key: "k", label: "Exponent (k)", unit: "", min: 1, max: 8, step: 0.5 },
                   { key: "m", label: "Denom (m)", unit: "", min: 1, max: 6, step: 0.5 },
                 ],
-                promptHTML: `<p>Evaluate <strong>lim<sub>x→0</sub> [ (e<sup>${p.k}x</sup> − 1) / (${p.m}x) ]</strong>. Both top and bottom go to <strong>0</strong> (never write "= 0/0" on an AP FRQ — show separate top &amp; bottom limits!).</p>`,
+                promptHTML: `<p>Evaluate <strong>lim<sub>x→0</sub> [ (e<sup>${p.k}x</sup> − 1) / (${p.m}x) ]</strong>. Both top and bottom go to <strong>0</strong> (never write "= 0/0" on the AP exam — show separate top &amp; bottom limits!).</p>`,
                 quiz: {
-                  promptHTML: `On an AP FRQ, what notation mistake costs an immediate point when applying L&rsquo;Hôpital&rsquo;s Rule?`,
+                  promptHTML: `On the AP exam, what notation mistake costs an immediate point when applying L&rsquo;Hôpital&rsquo;s Rule?`,
                   options: [
                     { label: "Taking the derivative of top and bottom separately", correct: false },
                     { label: "Writing '= 0/0' instead of showing lim(top) = 0 and lim(bottom) = 0 separately!", correct: true },
@@ -543,7 +543,7 @@
                 ],
                 promptHTML: `<p>On <strong>[${p.a}, ${p.b}]</strong>, <strong>f(x) = 0.5x² − x + 2</strong> is continuous on [${p.a}, ${p.b}] and differentiable on (${p.a}, ${p.b}). Find <strong>c</strong> where <strong>f'(c) = [f(b) − f(a)] / (b − a)</strong>!</p>`,
                 quiz: {
-                  promptHTML: `What TWO conditions MUST you state on an AP FRQ before applying the <strong>Mean Value Theorem (MVT)</strong>?`,
+                  promptHTML: `What TWO conditions MUST you state on the AP exam before applying the <strong>Mean Value Theorem (MVT)</strong>?`,
                   options: [
                     { label: "Continuous on [a,b] AND differentiable on (a,b)!", correct: true },
                     { label: "Only continuous on [a,b]", correct: false },
@@ -628,20 +628,20 @@
               const absMax = vals.reduce((a, b) => (b.y > a.y ? b : a));
               const absMin = vals.reduce((a, b) => (b.y < a.y ? b : a));
               return {
-                title: "AP FRQ Essential — Candidates Test for Absolute Max & Min on [−1, b]",
+                title: "AP Exam Essential — Candidates Test for Absolute Max & Min on [−1, b]",
                 params: p,
                 sliders: [{ key: "b", label: "Right Endpoint (b)", unit: "", min: 1.5, max: 4.5, step: 0.5 }],
                 promptHTML: `<p>Find the <strong>absolute maximum</strong> and <strong>absolute minimum</strong> of <strong>f(x) = x³ − 3x² + 4</strong> on the closed interval <strong>[−1, ${p.b}]</strong>!</p>
                   <p class="prompt-question"><strong>Watch:</strong> Changing endpoint <strong>b</strong> can flip the absolute max from the interior peak (x=0) to the endpoint (x=b)!</p>`,
                 quiz: {
-                  promptHTML: `On an AP FRQ asking for the <strong>absolute maximum</strong> on a closed interval [a, b], what points MUST you test in your Candidates Table?`,
+                  promptHTML: `On an AP problem asking for the <strong>absolute maximum</strong> on a closed interval [a, b], what points MUST you test in your Candidates Table?`,
                   options: [
                     { label: "Only where f'(x) = 0", correct: false },
                     { label: "BOTH endpoints (a and b) AND all critical numbers inside (a, b)!", correct: true },
                     { label: "Only inflection points", correct: false },
                     { label: "Only endpoints", correct: false },
                   ],
-                  correctMsg: "Guaranteed AP FRQ points! Candidates Test = Endpoints + Critical points (where f'=0 or DNE)!",
+                  correctMsg: "Guaranteed AP exam points! Candidates Test = Endpoints + Critical points (where f'=0 or DNE)!",
                   wrongMsg: "Never forget endpoints! Absolute extrema on [a, b] can occur at endpoints OR interior critical points!",
                 },
                 solHTML: `<p class="mono-block">f'(x) = 3x(x − 2) = 0 → critical pts x = 0, 2<br />Table: ${vals.map((v) => `f(${v.x})=${v.y.toFixed(1)}`).join(" · ")}<br />Abs Max: <strong>${absMax.y.toFixed(1)}</strong> at x=${absMax.x} · Abs Min: <strong>${absMin.y.toFixed(1)}</strong> at x=${absMin.x}</p>`,
@@ -685,7 +685,7 @@
                 ],
                 promptHTML: `<p>Given <strong>f'(x) = (x − ${p.r1})(x − ${p.r2})</strong>, identify the intervals where <strong>f</strong> is increasing/decreasing and justify the local max at <strong>x = ${p.r1}</strong> and local min at <strong>x = ${p.r2}</strong>!</p>`,
                 quiz: {
-                  promptHTML: `On an AP FRQ, what exact phrase earns the justification point for a <strong>relative minimum</strong> at x = c?`,
+                  promptHTML: `On the AP exam, what exact phrase earns the justification point for a <strong>relative minimum</strong> at x = c?`,
                   options: [
                     { label: "Because f'(c) = 0", correct: false },
                     { label: "Because f'(x) changes sign from NEGATIVE to POSITIVE at x = c!", correct: true },
@@ -796,13 +796,13 @@
           },
           {
             code: "C5-S-04",
-            name: "AP FRQ Classic: Read f from Graph of f'",
+            name: "AP Style Classic: Read f from Graph of f'",
             build(custom) {
               const p = custom || { zeroX: 2, peakX: 4 };
               // Graph shown IS f'(x) = -0.5(x - peakX)^2 + 0.5(zeroX - peakX)^2 -> zero at zeroX, peak at peakX
               const fp = (x) => -0.5 * (x - p.peakX) ** 2 + 0.5 * (p.zeroX - p.peakX) ** 2;
               return {
-                title: "Guaranteed AP FRQ — Analyzing f(x) When Given the Graph of f'(x)!",
+                title: "Guaranteed AP Style — Analyzing f(x) When Given the Graph of f'(x)!",
                 params: p,
                 sliders: [
                   { key: "zeroX", label: "Zero of f' (x₁)", unit: "", min: 0.5, max: 3.0, step: 0.5 },
@@ -838,7 +838,7 @@
           },
           {
             code: "C5-S-05",
-            name: "Connecting f, f' & f'' Signs (AP Table FRQ)",
+            name: "Connecting f, f' & f'' Signs (AP Table Style)",
             build(custom) {
               const p = custom || { r1: 1, r2: 3 };
               // f'(x) = (x - r1)(x - r2) -> f''(x) = 2x - (r1 + r2)

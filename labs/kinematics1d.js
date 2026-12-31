@@ -298,7 +298,7 @@
       };
     }
 
-    // 1D-05: AP FRQ Experimental Design (2023 Q2 Style) — Linearizing Ramp Kinematics (d vs t²)
+    // 1D-05: AP Experimental Design (2023 Q2 Style) — Linearizing Ramp Kinematics (d vs t²)
     const p = custom || { angle: 15, dMax: 2.0 };
     const aRamp = g * Math.sin((p.angle * Math.PI) / 180);
     const tEnd = Math.sqrt((2 * p.dMax) / aRamp);

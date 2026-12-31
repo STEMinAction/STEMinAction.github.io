@@ -46,7 +46,7 @@
       label: "Simple Pendulum",
       problems: [
         { code: "SHM-P-01", name: "Pendulum Period (2π√L/g)" },
-        { code: "SHM-P-02", name: "AP FRQ: T² vs. L Lab" },
+        { code: "SHM-P-02", name: "AP Style: T² vs. L Lab" },
         { code: "SHM-P-03", name: "Pendulum in Accel Elevator" },
       ],
     },
@@ -54,7 +54,7 @@
       label: "SHM Graphs & Collisions",
       problems: [
         { code: "SHM-G-01", name: "Phase Sync: x, v, a Graphs" },
-        { code: "SHM-G-02", name: "AP FRQ: Mass Drop on SHM" },
+        { code: "SHM-G-02", name: "AP Style: Mass Drop on SHM" },
         { code: "SHM-G-03", name: "Riding Block Slip Limit" },
       ],
     },
@@ -316,14 +316,14 @@
       const slope = (4 * Math.PI * Math.PI) / p.gTrue;
       return {
         code,
-        title: "AP FRQ Experimental Design — Pendulum T² vs. L Linearization",
+        title: "AP Experimental Design — Pendulum T² vs. L Linearization",
         params: p,
         totalTime: 3.0,
         sliders: [
           { key: "gTrue", label: "Planet Gravity (g)", unit: "m/s²", min: 3.7, max: 16.0, step: 0.1 },
           { key: "Lmax", label: "Max Length (L)", unit: "m", min: 1.0, max: 3.5, step: 0.25 },
         ],
-        promptHTML: `<p><strong>AP FRQ Pattern (Linearization):</strong> Students measure pendulum period <strong>T</strong> for several lengths <strong>L</strong> on an exoplanet and plot <strong>T&sup2;</strong> (y-axis) vs. <strong>L</strong> (x-axis).</p>
+        promptHTML: `<p><strong>AP Lab Pattern (Linearization):</strong> Students measure pendulum period <strong>T</strong> for several lengths <strong>L</strong> on an exoplanet and plot <strong>T&sup2;</strong> (y-axis) vs. <strong>L</strong> (x-axis).</p>
           <p class="prompt-question"><strong>Derive:</strong> the slope of the straight line is <strong>4π&sup2; / g</strong> → so <strong>g = 4π&sup2; / slope</strong>!</p>`,
         quiz: {
           promptHTML: `If a graph of <strong>T² vs. L</strong> has a best-fit slope of <strong>4.03 s²/m</strong>, how do you calculate <strong>g</strong>?`,
@@ -541,14 +541,14 @@
       };
     }
 
-    // SHM-G-02: AP FRQ Mass Drops Onto Oscillating Block at x = 0
+    // SHM-G-02: AP Style Mass Drops Onto Oscillating Block at x = 0
     const p = custom || { m1: 2.0, m2: 2.0, k: 80, A1: 0.4 };
     const T1 = 2 * Math.PI * Math.sqrt(p.m1 / p.k);
     const T2 = 2 * Math.PI * Math.sqrt((p.m1 + p.m2) / p.k);
     const A2 = p.A1 * Math.sqrt(p.m1 / (p.m1 + p.m2));
     return {
       code,
-      title: "AP FRQ Classic — Clay Drops on Oscillating Block at x = 0",
+      title: "AP Style Classic — Clay Drops on Oscillating Block at x = 0",
       params: p,
       totalTime: 4.0,
       sliders: [
@@ -557,7 +557,7 @@
         { key: "k", label: "Spring k", unit: "N/m", min: 20, max: 200, step: 10 },
         { key: "A1", label: "Initial Amp (A₁)", unit: "m", min: 0.2, max: 0.8, step: 0.05 },
       ],
-      promptHTML: `<p><strong>Classic AP FRQ:</strong> Block m₁ (<strong>${p.m1} kg</strong>) oscillates on spring k = <strong>${p.k} N/m</strong> with amplitude <strong>A₁ = ${p.A1} m</strong>. Right as it passes through <strong>x = 0</strong>, clay m₂ (<strong>${p.m2} kg</strong>) drops straight onto it and sticks!</p>
+      promptHTML: `<p><strong>Classic AP Style:</strong> Block m₁ (<strong>${p.m1} kg</strong>) oscillates on spring k = <strong>${p.k} N/m</strong> with amplitude <strong>A₁ = ${p.A1} m</strong>. Right as it passes through <strong>x = 0</strong>, clay m₂ (<strong>${p.m2} kg</strong>) drops straight onto it and sticks!</p>
         <p class="prompt-question"><strong>Predict:</strong> How do the new period <strong>T₂</strong> and new amplitude <strong>A₂</strong> change?</p>`,
       quiz: {
         promptHTML: `When clay sticks to the oscillating block at <strong>x = 0</strong>, what happens to the <strong>period T</strong> and <strong>amplitude A</strong>?`,
@@ -567,7 +567,7 @@
           { label: "T decreases, A increases", correct: false },
           { label: "Both stay the same", correct: false },
         ],
-        correctMsg: `AP FRQ mastery! More mass increases T = 2π√(m/k), and the inelastic drop at x = 0 loses KE so A₂ = A₁√(m₁/(m₁+m₂)) = ${A2.toFixed(2)} m shrinks!`,
+        correctMsg: `AP mastery! More mass increases T = 2π√(m/k), and the inelastic drop at x = 0 loses KE so A₂ = A₁√(m₁/(m₁+m₂)) = ${A2.toFixed(2)} m shrinks!`,
         wrongMsg: "At x = 0 the collision is inelastic (KE drops → smaller max stretch A₂!), while larger mass increases T₂!",
       },
       solHTML: `<p class="mono-block">

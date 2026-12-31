@@ -52,7 +52,7 @@
                     { label: "Midpoint Sum", correct: false },
                     { label: "Neither", correct: false },
                   ],
-                  correctMsg: "100% AP FRQ rubric! Increasing function ⇒ Left = Underestimate, Right = Overestimate (concavity does NOT decide Left/Right)!",
+                  correctMsg: "100% AP rubric! Increasing function ⇒ Left = Underestimate, Right = Overestimate (concavity does NOT decide Left/Right)!",
                   wrongMsg: "Left/Right over-vs-under depends ONLY on whether f is increasing or decreasing — for increasing f, Right is always taller (overestimate)!",
                 },
                 solHTML: `<p class="mono-block">Δx = ${p.b} / ${p.n} = ${dx.toFixed(3)} · ${mName} Sum = <strong>${sum.toFixed(3)}</strong><br />Exact Integral = [x³/6 + 0.5x]<sub>0</sub><sup>${p.b}</sup> = <strong>${exact.toFixed(3)}</strong></p>`,
@@ -102,7 +102,7 @@
                     { label: "Depends on increasing/decreasing", correct: false },
                     { label: "Always exact", correct: false },
                   ],
-                  correctMsg: "AP FRQ essential! Trapezoids use secant chords → Concave UP means chords sit ABOVE (Overestimate); Concave DOWN means BELOW (Underestimate)!",
+                  correctMsg: "AP exam essential! Trapezoids use secant chords → Concave UP means chords sit ABOVE (Overestimate); Concave DOWN means BELOW (Underestimate)!",
                   wrongMsg: "Draw a U-shape (concave up) and connect two points with a straight top edge — the chord sits ABOVE the curve → Overestimate!",
                 },
                 solHTML: `<p class="mono-block">Δx = ${dx.toFixed(2)} · Trap Sum = <strong>${trap.toFixed(3)}</strong> vs. Exact = <strong>${exact.toFixed(3)}</strong><br />Since f''(x) = 0.8 &gt; 0 (concave up), Trap Sum is an <strong>OVERESTIMATE</strong>!</p>`,
@@ -266,7 +266,7 @@
           },
           {
             code: "C6-F-03",
-            name: "AP FRQ Classic: g(x) = ∫₀ˣ f(t) dt Graph",
+            name: "AP Style Classic: g(x) = ∫₀ˣ f(t) dt Graph",
             build(custom) {
               const p = custom || { zeroX: 3 };
               // f(t) = zeroX - t -> positive on [0, zeroX], negative after -> g(x) = zeroX*x - 0.5*x^2 peaks at x = zeroX!
@@ -274,10 +274,10 @@
               const gFn = (x) => p.zeroX * x - 0.5 * x * x;
               const gPeak = gFn(p.zeroX);
               return {
-                title: "Guaranteed AP FRQ #3 — Accumulation Function g(x) = ∫₀ˣ f(t) dt",
+                title: "Guaranteed AP Style — Accumulation Function g(x) = ∫₀ˣ f(t) dt",
                 params: p,
                 sliders: [{ key: "zeroX", label: "Zero of f (x = c)", unit: "", min: 1.5, max: 5.0, step: 0.5 }],
-                promptHTML: `<p><strong>Classic AP FRQ #3:</strong> Let <strong>g(x) = ∫<sub>0</sub><sup>x</sup> f(t) dt</strong> where the blue line is <strong>f(t) = ${p.zeroX} − t</strong>. By FTC, <strong>g'(x) = f(x)</strong> and <strong>g''(x) = f'(x)</strong>!</p>`,
+                promptHTML: `<p><strong>Classic AP Style:</strong> Let <strong>g(x) = ∫<sub>0</sub><sup>x</sup> f(t) dt</strong> where the blue line is <strong>f(t) = ${p.zeroX} − t</strong>. By FTC, <strong>g'(x) = f(x)</strong> and <strong>g''(x) = f'(x)</strong>!</p>`,
                 quiz: {
                   promptHTML: `Where does the accumulation function <strong>g(x) = ∫<sub>0</sub><sup>x</sup> f(t) dt</strong> achieve its <strong>maximum value</strong>?`,
                   options: [
@@ -286,7 +286,7 @@
                     { label: "At x = 0 always", correct: false },
                     { label: "Where f'(x) = 0", correct: false },
                   ],
-                  correctMsg: `Spot on! Write 'g'(x) = f(x)' first on EVERY AP FRQ #3 — then f changing + to − at x = ${p.zeroX} proves g has its max (${gPeak.toFixed(2)}) there!`,
+                  correctMsg: `Spot on! Write 'g'(x) = f(x)' first on EVERY AP accumulation problem — then f changing + to − at x = ${p.zeroX} proves g has its max (${gPeak.toFixed(2)}) there!`,
                   wrongMsg: "Always write g'(x) = f(x)! Area stops growing and starts subtracting right when f crosses from + to −!",
                 },
                 solHTML: `<p class="mono-block">g'(x) = f(x) = ${p.zeroX} − x → switches + to − at <strong>x = ${p.zeroX}</strong><br />Max Value g(${p.zeroX}) = triangle area = ½(${p.zeroX})² = <strong>${gPeak.toFixed(2)}</strong><br />g''(x) = f'(x) = −1 &lt; 0 ⇒ g is always Concave Down!</p>`,
@@ -505,7 +505,7 @@
                 sliders: [{ key: "pow", label: "Exponent (p)", unit: "", min: 0.5, max: 3.5, step: 0.25 }],
                 promptHTML: `<p><strong>AP Calc BC Essential:</strong> Evaluate <strong>lim<sub>b→∞</sub> ∫<sub>1</sub><sup>b</sup> (1 / x<sup>${p.pow}</sup>) dx</strong>! Slide <strong>p</strong> across the razor edge <strong>p = 1</strong>!</p>`,
                 quiz: {
-                  promptHTML: `On an AP BC FRQ, what notation MUST you write first when evaluating <strong>∫<sub>1</sub><sup>∞</sup> (1/x²) dx</strong>?`,
+                  promptHTML: `On the AP BC exam, what notation MUST you write first when evaluating <strong>∫<sub>1</sub><sup>∞</sup> (1/x²) dx</strong>?`,
                   options: [
                     { label: "Plug ∞ directly into −1/x", correct: false },
                     { label: "Rewrite using a limit: lim_{b→∞} ∫₁ᵇ x⁻² dx!", correct: true },
@@ -691,20 +691,20 @@
           },
           {
             code: "C7-S-03",
-            name: "AP FRQ: Find d²y/dx² from dy/dx",
+            name: "AP Style: Find d²y/dx² from dy/dx",
             build(custom) {
               const p = custom || { x0: 1, y0: 2 };
               // dy/dx = x + y -> d2y/dx2 = 1 + dy/dx = 1 + x + y
               const d1 = p.x0 + p.y0;
               const d2 = 1 + d1;
               return {
-                title: "AP FRQ Favorite — Differentiate dy/dx = x + y to Get d²y/dx²!",
+                title: "AP Exam Favorite — Differentiate dy/dx = x + y to Get d²y/dx²!",
                 params: p,
                 sliders: [
                   { key: "x0", label: "Point x₀", unit: "", min: -3, max: 3, step: 1 },
                   { key: "y0", label: "Point y₀", unit: "", min: -3, max: 3, step: 1 },
                 ],
-                promptHTML: `<p><strong>Classic AP FRQ Part:</strong> Given <strong>dy/dx = x + y</strong>, find <strong>d²y/dx²</strong> at <strong>(${p.x0}, ${p.y0})</strong> to determine concavity (and whether a tangent estimate is over/under)!</p>`,
+                promptHTML: `<p><strong>Classic AP Style:</strong> Given <strong>dy/dx = x + y</strong>, find <strong>d²y/dx²</strong> at <strong>(${p.x0}, ${p.y0})</strong> to determine concavity (and whether a tangent estimate is over/under)!</p>`,
                 quiz: {
                   promptHTML: `If <strong>dy/dx = 2x − y</strong>, what is <strong>d²y/dx²</strong> in terms of x and y?`,
                   options: [
@@ -785,19 +785,19 @@
           },
           {
             code: "C7-E-02",
-            name: "AP FRQ Classic: Separation dy/dx = 2x·y²",
+            name: "AP Style Classic: Separation dy/dx = 2x·y²",
             build(custom) {
               const p = custom || { y0: 0.5 };
               // dy/dx = -2x y^2 -> -1/y = -x^2 + C -> 1/y = x^2 + 1/y0 -> y = 1/(x^2 + 1/y0)
               const cVal = 1 / p.y0;
               const sol = (x) => 1 / (x * x + cVal);
               return {
-                title: "AP FRQ #6 Classic — Separate Variables: dy/dx = −2xy²",
+                title: "AP Exam Classic — Separate Variables: dy/dx = −2xy²",
                 params: p,
                 sliders: [{ key: "y0", label: "Initial y(0)", unit: "", min: 0.2, max: 2.0, step: 0.2 }],
-                promptHTML: `<p><strong>Guaranteed 5-Point AP FRQ:</strong> Solve <strong>dy/dx = −2xy²</strong> with <strong>y(0) = ${p.y0}</strong> by separating: <strong>∫ y⁻² dy = ∫ −2x dx</strong>!</p>`,
+                promptHTML: `<p><strong>Guaranteed AP Style:</strong> Solve <strong>dy/dx = −2xy²</strong> with <strong>y(0) = ${p.y0}</strong> by separating: <strong>∫ y⁻² dy = ∫ −2x dx</strong>!</p>`,
                 quiz: {
-                  promptHTML: `On an AP FRQ Separation of Variables question, what happens to your score if you forget to separate y to the left and x to the right in Step 1?`,
+                  promptHTML: `On an AP Separation of Variables problem, what happens to your score if you forget to separate y to the left and x to the right in Step 1?`,
                   options: [
                     { label: "Lose 1 point", correct: false },
                     { label: "Automatic 0 out of 5 points on the entire separation part!", correct: true },
@@ -896,7 +896,7 @@
                   { key: "dx", label: "Step Size (Δx)", unit: "", min: 0.2, max: 1.0, step: 0.1 },
                   { key: "y0", label: "Start y(0)", unit: "", min: 0.5, max: 3.0, step: 0.5 },
                 ],
-                promptHTML: `<p><strong>Guaranteed BC FRQ:</strong> Use Euler&rsquo;s Method for <strong>dy/dx = y</strong> starting at <strong>(0, ${p.y0})</strong> with <strong>${p.steps} equal steps</strong> of <strong>Δx = ${p.dx}</strong> to approximate <strong>y(${xEnd.toFixed(1)})</strong>!</p>`,
+                promptHTML: `<p><strong>Guaranteed AP BC Classic:</strong> Use Euler&rsquo;s Method for <strong>dy/dx = y</strong> starting at <strong>(0, ${p.y0})</strong> with <strong>${p.steps} equal steps</strong> of <strong>Δx = ${p.dx}</strong> to approximate <strong>y(${xEnd.toFixed(1)})</strong>!</p>`,
                 quiz: {
                   promptHTML: `Because the exact solution <strong>y = eˣ</strong> is <strong>CONCAVE UP (y'' > 0)</strong>, is Euler&rsquo;s Method an overestimate or underestimate?`,
                   options: [
@@ -1186,7 +1186,7 @@
                   { key: "b", label: "Upper Bound (b)", unit: "", min: 1, max: 6, step: 0.5 },
                   { key: "shape", label: "0=Sq, 1=Semi, 2=Tri", unit: "", min: 0, max: 2, step: 1 },
                 ],
-                promptHTML: `<p><strong>Classic AP FRQ #2:</strong> A solid has base bounded by <strong>y = √x</strong> and the x-axis on <strong>[0, ${p.b}]</strong>. Cross-sections perpendicular to the x-axis are <strong>${sh.name}s</strong>!</p>`,
+                promptHTML: `<p><strong>Classic AP Style:</strong> A solid has base bounded by <strong>y = √x</strong> and the x-axis on <strong>[0, ${p.b}]</strong>. Cross-sections perpendicular to the x-axis are <strong>${sh.name}s</strong>!</p>`,
                 quiz: {
                   promptHTML: `For <strong>semicircle cross-sections</strong> whose <strong>DIAMETER</strong> is s = Top − Bottom, what is the area formula A(x)?`,
                   options: [
@@ -1299,17 +1299,17 @@
           },
           {
             code: "C8-V-04",
-            name: "AP FRQ Classic: Shifted Axis (y = k)",
+            name: "AP Style Classic: Shifted Axis (y = k)",
             build(custom) {
               const p = custom || { k: 5 };
               // Region between y = x^2 and y = 4 on [0, 2], revolved around y = k (k >= 4)
               // Outer R = k - x^2, Inner r = k - 4
               const vol = Math.PI * numInt((x) => Math.pow(p.k - x * x, 2) - Math.pow(p.k - 4, 2), 0, 2);
               return {
-                title: "AP FRQ Classic — Washer Around Shifted Horizontal Line y = k!",
+                title: "AP Style Classic — Washer Around Shifted Horizontal Line y = k!",
                 params: p,
                 sliders: [{ key: "k", label: "Axis Line y = k", unit: "", min: 4, max: 8, step: 1 }],
-                promptHTML: `<p><strong>Every Year on AP Calc FRQ #2:</strong> Revolve the region between <strong>y = x²</strong> and <strong>y = 4</strong> on [0, 2] around the horizontal line <strong>y = ${p.k}</strong>!</p>
+                promptHTML: `<p><strong>Every Year on the AP Calc Exam:</strong> Revolve the region between <strong>y = x²</strong> and <strong>y = 4</strong> on [0, 2] around the horizontal line <strong>y = ${p.k}</strong>!</p>
                   <p class="prompt-question"><strong>Measure from the axis:</strong> Outer radius <strong>R(x) = ${p.k} − x²</strong> (farther!) · Inner radius <strong>r(x) = ${p.k} − 4</strong> (closer!).</p>`,
                 quiz: {
                   promptHTML: `When revolving the region between y = x² and y = 4 around <strong>y = 6</strong> (ABOVE the region), which curve defines the <strong>OUTER radius R</strong>?`,
@@ -1365,7 +1365,7 @@
                 ],
                 promptHTML: `<p>A particle moves with <strong>v(t) = 2(t − ${p.c})</strong> on <strong>[0, ${p.T}]</strong>. Compare its <strong>net displacement ∫v dt</strong> against its <strong>total distance traveled ∫|v| dt</strong>!</p>`,
                 quiz: {
-                  promptHTML: `On a calculator AP FRQ, how do you compute <strong>TOTAL DISTANCE TRAVELED</strong> from t = a to t = b?`,
+                  promptHTML: `On a calculator AP problem, how do you compute <strong>TOTAL DISTANCE TRAVELED</strong> from t = a to t = b?`,
                   options: [
                     { label: "∫ₐᵇ v(t) dt", correct: false },
                     { label: "∫ₐᵇ |v(t)| dt (absolute value INSIDE the integral!)", correct: true },

@@ -25,12 +25,12 @@
         wrong: ["Jump discontinuity", "Infinite discontinuity (vertical asymptote)", "f is continuous at x = 3"],
         explanation: "Because the two-sided limit exists and is finite (4), but does not equal f(3) = 10, it is a removable discontinuity." },
       { type: "Conceptual", topic: "Three Conditions for Continuity", diff: "easy",
-        prompt: "AP FRQ Justification: Which three conditions are ALL required for f to be continuous at x = c?",
+        prompt: "AP Justification: Which three conditions are ALL required for f to be continuous at x = c?",
         ans: "f(c) is defined, lim_{x→c} f(x) exists, AND lim_{x→c} f(x) = f(c)",
         wrong: ["f(c) is defined and f'(c) exists", "Left limit equals f(c) only", "f(c) ≠ 0 and f''(c) exists"],
         explanation: "AP graders strictly require checking all three parts of the continuity definition: f(c) exists, both one-sided limits match, and they equal f(c)!" },
       { type: "Conceptual", topic: "Intermediate Value Theorem (IVT) Hypothesis", diff: "medium",
-        prompt: "AP FRQ Trap: Suppose f(1) = −3 and f(5) = 7. What condition MUST be stated to guarantee there exists c in (1, 5) with f(c) = 0?",
+        prompt: "AP Exam Trap: Suppose f(1) = −3 and f(5) = 7. What condition MUST be stated to guarantee there exists c in (1, 5) with f(c) = 0?",
         ans: "f must be CONTINUOUS on the closed interval [1, 5]",
         wrong: ["f must be differentiable on (1, 5)", "f must be strictly increasing on [1, 5]", "f'(c) = 0 must hold"],
         explanation: "IVT requires ONLY continuity on [a, b] (differentiability is NOT needed!). Without continuity, a jump could skip 0!" },
@@ -74,8 +74,8 @@
         ans: "0 (exponential growth eˣ dominates every polynomial power xⁿ!)",
         wrong: ["∞", "1", "5!"],
         explanation: "Growth hierarchy as x → ∞: ln x ≪ xᵖ ≪ eˣ ≪ x!. Any polynomial divided by eˣ approaches 0." },
-      { type: "AP FRQ/Lab", topic: "IVT Justification from Table", diff: "hard",
-        prompt: "AP FRQ Table: Continuous function g has g(0) = 2, g(2) = 5, g(4) = 1, g(6) = 8. What is the MINIMUM guaranteed number of solutions to g(x) = 3 on [0, 6]?",
+      { type: "AP Style/Lab", topic: "IVT Justification from Table", diff: "hard",
+        prompt: "AP Table Style: Continuous function g has g(0) = 2, g(2) = 5, g(4) = 1, g(6) = 8. What is the MINIMUM guaranteed number of solutions to g(x) = 3 on [0, 6]?",
         ans: "3 solutions (crosses 3 on (0,2), again on (2,4), and again on (4,6)!)",
         wrong: ["1 solution", "2 solutions", "0 solutions"],
         explanation: "g crosses y = 3 from 2→5 on (0,2), from 5→1 on (2,4), and from 1→8 on (4,6) — guaranteeing at least 3 roots by IVT!" },
@@ -270,7 +270,7 @@
         ans: "3 (secant slope (17 − 5) / (6 − 2) = 12 / 4 = 3)",
         wrong: ["12", "11", "4"],
         explanation: "Average rate of change on [a, b] is ALWAYS the secant slope [f(b) − f(a)] / (b − a)." },
-      { type: "AP FRQ/Lab", topic: "Normal Line vs. Tangent Line", diff: "medium",
+      { type: "AP Style/Lab", topic: "Normal Line vs. Tangent Line", diff: "medium",
         prompt: "If the tangent line to y = f(x) at (2, 5) has slope m = 3, what is the slope of the NORMAL line (perpendicular to the curve) at (2, 5)?",
         ans: "−1/3 (negative reciprocal of the tangent slope)",
         wrong: ["3", "−3", "1/3"],
@@ -314,7 +314,7 @@
         const gpa = pickAt([-3, 4, 2, 5, 3, -1, 4, 2, -2, 5], r);
         const ans = fpa * ga + fa * gpa;
         return {
-          type: "Graph/Table", topic: "Table-Based Product Rule (AP FRQ)", diff: diffByRound(r),
+          type: "Graph/Table", topic: "Table-Based Product Rule (AP Style)", diff: diffByRound(r),
           prompt: `From a table at x = 2: f(2) = ${fa}, f'(2) = ${fpa}, g(2) = ${ga}, g'(2) = ${gpa}. Find (f·g)'(2).`,
           ans: `${ans}`,
           wrong: [`${fpa * gpa}`, `${fpa * ga - fa * gpa}`, `${fa * ga}`],
@@ -330,7 +330,7 @@
         const num = ga * fpa - fa * gpa;
         const den = ga * ga;
         return {
-          type: "Graph/Table", topic: "Table-Based Quotient Rule (AP FRQ)", diff: diffByRound(r),
+          type: "Graph/Table", topic: "Table-Based Quotient Rule (AP Style)", diff: diffByRound(r),
           prompt: `Given f(1) = ${fa}, f'(1) = ${fpa}, g(1) = ${ga}, g'(1) = ${gpa}, evaluate (f/g)'(1).`,
           ans: `${num}/${den} (${(num / den).toFixed(2)})`,
           wrong: [`${-num}/${den} (${(-num / den).toFixed(2)})`, `${fpa}/${gpa}`, `${(ga * fpa + fa * gpa)}/${den}`],
@@ -482,7 +482,7 @@
         wrong: ["cos(x)", "−sin(x)", "−cos(x)"],
         explanation: "Derivatives of sin(x) repeat every 4 steps: sin → cos → −sin → −cos → sin. Since 100 mod 4 = 0, f^(100)(x) = sin(x)!" },
       { type: "Conceptual", topic: "Implicit 2nd Derivative Trap", diff: "hard",
-        prompt: "AP FRQ Favorite: Given dy/dx = −x/y on the circle x² + y² = 25, what is d²y/dx² simplified?",
+        prompt: "AP Exam Favorite: Given dy/dx = −x/y on the circle x² + y² = 25, what is d²y/dx² simplified?",
         ans: "−25 / y³ (use Quotient Rule AND substitute dy/dx = −x/y and x² + y² = 25!)",
         wrong: ["−1 / y", "−x / y²", "25 / y³"],
         explanation: "d²y/dx² = [−y(1) − (−x)(dy/dx)]/y² = (−y − x²/y)/y² = −(y² + x²)/y³ = −25/y³!" },
@@ -516,7 +516,7 @@
         const fpa = pickAt([9, 8, 6, -7, 1, 4, -2, 5, 3, 8], r); // distractor!
         const ans = fpga * gpa;
         return {
-          type: "Graph/Table", topic: "Chain Rule from Tables (AP FRQ)", diff: diffByRound(r),
+          type: "Graph/Table", topic: "Chain Rule from Tables (AP Style)", diff: diffByRound(r),
           prompt: `Let h(x) = f(g(x)). Given g(2) = ${ga}, g'(2) = ${gpa}, f'(2) = ${fpa}, and f'(${ga}) = ${fpga}, find h'(2).`,
           ans: `${ans}`,
           wrong: [`${fpa * gpa}`, `${fpga}`, `${fpga + gpa}`],
@@ -646,8 +646,8 @@
     "calc-u4",
     { title: "Unit 4: Particle Motion, Related Rates, Linearization & L'Hôpital", course: "AP Calculus AB / BC", prefix: "C4-PB" },
     [
-      { type: "Conceptual", topic: "Speeding Up vs. Slowing Down (AP FRQ)", diff: "easy",
-        prompt: "AP FRQ Favorite: At t = 4 s, a particle has velocity v(4) = −6 m/s and acceleration a(4) = −2 m/s². Is its speed increasing or decreasing?",
+      { type: "Conceptual", topic: "Speeding Up vs. Slowing Down (AP Style)", diff: "easy",
+        prompt: "AP Exam Favorite: At t = 4 s, a particle has velocity v(4) = −6 m/s and acceleration a(4) = −2 m/s². Is its speed increasing or decreasing?",
         ans: "INCREASING (speeding up because v(4) and a(4) have the SAME sign!)",
         wrong: ["Decreasing because a(4) < 0", "Decreasing because v(4) < 0", "Constant speed"],
         explanation: "AP Rubric: Speed increases whenever v(t) and a(t) share the same sign (both + or both −)!" },
@@ -657,12 +657,12 @@
         wrong: ["Whenever v(t) = 0 (even without changing sign)", "Whenever a(t) = 0", "Whenever x(t) = 0"],
         explanation: "If v(t) = (t − 2)², v(2) = 0 yet v stays positive, so the particle pauses and keeps moving right! A sign change is required." },
       { type: "Conceptual", topic: "Tangent Line Overestimate vs. Underestimate", diff: "medium",
-        prompt: "AP FRQ Classic: A tangent line to y = f(x) at x = 2 is used to approximate f(2.3). If f''(x) < 0 (concave down) on [2, 2.3], is the tangent approximation an OVERESTIMATE or UNDERESTIMATE?",
+        prompt: "AP Style Classic: A tangent line to y = f(x) at x = 2 is used to approximate f(2.3). If f''(x) < 0 (concave down) on [2, 2.3], is the tangent approximation an OVERESTIMATE or UNDERESTIMATE?",
         ans: "OVERESTIMATE (a tangent line sits ABOVE a concave-down curve!)",
         wrong: ["Underestimate", "Exact value", "Depends on whether f'(2) is positive or negative"],
         explanation: "Concavity alone decides tangent error! Concave down (f'' < 0) → tangent lies ABOVE → overestimate. Concave up (f'' > 0) → tangent lies BELOW → underestimate." },
       { type: "Conceptual", topic: "L'Hôpital's Rule Notation Trap (AP Rubric!)", diff: "medium",
-        prompt: "AP FRQ Warning: When applying L'Hôpital's Rule to lim_{x→0} (sin x)/x, what mistake costs you rubric credit immediately?",
+        prompt: "AP Exam Warning: When applying L'Hôpital's Rule to lim_{x→0} (sin x)/x, what mistake costs you rubric credit immediately?",
         ans: "Writing '= 0/0' directly in a chain of equalities (must show lim numerator = 0 and lim denominator = 0 separately!)",
         wrong: ["Taking derivatives of top and bottom separately", "Checking continuity first", "Evaluating at x = 0 after differentiating"],
         explanation: "College Board strictly deducts linkage points for writing '= 0/0'! Always state lim(top) = 0 and lim(bottom) = 0 separately." },
@@ -676,8 +676,8 @@
         ans: "0 (the ladder's length is CONSTANT, giving 2x(dx/dt) + 2y(dy/dt) = 0)",
         wrong: ["100", "20(dL/dt)", "10"],
         explanation: "Plug in CONSTANT quantities (like ladder length 10) BEFORE differentiating, and changing snapshots (like x = 6) AFTER differentiating!" },
-      { type: "Conceptual", topic: "Rate-In vs. Rate-Out Maximum Amount (AP FRQ #1)", diff: "medium",
-        prompt: "AP FRQ #1 Pattern: Water enters a tank at rate E(t) and drains out at rate L(t). When is the amount of water in the tank INCREASING?",
+      { type: "Conceptual", topic: "Rate-In vs. Rate-Out Maximum Amount (AP Style)", diff: "medium",
+        prompt: "AP Exam Pattern: Water enters a tank at rate E(t) and drains out at rate L(t). When is the amount of water in the tank INCREASING?",
         ans: "Whenever E(t) > L(t) (Rate In exceeds Rate Out)",
         wrong: ["Whenever E'(t) > 0", "Whenever L'(t) < 0", "Whenever E(t) > 0"],
         explanation: "Total amount W(t) satisfies W'(t) = E(t) − L(t). Water rises whenever W'(t) > 0, i.e., E(t) > L(t)!" },
@@ -690,7 +690,7 @@
         prompt: "If W(t) measures water in a tank in gallons at time t in hours, what are the units and meaning of W'(3) = −15?",
         ans: "At t = 3 hours, the amount of water in the tank is DECREASING at a rate of 15 gallons per hour",
         wrong: ["The tank holds −15 gallons at t = 3", "15 gallons left during the first 3 hours", "Water is decreasing by 15 gallons per hour²"],
-        explanation: "AP FRQ Context Rule: Include the exact time (at t = 3 hr), direction (decreasing), magnitude (15), and rate units (gallons per hour)!" },
+        explanation: "AP Context Rule: Include the exact time (at t = 3 hr), direction (decreasing), magnitude (15), and rate units (gallons per hour)!" },
       { type: "Conceptual", topic: "Spherical Balloon Area vs. Volume Rates", diff: "medium",
         prompt: "As a spherical balloon inflates at a CONSTANT volume rate dV/dt = 10 cm³/s, how does the radius growth rate dr/dt behave as r gets larger?",
         ans: "dr/dt DECREASES (since dr/dt = (dV/dt)/(4πr²) ∝ 1/r² — same air spreads over a bigger surface!)",
@@ -809,7 +809,7 @@
         const outR = pickAt([12, 32, 20, 18, 29, 10, 48, 21, 19, 25], r);
         const net = inR - outR;
         return {
-          type: "AP FRQ/Lab", topic: "Rate-In vs. Rate-Out Net Rate (FRQ #1)", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "Rate-In vs. Rate-Out Net Rate (AP Style)", diff: diffByRound(r),
           prompt: `Water enters a reservoir at ${inR} gal/min and drains out at ${outR} gal/min at t = 4 min. How is the volume of water changing at t = 4 min?`,
           ans: `${net >= 0 ? "Increasing" : "Decreasing"} at ${Math.abs(net)} gal/min`,
           wrong: [`${net >= 0 ? "Decreasing" : "Increasing"} at ${Math.abs(net)} gal/min`, `Increasing at ${inR + outR} gal/min`, "Staying constant"],
@@ -840,12 +840,12 @@
     { title: "Unit 5: MVT, EVT, Curve Sketching, f' Graphs & Optimization", course: "AP Calculus AB / BC", prefix: "C5-PB" },
     [
       { type: "Conceptual", topic: "Mean Value Theorem (MVT) Hypotheses", diff: "easy",
-        prompt: "AP FRQ Rubric: To apply the Mean Value Theorem on [a, b] to guarantee f'(c) = [f(b) − f(a)]/(b − a), which TWO hypotheses MUST be stated?",
+        prompt: "AP Rubric: To apply the Mean Value Theorem on [a, b] to guarantee f'(c) = [f(b) − f(a)]/(b − a), which TWO hypotheses MUST be stated?",
         ans: "f is continuous on the closed interval [a, b] AND differentiable on the open interval (a, b)",
         wrong: ["f is continuous on [a, b] only", "f(a) = f(b) only", "f''(x) exists on [a, b]"],
         explanation: "Unlike IVT (continuity only), MVT strictly requires continuity on [a, b] AND differentiability on (a, b)!" },
       { type: "Conceptual", topic: "Reading Local Maxima from Graph of f'", diff: "easy",
-        prompt: "AP FRQ #3/#4 Staple: Given the graph of the DERIVATIVE f'(x), where does the original function f(x) have a local MAXIMUM?",
+        prompt: "AP Exam Staple: Given the graph of the DERIVATIVE f'(x), where does the original function f(x) have a local MAXIMUM?",
         ans: "Where f'(x) crosses the x-axis from POSITIVE to NEGATIVE",
         wrong: ["At the highest peak of the f' graph", "Where f'(x) crosses from negative to positive", "Where f'(x) has a horizontal tangent"],
         explanation: "NEVER pick peaks of f'! Peaks of f' are inflection points of f. Local max of f occurs where f' changes sign + → −!" },
@@ -860,7 +860,7 @@
         wrong: ["f'(c) = 0 only", "f''(c) = 0", "f(c) = 0"],
         explanation: "Always check BOTH f'(c) = 0 and where f'(c) DNE (like sharp corners or cusps, e.g., x^(2/3) at x = 0!)." },
       { type: "Conceptual", topic: "Candidates Test for Absolute Extrema (EVT)", diff: "easy",
-        prompt: "AP FRQ Essential: To find the ABSOLUTE maximum and minimum of a continuous function f on a closed interval [a, b], what values must you compare?",
+        prompt: "AP Exam Essential: To find the ABSOLUTE maximum and minimum of a continuous function f on a closed interval [a, b], what values must you compare?",
         ans: "Evaluate f(x) at ALL critical numbers in (a, b) AND at BOTH endpoints x = a and x = b!",
         wrong: ["Only where f'(x) = 0", "Only at the endpoints a and b", "Only where f''(x) = 0"],
         explanation: "By the Extreme Value Theorem (Candidates Test), absolute extrema on [a, b] MUST occur at an interior critical point or an endpoint!" },
@@ -880,7 +880,7 @@
         wrong: ["f(c) = 0 somewhere in (1, 5)", "f''(c) = 0 somewhere in (1, 5)", "f is constant on [1, 5]"],
         explanation: "Rolle's Theorem is MVT with equal endpoints: [f(5) − f(1)]/4 = 0 → f'(c) = 0 for some c in (1, 5)." },
       { type: "Conceptual", topic: "Global Extrema Justification on Open Interval", diff: "hard",
-        prompt: "AP FRQ Justification: On (0, ∞), f has ONLY ONE critical number x = 3, with f'(x) < 0 for 0 < x < 3 and f'(x) > 0 for x > 3. Why is x = 3 the ABSOLUTE minimum?",
+        prompt: "AP Justification: On (0, ∞), f has ONLY ONE critical number x = 3, with f'(x) < 0 for 0 < x < 3 and f'(x) > 0 for x > 3. Why is x = 3 the ABSOLUTE minimum?",
         ans: "Because f decreases on the ENTIRE interval (0, 3) and increases on the ENTIRE interval (3, ∞) — a single local sign check isn't enough!",
         wrong: ["Because f'(3) = 0", "By the Intermediate Value Theorem", "Because f(0) > f(3)"],
         explanation: "AP graders require global monotonic reasoning (decreasing everywhere left of 3, increasing everywhere right of 3) to justify an absolute extremum on an open interval!" },
@@ -1016,7 +1016,7 @@
         const slope = pickAt([3, -2, 4, 5, -3, 6, 2, -4, 3, 5], r);
         const fb = fa + slope * w;
         return {
-          type: "AP FRQ/Lab", topic: "MVT Guaranteed Derivative Value", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "MVT Guaranteed Derivative Value", diff: diffByRound(r),
           prompt: `A differentiable function f has f(${a}) = ${fa} and f(${a + w}) = ${fb}. What exact value of f'(c) is guaranteed by the Mean Value Theorem for some c in (${a}, ${a + w})?`,
           ans: `${slope}`,
           wrong: [`${fb - fa}`, `${(fa + fb) / 2}`, `${-slope}`],
@@ -1089,7 +1089,7 @@
         wrong: ["−2", "0", "2"],
         explanation: "1/x² > 0 everywhere so its integral can NEVER be −2! Always check for interior discontinuities where FTC fails." },
       { type: "Graph/Table", topic: "Accumulation Function g(x) = ∫_0^x f(t) dt", diff: "medium",
-        prompt: "AP FRQ Classic: Let g(x) = ∫_0^x f(t) dt. How are g'(x) and g''(x) related to the given graph of f?",
+        prompt: "AP Style Classic: Let g(x) = ∫_0^x f(t) dt. How are g'(x) and g''(x) related to the given graph of f?",
         ans: "g'(x) = f(x) and g''(x) = f'(x) (heights of f are slopes of g; slopes of f give concavity of g!)",
         wrong: ["g'(x) = f'(x) and g''(x) = f''(x)", "g(x) = f'(x)", "g'(x) = −f(x)"],
         explanation: "By FTC Part 1, g' = f and g'' = f'. So g increases where f > 0, has extrema where f crosses zero, and inflects at peaks/valleys of f!" },
@@ -1119,7 +1119,7 @@
           explanation: `Antiderivative is ${a / 3}x³ ${c >= 0 ? "+ " + c : "− " + Math.abs(c)}x. Evaluating from 0 to ${b} gives ${ans}.`
         };
       },
-      // Gen 2: Left Riemann Sum from a 4-point uneven table (AP FRQ!)
+      // Gen 2: Left Riemann Sum from a 4-point uneven table (AP Style!)
       (r) => {
         const y0 = pickAt([2, 4, 3, 5, 6, 1, 4, 2, 5, 3], r);
         const y1 = pickAt([5, 6, 7, 4, 8, 5, 9, 6, 3, 8], r);
@@ -1130,7 +1130,7 @@
         const x1 = w1, x2 = x1 + w2, x3 = x2 + w3;
         const leftSum = y0 * w1 + y1 * w2 + y2 * w3;
         return {
-          type: "Graph/Table", topic: "Uneven Left Riemann Sum (AP Table FRQ)", diff: diffByRound(r),
+          type: "Graph/Table", topic: "Uneven Left Riemann Sum (AP Table Style)", diff: diffByRound(r),
           prompt: `Table values: f(0)=${y0}, f(${x1})=${y1}, f(${x2})=${y2}, f(${x3})=11. Compute the Left Riemann sum with 3 subintervals [0,${x1}], [${x1},${x2}], [${x2},${x3}].`,
           ans: `${leftSum}`,
           wrong: [`${y1 * w1 + y2 * w2 + 11 * w3}`, `${(y0 + y1 + y2) * 2}`, `${leftSum + 11}`],
@@ -1248,8 +1248,8 @@
         ans: "dy/dx depends ONLY on y (autonomous DiffEq like dy/dx = y − 2)",
         wrong: ["dy/dx depends only on x", "dy/dx is constant everywhere", "dy/dx = x + y"],
         explanation: "Identical slopes across a horizontal row (constant y) means x does not appear in dy/dx! Identical slopes down a vertical column means y does not appear." },
-      { type: "Conceptual", topic: "AP FRQ #6 Separation of Variables Rubric!", diff: "easy",
-        prompt: "AP FRQ #6 Critical Rule: When solving a separable differential equation on the AP exam, what happens if you FAIL to separate variables correctly in Step 1?",
+      { type: "Conceptual", topic: "AP Separation of Variables Rubric!", diff: "easy",
+        prompt: "AP Exam Critical Rule: When solving a separable differential equation on the AP exam, what happens if you FAIL to separate variables correctly in Step 1?",
         ans: "0 out of 5 points automatically — separation of variables is a strict gatekeeping point!",
         wrong: ["Only 1 point off", "Partial credit for +C", "Full credit if final guess is close"],
         explanation: "Always separate ALL y's with dy on the left and ALL x's with dx on the right FIRST, and add +C immediately upon integrating!" },
@@ -1257,7 +1257,7 @@
         prompt: "A population grows at a rate proportional to its current size: dP/dt = kP with P(0) = P₀. What is the exact general solution?",
         ans: "P(t) = P₀ · e^(kt)",
         wrong: ["P(t) = P₀ + kt", "P(t) = P₀ · t^k", "P(t) = k · e^(P₀t)"],
-        explanation: "Recognizing dP/dt = kP → P(t) = P₀e^(kt) immediately saves massive time on MCQ and FRQ!" },
+        explanation: "Recognizing dP/dt = kP → P(t) = P₀e^(kt) immediately saves massive time on the AP exam!" },
       { type: "Conceptual", topic: "Domain & Sign of Square Root in Particular Solution", diff: "hard",
         prompt: "When solving dy/dx = x/y with initial condition y(0) = −3, you obtain y² = x² + 9. Which branch is the particular solution?",
         ans: "y = −√(x² + 9) (must choose the NEGATIVE root to pass through y(0) = −3!)",
@@ -1274,12 +1274,12 @@
         wrong: ["∞", "0", "700"],
         explanation: "For any positive starting population P(0) > 0 (whether below OR above L), lim_{t→∞} P(t) = L = 500!" },
       { type: "Conceptual", topic: "[BC] Euler's Method Over/Underestimate", diff: "medium",
-        prompt: "[BC] AP FRQ Favorite: You use Euler's Method to approximate y(2) for a curve that is strictly CONCAVE UP (d²y/dx² > 0) on [0, 2]. Is Euler's approximation an overestimate or underestimate?",
+        prompt: "[BC] AP Exam Favorite: You use Euler's Method to approximate y(2) for a curve that is strictly CONCAVE UP (d²y/dx² > 0) on [0, 2]. Is Euler's approximation an overestimate or underestimate?",
         ans: "UNDERESTIMATE (Euler steps walk along tangent segments, which sit BELOW any concave-up curve!)",
         wrong: ["Overestimate", "Exact value", "Depends only on dy/dx sign"],
         explanation: "Every step of Euler's Method is a short tangent line! On a concave-up curve (d²y/dx² > 0), tangent lines lie underneath → underestimate." },
       { type: "Conceptual", topic: "Implicit Second Derivative from dy/dx", diff: "medium",
-        prompt: "AP FRQ Classic: Given dy/dx = 2x − y, what is d²y/dx² in terms of x and y?",
+        prompt: "AP Style Classic: Given dy/dx = 2x − y, what is d²y/dx² in terms of x and y?",
         ans: "2 − dy/dx = 2 − (2x − y) = 2 − 2x + y (don't forget to substitute dy/dx back in!)",
         wrong: ["2 − 1 = 1", "2 − y", "2x − 1"],
         explanation: "Differentiating −y with respect to x yields −dy/dx, NOT −1! Substitute dy/dx = 2x − y to express d²y/dx² purely in x and y." },
@@ -1343,7 +1343,7 @@
         const y0Str = `1/${invY0}`;
         const ansStr = den === 1 ? "1" : `1/${den}`;
         return {
-          type: "AP FRQ/Lab", topic: "Separation of Variables (dy/dx = kx·y²)", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "Separation of Variables (dy/dx = kx·y²)", diff: diffByRound(r),
           prompt: `Solve dy/dx = ${k}x·y² with initial condition y(0) = ${y0Str}. What is the exact value of y(1)?`,
           ans: ansStr,
           wrong: [`1/${invY0 + k / 2}`, `${den}`, `−${ansStr}`],
@@ -1359,7 +1359,7 @@
         const dydx = a * x0 + b * y0;
         const d2 = a + b * dydx;
         return {
-          type: "Numerical", topic: "Find d²y/dx² from dy/dx (AP FRQ)", diff: diffByRound(r),
+          type: "Numerical", topic: "Find d²y/dx² from dy/dx (AP Style)", diff: diffByRound(r),
           prompt: `Given dy/dx = ${a === 1 ? "" : a}x ${b >= 0 ? "+ " + (b === 1 ? "" : b) : "− " + (Math.abs(b) === 1 ? "" : Math.abs(b))}y, evaluate d²y/dx² at the point (${x0}, ${y0}).`,
           ans: `${d2}`,
           wrong: [`${a + b}`, `${dydx}`, `${a + b * y0}`],
@@ -1450,12 +1450,12 @@
         wrong: ["[ f(b) − f(a) ] / (b − a)", "∫_a^b f(x) dx", "[ f(a) + f(b) ] / 2"],
         explanation: "Don't confuse Average VALUE (1/(b−a) ∫ f dx) with Average RATE OF CHANGE ([f(b) − f(a)]/(b − a))!" },
       { type: "Conceptual", topic: "Displacement vs. Total Distance Traveled", diff: "easy",
-        prompt: "AP FRQ #2 Staple: Given velocity v(t) on [a, b], how do Displacement and Total Distance Traveled differ?",
+        prompt: "AP Exam Staple: Given velocity v(t) on [a, b], how do Displacement and Total Distance Traveled differ?",
         ans: "Displacement = ∫_a^b v(t) dt; Total Distance = ∫_a^b |v(t)| dt",
         wrong: ["Displacement = |∫ v(t) dt|; Total Distance = ∫ v(t) dt", "Both equal ∫ v(t) dt", "Total Distance = ∫ a(t) dt"],
         explanation: "Absolute value INSIDE the integral flips backward motion positive to measure total odometer distance!" },
       { type: "Conceptual", topic: "Washer Method Trap — (R² − r²) NOT (R − r)²!", diff: "easy",
-        prompt: "AP FRQ #6 #1 Mistake: Revolving the region between outer curve R(x) and inner curve r(x) around the x-axis produces what volume integral?",
+        prompt: "Top AP Exam Mistake: Revolving the region between outer curve R(x) and inner curve r(x) around the x-axis produces what volume integral?",
         ans: "π ∫_a^b [ (R(x))² − (r(x))² ] dx",
         wrong: ["π ∫_a^b [ R(x) − r(x) ]² dx", "2π ∫_a^b [ R(x) − r(x) ] dx", "π ∫_a^b [ R(x) − r(x) ] dx"],
         explanation: "Square EACH radius separately BEFORE subtracting: outer disk area πR² minus inner hole area πr²!" },
@@ -1465,7 +1465,7 @@
         wrong: ["Outer R(x) = 5 − f(x), Inner r(x) = 5 − g(x)", "Outer R(x) = f(x) − 5, Inner r(x) = g(x) − 5", "Outer R(x) = f(x), Inner r(x) = g(x)"],
         explanation: "Always measure distance from the axis: Top minus Bottom! The curve FARTHER from y = 5 (the bottom curve g) forms the OUTER radius!" },
       { type: "Conceptual", topic: "Cross-Section Volume — Semicircles Factor (π/8)", diff: "medium",
-        prompt: "AP FRQ Classic: A solid has base bounded by y = f(x) and y = g(x), and cross-sections perpendicular to the x-axis are SEMICIRCLES with diameter s = f(x) − g(x). What is the volume integral?",
+        prompt: "AP Style Classic: A solid has base bounded by y = f(x) and y = g(x), and cross-sections perpendicular to the x-axis are SEMICIRCLES with diameter s = f(x) − g(x). What is the volume integral?",
         ans: "(π / 8) ∫_a^b [ f(x) − g(x) ]² dx (since radius r = s/2 → ½π(s/2)² = (π/8)s²!)",
         wrong: ["(π / 2) ∫_a^b [ f(x) − g(x) ]² dx", "π ∫_a^b [ f(x) − g(x) ]² dx", "(π / 4) ∫_a^b [ f(x) − g(x) ]² dx"],
         explanation: "Don't forget s is the DIAMETER! Radius = s/2, so semicircle area = ½π(s/2)² = (π/8)s²!" },
@@ -1621,7 +1621,7 @@
         const top = pickAt([3, 4, 5, 4, 6, 3, 5, 7, 2, 5], r);
         const bot = pickAt([1, 1, 2, 1, 2, 1, 2, 3, 0, 2], r);
         return {
-          type: "AP FRQ/Lab", topic: "Shifted Revolution Axis (y = k)", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "Shifted Revolution Axis (y = k)", diff: diffByRound(r),
           prompt: `A region between y = ${top} (top) and y = ${bot} (bottom) is revolved around the horizontal line y = ${axis} (above the region). What are the outer radius R and inner radius r?`,
           ans: `R = ${axis - bot}, r = ${axis - top}`,
           wrong: [`R = ${axis - top}, r = ${axis - bot}`, `R = ${top}, r = ${bot}`, `R = ${axis + top}, r = ${axis + bot}`],
@@ -1654,7 +1654,7 @@
         wrong: ["⟨x''(t), y''(t)⟩", "x'(t) + y'(t)", "y'(t) / x'(t)"],
         explanation: "Speed is the magnitude of the velocity vector: |v(t)| = √((x')² + (y')²), and total distance is ∫ |v(t)| dt!" },
       { type: "Conceptual", topic: "[BC] Polar Distance to Origin Trap (dr/dθ)", diff: "medium",
-        prompt: "[BC] AP FRQ Classic: For a polar curve r = f(θ) with r > 0, what tells you whether the curve is moving CLOSER TO or FARTHER FROM the origin?",
+        prompt: "[BC] AP Style Classic: For a polar curve r = f(θ) with r > 0, what tells you whether the curve is moving CLOSER TO or FARTHER FROM the origin?",
         ans: "The sign of dr/dθ (if r > 0 and dr/dθ < 0, distance to origin is DECREASING!)",
         wrong: ["The sign of dy/dx", "The sign of dx/dθ", "Whether θ > π/2"],
         explanation: "When r > 0, distance to origin IS r! So dr/dθ > 0 moves away, dr/dθ < 0 moves closer (watch signs if r < 0!)." },
@@ -1679,7 +1679,7 @@
         wrong: ["4 petals and 5 petals", "8 petals and 10 petals", "4 petals and 10 petals"],
         explanation: "For r = a cos(nθ) or a sin(nθ): odd n gives n petals (traced on [0, π]); even n gives 2n petals (traced on [0, 2π])!" },
       { type: "Conceptual", topic: "[BC] 2D Position Vector from Velocity + Start Point", diff: "easy",
-        prompt: "[BC] AP FRQ #2 Pattern: A particle starts at (3, −2) at t = 0 with velocity ⟨x'(t), y'(t)⟩. How do you find its exact position at t = 4?",
+        prompt: "[BC] AP Exam Pattern: A particle starts at (3, −2) at t = 0 with velocity ⟨x'(t), y'(t)⟩. How do you find its exact position at t = 4?",
         ans: "⟨ 3 + ∫_0^4 x'(t) dt ,  −2 + ∫_0^4 y'(t) dt ⟩",
         wrong: ["⟨ ∫_0^4 x'(t) dt , ∫_0^4 y'(t) dt ⟩", "⟨ 3 + x'(4), −2 + y'(4) ⟩", "⟨ 3 + ∫_0^4 |x'| dt, −2 + ∫_0^4 |y'| dt ⟩"],
         explanation: "Apply FTC component-by-component: x(4) = x(0) + ∫_0^4 x'(t) dt and y(4) = y(0) + ∫_0^4 y'(t) dt!" },
@@ -1789,7 +1789,7 @@
         const xf = x0 + 2 * ax;
         const yf = y0 + (8 * ay) / 3;
         return {
-          type: "AP FRQ/Lab", topic: "[BC] Position Vector from Velocity (FRQ #2)", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "[BC] Position Vector from Velocity (AP BC Style)", diff: diffByRound(r),
           prompt: `[BC] A particle starts at (${x0}, ${y0}) at t = 0 with velocity v(t) = ⟨${ax}t, ${ay}t²⟩. Find its exact position at t = 2.`,
           ans: `(${xf}, ${yf})`,
           wrong: [`(${2 * ax}, ${(8 * ay) / 3})`, `(${x0 + 2 * ax}, ${y0 + 4 * ay})`, `(${x0 + ax}, ${y0 + ay})`],
@@ -1858,20 +1858,20 @@
         wrong: ["Series converges conditionally", "Series diverges", "Series converges absolutely"],
         explanation: "Ratio Test proves absolute convergence for L < 1, divergence for L > 1, and tells you NOTHING when L = 1 (which is why you must test power series endpoints separately!)." },
       { type: "Conceptual", topic: "[BC] Four Must-Memorize Maclaurin Series", diff: "easy",
-        prompt: "[BC] AP FRQ #6 Essential: Which Maclaurin series equals cos(x)?",
+        prompt: "[BC] AP Exam Essential: Which Maclaurin series equals cos(x)?",
         ans: "1 − x²/2! + x⁴/4! − x⁶/6! + … (even powers with alternating signs!)",
         wrong: ["x − x³/3! + x⁵/5! − …", "1 + x + x²/2! + x³/3! + …", "1 − x + x² − x³ + …"],
         explanation: "Memorize all 4: eˣ (all terms), sin x (odd alternating), cos x (even alternating), 1/(1−x) (geometric Σ xⁿ)!" },
       { type: "Conceptual", topic: "[BC] Taylor Coefficient Formula c_n = f^(n)(c) / n!", diff: "medium",
-        prompt: "[BC] AP FRQ #6 Staple: If the 4th-degree Taylor polynomial for f about x = 2 has coefficient c₄ = 5 on the (x − 2)⁴ term, what is f⁽⁴⁾(2)?",
+        prompt: "[BC] AP Exam Staple: If the 4th-degree Taylor polynomial for f about x = 2 has coefficient c₄ = 5 on the (x − 2)⁴ term, what is f⁽⁴⁾(2)?",
         ans: "120 (since c₄ = f⁽⁴⁾(2) / 4! → f⁽⁴⁾(2) = 5 × 24 = 120!)",
         wrong: ["5", "5 / 24", "20"],
         explanation: "DON'T forget the factorial! c_n = f^(n)(c) / n! → f^(n)(c) = n! · c_n." },
       { type: "Conceptual", topic: "[BC] Alternating Series Error Bound Conditions", diff: "medium",
-        prompt: "[BC] AP FRQ #6 Rubric: To bound |S − S_n| ≤ |a_{n+1}| using the Alternating Series Error Bound, what MUST be verified?",
+        prompt: "[BC] AP Exam Rubric: To bound |S − S_n| ≤ |a_{n+1}| using the Alternating Series Error Bound, what MUST be verified?",
         ans: "Terms alternate in sign, decrease in magnitude (|a_{k+1}| ≤ |a_k|), AND lim |a_k| = 0",
         wrong: ["Only that terms alternate", "Only that |r| < 1", "Only that f''(x) < 0"],
-        explanation: "State all three AST conditions explicitly on FRQ #6 before citing the first omitted term |a_{n+1}|!" },
+        explanation: "State all three AST conditions explicitly on the AP BC exam before citing the first omitted term |a_{n+1}|!" },
       { type: "Conceptual", topic: "[BC] Lagrange Error Bound Formula", diff: "hard",
         prompt: "[BC] What is the Lagrange Error Bound for a degree-n Taylor polynomial P_n(x) centered at c?",
         ans: "|R_n(x)| ≤ [ M / (n + 1)! ] · |x − c|^(n + 1), where M = max |f^(n+1)(z)| between c and x",
@@ -1919,7 +1919,7 @@
         const cn = pickAt([2, 3, -4, 5, 2, 7, -2, 5, 6, -1], r);
         const ans = cn * fact;
         return {
-          type: "AP FRQ/Lab", topic: "[BC] Taylor Coefficient → Derivative Value", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "[BC] Taylor Coefficient → Derivative Value", diff: diffByRound(r),
           prompt: `[BC] In the Taylor series for f centered at x = 1, the coefficient of (x − 1)^${n} is ${cn}. What is the exact value of f^(${n})(1)?`,
           ans: `${ans}`,
           wrong: [`${cn}`, `${(cn / fact).toFixed(4)}`, `${cn * n}`],
@@ -1945,7 +1945,7 @@
         const nxt = nTerms + 1;
         const bound = 1 / (nxt * nxt * k);
         return {
-          type: "AP FRQ/Lab", topic: "[BC] Alternating Series Error Bound", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "[BC] Alternating Series Error Bound", diff: diffByRound(r),
           prompt: `[BC] The convergent alternating series Σ_{n=1}^∞ (−1)ⁿ⁺¹ / (${k}n²) is approximated by its first ${nTerms} terms. What is the Alternating Series Error Bound?`,
           ans: `1 / ${k * nxt * nxt} (${bound.toFixed(5)})`,
           wrong: [`1 / ${k * nTerms * nTerms}`, `1 / ${k * nxt}`, `1 / ${nxt * nxt}`],
@@ -1960,7 +1960,7 @@
         const fact = deg === 2 ? 6 : 24;
         const bound = (M * Math.pow(dx, deg + 1)) / fact;
         return {
-          type: "AP FRQ/Lab", topic: "[BC] Lagrange Error Bound (FRQ #6)", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "[BC] Lagrange Error Bound (AP BC Style)", diff: diffByRound(r),
           prompt: `[BC] A degree-${deg} Taylor polynomial centered at x = 0 approximates f(${dx}). Given max |f^(${deg + 1})(z)| ≤ ${M} on [0, ${dx}], find the Lagrange Error Bound.`,
           ans: `${bound.toFixed(4)}`,
           wrong: [`${(bound * (deg + 1)).toFixed(4)}`, `${(M * Math.pow(dx, deg) / (deg === 2 ? 2 : 6)).toFixed(4)}`, `${(M / fact).toFixed(4)}`],
@@ -2035,7 +2035,7 @@
         ];
         const e = pickAt(evals, r);
         return {
-          type: "AP FRQ/Lab", topic: "[BC] Recognize Exact Sum of Maclaurin Series", diff: diffByRound(r),
+          type: "AP Style/Lab", topic: "[BC] Recognize Exact Sum of Maclaurin Series", diff: diffByRound(r),
           prompt: `[BC] AP MCQ Favorite: What is the exact sum of the infinite series ${e.expr}?`,
           ans: e.ans, wrong: e.w, explanation: e.exp
         };

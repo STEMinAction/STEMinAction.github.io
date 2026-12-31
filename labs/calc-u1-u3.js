@@ -247,7 +247,7 @@
                 promptHTML: `<p>Find the constant <strong>k</strong> that makes <strong>f(x) = ${p.a}x² + ${p.b}</strong> (for x &le; ${p.c}) and <strong>f(x) = x + k</strong> (for x &gt; ${p.c}) continuous at <strong>x = ${p.c}</strong>.</p>
                   <p class="prompt-question"><strong>AP 3-Part Continuity Test:</strong> (1) f(c) exists, (2) lim<sub>x→c</sub> f(x) exists, (3) lim<sub>x→c</sub> f(x) = f(c)!</p>`,
                 quiz: {
-                  promptHTML: `To justify continuity at x = c on an AP Calculus FRQ, what MUST you equate?`,
+                  promptHTML: `To justify continuity at x = c on the AP Calculus exam, what MUST you equate?`,
                   options: [
                     { label: "f'(c⁻) = f'(c⁺)", correct: false },
                     { label: "lim(x→c⁻) f(x) = lim(x→c⁺) f(x) = f(c)", correct: true },
@@ -456,7 +456,7 @@
                 promptHTML: `<p>A <strong>continuous</strong> function satisfies <strong>f(1) = ${p.yA}</strong> and <strong>f(5) = ${p.yB}</strong>. Does the IVT guarantee a value <strong>c ∈ (1, 5)</strong> where <strong>f(c) = ${p.k}</strong>?</p>
                   <p class="prompt-question"><strong>Check:</strong> Is target <strong>k = ${p.k}</strong> strictly between ${p.yA} and ${p.yB}?</p>`,
                 quiz: {
-                  promptHTML: `What hypothesis MUST you state on an AP FRQ before invoking the <strong>Intermediate Value Theorem (IVT)</strong>?`,
+                  promptHTML: `What hypothesis MUST you state on the AP exam before invoking the <strong>Intermediate Value Theorem (IVT)</strong>?`,
                   options: [
                     { label: "f is differentiable on [a, b]", correct: false },
                     { label: "f is CONTINUOUS on [a, b]", correct: true },
@@ -992,7 +992,7 @@
           },
           {
             code: "C2-P-03",
-            name: "Table-Based Derivative Rules (AP FRQ)",
+            name: "Table-Based Derivative Rules (AP Style)",
             build(custom) {
               const p = custom || { f2: 4, df2: -3, g2: 2, dg2: 5 };
               const prodD = p.df2 * p.g2 + p.f2 * p.dg2;
@@ -1243,13 +1243,13 @@
               const c = p.x0 * p.y0 + p.y0 * p.y0;
               const slope = -p.y0 / (p.x0 + 2 * p.y0);
               return {
-                title: "AP FRQ Classic — Implicit Curve with Product Term xy + y² = c",
+                title: "AP Style Classic — Implicit Curve with Product Term xy + y² = c",
                 params: p,
                 sliders: [
                   { key: "x0", label: "Point x₀", unit: "", min: 1, max: 5, step: 1 },
                   { key: "y0", label: "Point y₀", unit: "", min: 1, max: 4, step: 1 },
                 ],
-                promptHTML: `<p><strong>Classic AP FRQ:</strong> For <strong>xy + y² = ${c}</strong>, use the Product Rule on <strong>xy</strong> to find <strong>dy/dx</strong> at <strong>(${p.x0}, ${p.y0})</strong>!</p>`,
+                promptHTML: `<p><strong>Classic AP Style:</strong> For <strong>xy + y² = ${c}</strong>, use the Product Rule on <strong>xy</strong> to find <strong>dy/dx</strong> at <strong>(${p.x0}, ${p.y0})</strong>!</p>`,
                 quiz: {
                   promptHTML: `What is <strong>d/dx [ x · y ]</strong> using the Product Rule?`,
                   options: [

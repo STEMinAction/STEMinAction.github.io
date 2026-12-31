@@ -1,5 +1,5 @@
 // STEMinAction — AP Physics 1 Unit 5: Torque & Rotational Dynamics Interactive Lab
-// Sections: Rotational Kinematics, Torque & Equilibrium, Rotational Inertia (τ = Iα), Coupled Rotation FRQ
+// Sections: Rotational Kinematics, Torque & Equilibrium, Rotational Inertia (τ = Iα), Coupled Rotation
 (() => {
   const root = document.getElementById("unit-5-torque");
   if (!root) return;
@@ -52,13 +52,13 @@
     inertia: {
       label: "Rotational Inertia (τ = Iα)",
       problems: [
-        { code: "ROT-I-01", name: "AP FRQ: Massive Pulley" },
+        { code: "ROT-I-01", name: "AP Style: Massive Pulley" },
         { code: "ROT-I-02", name: "Ring vs. Disk Inertia" },
         { code: "ROT-I-03", name: "Parallel-Axis Pivot Shift" },
       ],
     },
     coupled: {
-      label: "Coupled Rotation FRQ",
+      label: "Coupled Rotation",
       problems: [
         { code: "ROT-C-01", name: "Unwinding Yo-Yo Spool" },
         { code: "ROT-C-02", name: "Hinged Rod Falling Tip" },
@@ -374,7 +374,7 @@
       const alpha = a / p.R;
       return {
         code,
-        title: "AP FRQ Classic — Massive Pulley + Hanging Block (τ = Iα)",
+        title: "AP Style Classic — Massive Pulley + Hanging Block (τ = Iα)",
         params: p,
         totalTime: 2.8,
         sliders: [
@@ -382,7 +382,7 @@
           { key: "m", label: "Block Mass (m)", unit: "kg", min: 1, max: 12, step: 0.5 },
           { key: "R", label: "Pulley Radius (R)", unit: "m", min: 0.1, max: 0.6, step: 0.05 },
         ],
-        promptHTML: `<p><strong>Classic AP FRQ:</strong> A string wrapped around a solid disk pulley (<strong>M = ${p.M} kg</strong>, <strong>I = ½MR²</strong>, <strong>R = ${p.R} m</strong>) holds a falling block (<strong>m = ${p.m} kg</strong>).</p>
+        promptHTML: `<p><strong>Classic AP Style:</strong> A string wrapped around a solid disk pulley (<strong>M = ${p.M} kg</strong>, <strong>I = ½MR²</strong>, <strong>R = ${p.R} m</strong>) holds a falling block (<strong>m = ${p.m} kg</strong>).</p>
           <p class="prompt-question"><strong>Derive:</strong> (a) linear acceleration <strong>a = mg / (m + ½M)</strong>, (b) string tension <strong>T</strong>, and (c) angular acceleration <strong>α = a / R</strong>.</p>`,
         quiz: {
           promptHTML: `Compared to a massless pulley, how does giving the pulley mass <strong>M</strong> affect the block&rsquo;s downward acceleration <strong>a</strong> and string tension <strong>T</strong>?`,

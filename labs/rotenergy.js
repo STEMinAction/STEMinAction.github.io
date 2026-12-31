@@ -46,7 +46,7 @@
       label: "Angular Momentum Conservation",
       problems: [
         { code: "ANG-L-01", name: "Skater Spin-Up (I₁ω₁ = I₂ω₂)" },
-        { code: "ANG-L-02", name: "AP FRQ: Clay on Spinning Disk" },
+        { code: "ANG-L-02", name: "AP Style: Clay on Spinning Disk" },
         { code: "ANG-L-03", name: "Dart Hits Pivoted Rod (mvr)" },
         { code: "ANG-L-04", name: "Bug Walks Out on Turntable" },
       ],
@@ -286,7 +286,7 @@
       const k2 = 0.5 * iNew * wf * wf;
       return {
         code,
-        title: "AP FRQ Classic — Clay Dropped onto Spinning Disk",
+        title: "AP Style Classic — Clay Dropped onto Spinning Disk",
         params: p,
         totalTime: 3.0,
         sliders: [
@@ -295,7 +295,7 @@
           { key: "w0", label: "Initial ω₀", unit: "rad/s", min: 2, max: 14, step: 0.5 },
           { key: "mClay", label: "Clay Mass (m)", unit: "kg", min: 0.2, max: 5, step: 0.2 },
         ],
-        promptHTML: `<p><strong>Classic AP FRQ:</strong> A solid disk (<strong>M = ${p.M} kg</strong>, <strong>R = ${p.R} m</strong>) spins freely at <strong>ω₀ = ${p.w0} rad/s</strong>. A <strong>${p.mClay} kg</strong> blob of clay drops straight onto its outer rim and sticks.</p>
+        promptHTML: `<p><strong>Classic AP Style:</strong> A solid disk (<strong>M = ${p.M} kg</strong>, <strong>R = ${p.R} m</strong>) spins freely at <strong>ω₀ = ${p.w0} rad/s</strong>. A <strong>${p.mClay} kg</strong> blob of clay drops straight onto its outer rim and sticks.</p>
           <p class="prompt-question"><strong>Find:</strong> the new angular speed <strong>ω<sub>f</sub></strong> and verify that rotational KE decreases!</p>`,
         quiz: {
           promptHTML: `When clay drops straight down onto a spinning turntable rim, why is <strong>angular momentum L</strong> conserved?`,
@@ -473,7 +473,7 @@
       const k2 = 0.5 * i2 * w2 * w2;
       return {
         code,
-        title: "AP FRQ Favorite — Bug Walking Radially Outward on a Turntable",
+        title: "AP Exam Favorite — Bug Walking Radially Outward on a Turntable",
         params: p,
         totalTime: 3.0,
         sliders: [

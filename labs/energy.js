@@ -47,7 +47,7 @@
         { code: "EN-C-01", name: "Roller Coaster Hills" },
         { code: "EN-C-02", name: "Loop-the-Loop (2.5R)" },
         { code: "EN-C-03", name: "Cliff Impact Speed" },
-        { code: "EN-C-04", name: "AP FRQ: System Choice" },
+        { code: "EN-C-04", name: "AP Style: System Choice" },
       ],
     },
     springs: {
@@ -55,7 +55,7 @@
       problems: [
         { code: "EN-S-01", name: "Vertical Spring Launcher" },
         { code: "EN-S-02", name: "Trampoline Compression" },
-        { code: "EN-S-03", name: "AP FRQ: Ramp → Spring" },
+        { code: "EN-S-03", name: "AP Style: Ramp → Spring" },
       ],
     },
     thermal: {
@@ -551,7 +551,7 @@
       const withEarth = p.includeEarth >= 0.5;
       return {
         code,
-        title: "AP FRQ Style (2021/2024) — System Choice & Energy Bar Charts",
+        title: "AP Style (2021/2024) — System Choice & Energy Bar Charts",
         params: p,
         totalTime: 2.4,
         sliders: [
@@ -570,7 +570,7 @@
             { label: "Thermal E_th", correct: false },
           ],
           correctMsg: "Spot on! Gravitational potential energy U_g ONLY exists when Earth is inside the system — otherwise gravity is an external force doing +W!",
-          wrongMsg: "Classic AP FRQ scoring rule: U_g requires BOTH the object AND Earth in the system. For Block-Only, initial E = 0 and W_ext = +mgh!",
+          wrongMsg: "Classic AP scoring rule: U_g requires BOTH the object AND Earth in the system. For Block-Only, initial E = 0 and W_ext = +mgh!",
         },
         solHTML: `<p class="mono-block">
           Block + Earth: U<sub>g,i</sub> = ${eVal.toFixed(0)} J → K<sub>f</sub> = ${eVal.toFixed(0)} J (W<sub>ext</sub> = 0)<br />
@@ -588,7 +588,7 @@
       const xComp = Math.sqrt((2 * eRem) / p.k);
       return {
         code,
-        title: "AP FRQ Style (2025 Q2) — Ramp to Spring Compression w/ Friction",
+        title: "AP Style (2025 Q2) — Ramp to Spring Compression w/ Friction",
         params: p,
         totalTime: 3.0,
         sliders: [

@@ -341,6 +341,7 @@
   let activeProblemCode = "P1-KIN-01";
   let DEFAULT_PARAMS = { ...PROBLEMS[activeProblemCode].params };
   const RUNUP_DURATION = 0.72; // Pre-kick sprint duration (seconds)
+  let cyclistRunupDuration = RUNUP_DURATION; // Speed-matched ramp runup duration for P1-KIN-06
 
   const state = {
     ...DEFAULT_PARAMS,
@@ -1331,65 +1332,208 @@
     ctx.restore();
   }
 
-  // Draw angled stunt launch ramp for P1-KIN-06 (rising smoothly up to launchX, launchY)
-  function drawStuntRamp(groundY, launchX, launchY, angleDeg) {
-    const rad = Math.max(0.18, Math.min(0.85, ((angleDeg || 30) * Math.PI) / 180));
-    const rampH = Math.max(18, groundY - launchY);
-    const runX = Math.min(launchX - 10, Math.max(66, rampH / Math.tan(rad)));
-    const startX = launchX - runX;
+  // Build & draw C1-continuous curved BMX stunt ramp for P1-KIN-06 whose lip tangent matches the exact parabola launch vector
+  function drawStuntRamp(groundY, launchX, launchY, vxScreen, vyScreen) {
+    const startX = 30; // Cyclist starting position on the flat approach deck (fully inside canvas)
+    const safeVx = Math.max(1, vxScreen);
+    const launchScreenAngle = Math.atan2(vyScreen, safeVx); // <= 0 on canvas
+    const tanSlope = Math.max(0, -vyScreen / safeVx);
+    const vLaunchPx = Math.max(40, Math.hypot(safeVx, vyScreen));
 
+    // Determine curved kicker Bézier P0 -> P1 -> P2 with horizontal tangent at P0 and exact launch tangent at P2
+    const P2 = { x: launchX, y: launchY };
+    let P0, P1, deckY;
+    let isGroundWheelie = false;
+
+    if (tanSlope < 0.03) {
+      // Horizontal launch off a flat elevated deck / cliff
+      deckY = launchY;
+      P0 = { x: startX, y: deckY };
+      P1 = { x: lerp(startX, launchX, 0.5), y: deckY };
+    } else if (groundY - launchY < 6) {
+      // Ground-level launch: sleek flat runway with gentle kicker lip wheelie
+      deckY = groundY;
+      P0 = { x: startX, y: groundY };
+      P1 = { x: lerp(startX, launchX, 0.5), y: groundY };
+      isGroundWheelie = true;
+    } else {
+      // Curved BMX kicker transition rising tangentially from flat approach deckY up to (launchX, launchY)
+      let dx2 = Math.min(54, (launchX - startX) * 0.46);
+      if (launchY + dx2 * tanSlope > groundY) {
+        dx2 = Math.max(10, (groundY - launchY) / tanSlope);
+        deckY = groundY;
+      } else {
+        deckY = launchY + dx2 * tanSlope;
+      }
+      P1 = { x: launchX - dx2, y: deckY };
+      const dx1 = Math.min(dx2, Math.max(14, (P1.x - startX) * 0.72));
+      P0 = { x: Math.max(startX, P1.x - dx1), y: deckY };
+    }
+
+    // Build arc-length lookup table along flat lead-in (startX -> P0.x) + quadratic Bézier (P0 -> P1 -> P2)
+    const flatLen = Math.max(0, P0.x - startX);
+    const bezSteps = 48;
+    const pts = [];
+    if (flatLen > 0.5) {
+      pts.push({ x: startX, y: deckY, angle: 0, s: 0 });
+    }
+    let accLen = flatLen;
+    let prevX = P0.x;
+    let prevY = P0.y;
+    for (let i = 0; i <= bezSteps; i++) {
+      const t = i / bezSteps;
+      const omt = 1 - t;
+      const bx = omt * omt * P0.x + 2 * omt * t * P1.x + t * t * P2.x;
+      const by = omt * omt * P0.y + 2 * omt * t * P1.y + t * t * P2.y;
+      const dtx = 2 * omt * (P1.x - P0.x) + 2 * t * (P2.x - P1.x);
+      const dty = 2 * omt * (P1.y - P0.y) + 2 * t * (P2.y - P1.y);
+      if (i > 0) accLen += Math.hypot(bx - prevX, by - prevY);
+      const ang = i === bezSteps ? launchScreenAngle : (isGroundWheelie ? 0 : Math.atan2(dty, Math.max(0.001, dtx)));
+      pts.push({ x: bx, y: by, angle: ang, s: accLen });
+      prevX = bx;
+      prevY = by;
+    }
+    const totalLen = Math.max(1, accLen);
+
+    // Sample position & exact tangent angle by arc-length distance dist in [0, totalLen]
+    function sampleAtDist(dist) {
+      const clamped = Math.max(0, Math.min(totalLen, dist));
+      if (clamped >= totalLen - 1e-6) {
+        return { x: P2.x, y: P2.y, angle: launchScreenAngle };
+      }
+      if (clamped <= 1e-6) {
+        return { x: pts[0].x, y: pts[0].y, angle: 0 };
+      }
+      // Binary search LUT
+      let lo = 0;
+      let hi = pts.length - 1;
+      while (lo + 1 < hi) {
+        const mid = (lo + hi) >> 1;
+        if (pts[mid].s <= clamped) lo = mid;
+        else hi = mid;
+      }
+      const a = pts[lo];
+      const b = pts[hi];
+      const span = Math.max(1e-6, b.s - a.s);
+      const frac = (clamped - a.s) / span;
+      let ang = lerp(a.angle, b.angle, frac);
+      if (isGroundWheelie) {
+        const p = clamped / totalLen;
+        const w = Math.max(0, Math.min(1, (p - 0.58) / 0.42));
+        ang = launchScreenAngle * (w * w * (3 - 2 * w));
+      }
+      return { x: lerp(a.x, b.x, frac), y: lerp(a.y, b.y, frac), angle: ang };
+    }
+
+    // Visual BMX/FMX curved kicker + steel trestle approach structure
     ctx.save();
-    // Steel support truss frame beneath ramp
-    const rampGrad = ctx.createLinearGradient(startX, launchY, launchX, groundY);
-    rampGrad.addColorStop(0, "#475569");
-    rampGrad.addColorStop(1, "#1e293b");
-    ctx.fillStyle = rampGrad;
-    ctx.beginPath();
-    ctx.moveTo(startX, groundY);
-    ctx.lineTo(launchX, launchY);
-    ctx.lineTo(launchX, groundY);
-    ctx.closePath();
-    ctx.fill();
+    // 1. Subtle back railing on elevated approach deck (drawn behind bike)
+    if (groundY - deckY > 14) {
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.5)";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(0, deckY - 12);
+      ctx.lineTo(P0.x, deckY - 12);
+      for (let rx = 8; rx <= P0.x; rx += 22) {
+        ctx.moveTo(rx, deckY);
+        ctx.lineTo(rx, deckY - 12);
+      }
+      ctx.stroke();
+    }
 
-    // Diagonal truss struts for realistic BMX/stunt look
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.45)";
-    ctx.lineWidth = 2;
-    const midX = lerp(startX, launchX, 0.55);
-    const midY = lerp(groundY, launchY, 0.55);
-    ctx.beginPath();
-    ctx.moveTo(midX, midY);
-    ctx.lineTo(midX, groundY);
-    ctx.moveTo(midX, groundY);
-    ctx.lineTo(launchX, lerp(launchY, groundY, 0.5));
-    ctx.stroke();
+    // 2. Solid steel/timber ramp body beneath flat deck + curved kicker
+    if (groundY - launchY > 3) {
+      const rampGrad = ctx.createLinearGradient(0, launchY, launchX, groundY);
+      rampGrad.addColorStop(0, "#475569");
+      rampGrad.addColorStop(1, "#1e293b");
+      ctx.fillStyle = rampGrad;
+      ctx.beginPath();
+      ctx.moveTo(0, groundY);
+      ctx.lineTo(0, deckY);
+      ctx.lineTo(P0.x, P0.y);
+      ctx.quadraticCurveTo(P1.x, P1.y, P2.x, P2.y);
+      ctx.lineTo(launchX, groundY);
+      ctx.closePath();
+      ctx.fill();
 
-    // Wooden/asphalt deck lip along top edge of ramp
+      // Diagonal truss struts & vertical support columns for authentic BMX trestle look
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.36)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      const postXs = [24, Math.max(44, P0.x), lerp(P0.x, launchX, 0.55)];
+      postXs.forEach((px) => {
+        if (px < launchX - 8) {
+          // Estimate surface y at px
+          let sy = deckY;
+          if (px > P0.x && P2.x > P0.x) {
+            const ft = (px - P0.x) / (P2.x - P0.x);
+            sy = (1 - ft) * (1 - ft) * P0.y + 2 * (1 - ft) * ft * P1.y + ft * ft * P2.y;
+          }
+          if (groundY - sy > 8) {
+            ctx.moveTo(px, sy + 2);
+            ctx.lineTo(px, groundY);
+          }
+        }
+      });
+      // Cross braces inside main kicker bay
+      const braceX = Math.max(24, P0.x);
+      if (groundY - deckY > 14 && launchX - braceX > 24) {
+        ctx.moveTo(braceX, deckY + 4);
+        ctx.lineTo(launchX, groundY);
+        ctx.moveTo(braceX, groundY);
+        ctx.lineTo(launchX, lerp(launchY, groundY, 0.42));
+      }
+      ctx.stroke();
+
+      // Vertical takeoff face edge
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(launchX, launchY + 2);
+      ctx.lineTo(launchX, groundY);
+      ctx.stroke();
+    } else if (isGroundWheelie) {
+      // Low-profile ground takeoff kicker pad right before launchX
+      ctx.fillStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(launchX - 30, groundY + 1);
+      ctx.quadraticCurveTo(launchX - 10, groundY, launchX, launchY - 2);
+      ctx.lineTo(launchX, groundY + 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // 3. Smooth continuous orange/amber riding deck surface matching the exact path
     ctx.strokeStyle = "#f59e0b";
-    ctx.lineWidth = 5;
+    ctx.lineWidth = 4.5;
     ctx.lineCap = "round";
     ctx.beginPath();
-    ctx.moveTo(startX, groundY - 1);
-    ctx.lineTo(launchX, launchY);
+    ctx.moveTo(0, deckY);
+    ctx.lineTo(P0.x, P0.y);
+    ctx.quadraticCurveTo(P1.x, P1.y, P2.x, P2.y);
     ctx.stroke();
 
-    // Yellow/dark caution stripes near launch lip
-    ctx.strokeStyle = "#0f172a";
-    ctx.lineWidth = 2.5;
+    // Subtle dark asphalt/grip top highlight
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.35)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(launchX, launchY + 4);
-    ctx.lineTo(launchX, groundY);
-    ctx.stroke();
-
-    // Subtle ground runway approach left of the ramp
-    ctx.strokeStyle = "#64748b";
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(0, groundY);
-    ctx.lineTo(startX, groundY);
+    ctx.moveTo(0, deckY + 2.2);
+    ctx.lineTo(P0.x, P0.y + 2.2);
+    ctx.quadraticCurveTo(P1.x, P1.y + 2.2, P2.x, P2.y + 2.2);
     ctx.stroke();
     ctx.restore();
 
-    return { startX, startY: groundY, endX: launchX, endY: launchY, slopeAngle: Math.atan2(launchY - groundY, launchX - startX) };
+    // Exact C1 speed-matched runup duration for constant-acceleration s(u) = totalLen * u^2 (ds/dt at u=1 === vLaunchPx)
+    const speedMatchedDur = Math.max(0.35, Math.min(1.25, (2 * totalLen) / vLaunchPx));
+    cyclistRunupDuration = speedMatchedDur;
+
+    return {
+      totalLen,
+      launchScreenAngle,
+      vLaunchPx,
+      runupDur: speedMatchedDur,
+      sampleAtDist,
+    };
   }
 
   // Draw shimmering water gap + landing deck with checkered flag for P1-KIN-06
@@ -1587,7 +1731,7 @@
     ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
 
     const isCyclistMode = activeProblemCode === "P1-KIN-06";
-    const padLeft = 108; // Extra runway on the left so the player/cyclist runs up cleanly
+    const padLeft = isCyclistMode ? 148 : 108; // Extra runway on the left for smooth curved BMX kicker or soccer sprint
     const padRight = 46;
     const padTop = 44;
     const padBottom = 56;
@@ -1664,9 +1808,11 @@
     // 3. Stunt ramp (for P1-KIN-06) OR elevated grassy hillside when y0 > 0
     const launchX = toX(0);
     const launchY = toY(state.y0);
+    const vxScreen = (metrics.v0x / maxWorldX) * plotW;
+    const vyScreen = -(metrics.v0y / maxWorldY) * plotH;
     let rampGeom = null;
     if (isCyclistMode) {
-      rampGeom = drawStuntRamp(groundY, launchX, launchY, state.angle);
+      rampGeom = drawStuntRamp(groundY, launchX, launchY, vxScreen, vyScreen);
     } else if (state.y0 > 0) {
       drawHillsidePlatform(groundY, launchX, launchY);
     }
@@ -1780,32 +1926,55 @@
 
       drawPillLabel(`R = ${metrics.range.toFixed(1)} m`, landX, groundY + 46, "#1d4ed8", "rgba(255, 255, 255, 0.94)");
 
-      // 9A. Compute stunt cyclist position & pitch (rides up ramp during runup, soars along parabola in flight!)
+      // 9A. Compute C1-continuous stunt cyclist pose (accelerates along curved kicker, launches seamlessly onto parabola!)
+      const BIKE_H = 14.5; // Exact tire-bottom distance from bike local origin (rearY=4 + wheelRadius=10.5)
       let cycX, cycY, cycPitch, wheelSpin, pedalPhase;
       if (state.phase === "ready") {
-        cycX = lerp(rampGeom.startX, rampGeom.endX, 0.22);
-        cycY = lerp(rampGeom.startY, rampGeom.endY, 0.22) - 14;
-        cycPitch = rampGeom.slopeAngle;
+        const pt = rampGeom.sampleAtDist(0);
+        cycPitch = pt.angle;
+        cycX = pt.x + Math.sin(cycPitch) * BIKE_H;
+        cycY = pt.y - Math.cos(cycPitch) * BIKE_H;
         wheelSpin = 0;
         pedalPhase = 0;
       } else if (state.phase === "runup") {
-        const u = Math.min(1, state.runupProgress);
-        const eased = u * u * (3 - 2 * u);
-        cycX = lerp(rampGeom.startX, rampGeom.endX, eased);
-        cycY = lerp(rampGeom.startY, rampGeom.endY, eased) - 14;
-        cycPitch = rampGeom.slopeAngle;
-        wheelSpin = eased * 12;
-        pedalPhase = eased * 10;
-        drawDustPuff(cycX - 18, cycY + 12, (u * 2.5) % 1, 0.8);
+        const u = Math.max(0, Math.min(1, state.runupProgress));
+        // Constant-acceleration kinematics s(u) = L * u^2 -> starts from rest (v=0) and hits EXACT launch speed at lip (u=1)
+        const dist = rampGeom.totalLen * u * u;
+        const pt = rampGeom.sampleAtDist(dist);
+        cycPitch = pt.angle;
+        cycX = pt.x + Math.sin(cycPitch) * BIKE_H;
+        cycY = pt.y - Math.cos(cycPitch) * BIKE_H;
+        wheelSpin = dist / 10.5; // True no-slip rolling: theta = s / r
+        pedalPhase = dist / 13.5;
+        if (u > 0.15) {
+          drawDustPuff(pt.x - Math.cos(cycPitch) * 18, pt.y - Math.sin(cycPitch) * 18, (u * 2.4) % 1, 0.72);
+        }
       } else {
-        cycX = toX(inst.x);
-        const groundLift = Math.max(0, 1 - inst.y / 1.5) * 14;
-        cycY = toY(inst.y) - groundLift;
-        // Smooth velocity-aligned bike pitch in midair, leveling out upon landing
-        const velPitch = Math.atan2(-inst.vy, Math.max(2, inst.vx));
-        cycPitch = state.phase === "landed" ? 0 : Math.max(-0.68, Math.min(0.62, velPitch * 0.78));
-        wheelSpin = 12 + inst.t * (metrics.v0x * 0.9);
-        pedalPhase = 10 + inst.t * 4;
+        // Flight & landed: exact screen-space tangent angle matches rampGeom.launchScreenAngle at t = 0!
+        const curVxScreen = (inst.vx / maxWorldX) * plotW;
+        const curVyScreen = -(inst.vy / maxWorldY) * plotH;
+        const velScreenAngle = Math.atan2(curVyScreen, Math.max(1, curVxScreen));
+
+        if (state.phase === "landed") {
+          cycPitch = clearedGap ? 0 : Math.min(0.45, Math.max(-0.2, velScreenAngle * 0.55));
+        } else if (clearedGap) {
+          // Smooth BMX rider flare: level both wheels gently in the final ~0.22s before touching down on the deck
+          const flareWindow = Math.min(0.24, metrics.totalTime * 0.28);
+          const remaining = Math.max(0, metrics.totalTime - inst.t);
+          const flareRaw = flareWindow > 0 ? Math.max(0, Math.min(1, 1 - remaining / flareWindow)) : 0;
+          const flareEase = flareRaw * flareRaw * (3 - 2 * flareRaw);
+          cycPitch = lerp(velScreenAngle, 0, flareEase);
+        } else {
+          cycPitch = velScreenAngle;
+        }
+
+        const baseX = toX(inst.x);
+        const baseY = toY(inst.y);
+        cycX = baseX + Math.sin(cycPitch) * BIKE_H;
+        cycY = baseY - Math.cos(cycPitch) * BIKE_H;
+        // Continuous wheel spin & calm tucked midair leg posture (no frantic air-pedaling!)
+        wheelSpin = rampGeom.totalLen / 10.5 + inst.t * (rampGeom.vLaunchPx / 10.5) * 0.92;
+        pedalPhase = rampGeom.totalLen / 13.5 + Math.sin(inst.t * 2.6) * 0.14;
       }
 
       // Ground shadow beneath cyclist
@@ -1831,14 +2000,16 @@
         }
       }
 
-      // Velocity vectors right from cyclist's center of mass
+      // Velocity vectors: anchored at launch lip in ready state, and at cyclist's center of mass in flight/landed
       if (state.showVectors && state.phase !== "runup") {
         const vecScale = 2.55;
-        const vxEnd = cycX + inst.vx * vecScale;
-        const vyEnd = cycY - inst.vy * vecScale;
-        drawArrow(cycX, cycY, vxEnd, cycY, "#2563eb", 2.4, "vₓ");
-        drawArrow(cycX, cycY, cycX, vyEnd, "#ea580c", 2.4, "vᵧ");
-        drawArrow(cycX, cycY, vxEnd, vyEnd, "#0f172a", 2.7, "v");
+        const vecOriginX = state.phase === "ready" ? launchX : cycX;
+        const vecOriginY = state.phase === "ready" ? launchY : cycY;
+        const vxEnd = vecOriginX + inst.vx * vecScale;
+        const vyEnd = vecOriginY - inst.vy * vecScale;
+        drawArrow(vecOriginX, vecOriginY, vxEnd, vecOriginY, "#2563eb", 2.4, "vₓ");
+        drawArrow(vecOriginX, vecOriginY, vecOriginX, vyEnd, "#ea580c", 2.4, "vᵧ");
+        drawArrow(vecOriginX, vecOriginY, vxEnd, vyEnd, "#0f172a", 2.7, "v");
       }
 
       // Draw stunt cyclist!
@@ -1985,11 +2156,13 @@
     state.ambientClock += dt;
 
     if (state.phase === "runup") {
-      state.runupProgress += dt / RUNUP_DURATION;
+      const activeRunupDur = activeProblemCode === "P1-KIN-06" ? cyclistRunupDuration : RUNUP_DURATION;
+      state.runupProgress += dt / activeRunupDur;
       if (state.runupProgress >= 1) {
+        const overflowT = (state.runupProgress - 1) * activeRunupDur;
         state.runupProgress = 1;
         state.phase = "flight";
-        state.t = 0.001; // Trigger crisp impact burst immediately
+        state.t = activeProblemCode === "P1-KIN-06" ? Math.max(0, overflowT) : Math.max(0.001, overflowT);
       }
       render();
       requestAnimationFrame(tick);

@@ -133,7 +133,7 @@
                 ],
                 promptHTML: `<p>A particle traces <strong>x(t) = ${p.R} cos(t)</strong>, <strong>y(t) = ${p.R} sin(t)</strong> from <strong>t = 0</strong> to <strong>t = ${p.tMax}</strong>. Speed is <strong>√((−R sin t)² + (R cos t)²) = ${p.R}</strong>, giving total distance <strong>${dist.toFixed(2)}</strong>!</p>`,
                 quiz: {
-                  promptHTML: `On AP Calc BC FRQ #2, how do you find the <strong>total distance traveled</strong> by a particle with velocity ⟨x'(t), y'(t)⟩ from t = a to t = b?`,
+                  promptHTML: `On AP Calc BC, how do you find the <strong>total distance traveled</strong> by a particle with velocity ⟨x'(t), y'(t)⟩ from t = a to t = b?`,
                   options: [
                     { label: "∫ₐᵇ (x'(t) + y'(t)) dt", correct: false },
                     { label: "∫ₐᵇ √([x'(t)]² + [y'(t)]²) dt (integrate SPEED!)", correct: true },
@@ -216,7 +216,7 @@
           },
           {
             code: "C9-V-02",
-            name: "AP BC FRQ #2: Position from v(t) + Start Pt",
+            name: "AP BC Style: Position from v(t) + Start Pt",
             bcOnly: true,
             build(custom) {
               const p = custom || { x0: 2, y0: -1, T: 2 };
@@ -224,14 +224,14 @@
               const xT = p.x0 + p.T * p.T;
               const yT = p.y0 + p.T ** 3;
               return {
-                title: "[BC] FRQ #2 Classic — Recover Position ⟨x(T), y(T)⟩ Using FTC on Both Components!",
+                title: "[BC] AP Style Classic — Recover Position ⟨x(T), y(T)⟩ Using FTC on Both Components!",
                 params: p,
                 sliders: [
                   { key: "x0", label: "Start x(0)", unit: "", min: -4, max: 6, step: 1 },
                   { key: "y0", label: "Start y(0)", unit: "", min: -4, max: 6, step: 1 },
                   { key: "T", label: "Target Time T", unit: "", min: 1, max: 3, step: 0.5 },
                 ],
-                promptHTML: `<p><strong>Guaranteed BC FRQ #2 Part:</strong> A particle starts at <strong>(${p.x0}, ${p.y0})</strong> at t = 0 with velocity <strong>v(t) = ⟨2t, 3t²⟩</strong>. Find its position at <strong>t = ${p.T}</strong>!</p>`,
+                promptHTML: `<p><strong>Guaranteed AP BC Classic:</strong> A particle starts at <strong>(${p.x0}, ${p.y0})</strong> at t = 0 with velocity <strong>v(t) = ⟨2t, 3t²⟩</strong>. Find its position at <strong>t = ${p.T}</strong>!</p>`,
                 quiz: {
                   promptHTML: `If a particle starts at <strong>(4, −2)</strong> at t = 1 and has velocity <strong>⟨x'(t), y'(t)⟩</strong>, how do you find <strong>x(3)</strong>?`,
                   options: [
@@ -240,7 +240,7 @@
                     { label: "x'(3) − x'(1)", correct: false },
                     { label: "4 + x'(3)", correct: false },
                   ],
-                  correctMsg: "100% BC FRQ #2 rubric! Apply FTC separately to x and y, ALWAYS adding the initial coordinates (x₀, y₀)!",
+                  correctMsg: "100% AP BC rubric! Apply FTC separately to x and y, ALWAYS adding the initial coordinates (x₀, y₀)!",
                   wrongMsg: "x(3) = x(1) + ∫₁³ x'(t) dt = 4 + ∫₁³ x'(t) dt!",
                 },
                 solHTML: `<p class="mono-block">x(${p.T}) = ${p.x0} + ∫<sub>0</sub><sup>${p.T}</sup> 2t dt = ${p.x0} + ${(p.T * p.T).toFixed(2)} = <strong>${xT.toFixed(2)}</strong><br />y(${p.T}) = ${p.y0} + ∫<sub>0</sub><sup>${p.T}</sup> 3t² dt = ${p.y0} + ${(p.T ** 3).toFixed(2)} = <strong>${yT.toFixed(2)}</strong></p>`,
@@ -379,16 +379,16 @@
                   { key: "a", label: "Cardioid Size (a)", unit: "", min: 1, max: 4, step: 0.5 },
                   { key: "thDeg", label: "Angle θ", unit: "°", min: 20, max: 150, step: 10 },
                 ],
-                promptHTML: `<p><strong>Classic AP BC FRQ:</strong> On the cardioid <strong>r = ${p.a}(1 + cos θ)</strong> at <strong>θ = ${p.thDeg}°</strong>, remember <strong>x = r cos θ</strong> and <strong>y = r sin θ</strong>, so <strong>dy/dx = (dy/dθ) / (dx/dθ)</strong>!</p>`,
+                promptHTML: `<p><strong>Classic AP BC Style:</strong> On the cardioid <strong>r = ${p.a}(1 + cos θ)</strong> at <strong>θ = ${p.thDeg}°</strong>, remember <strong>x = r cos θ</strong> and <strong>y = r sin θ</strong>, so <strong>dy/dx = (dy/dθ) / (dx/dθ)</strong>!</p>`,
                 quiz: {
-                  promptHTML: `On an AP BC FRQ asking whether the curve is moving <strong>TOWARD or AWAY from the origin</strong> at θ₀ (when r > 0), what sign do you check?`,
+                  promptHTML: `On an AP BC problem asking whether the curve is moving <strong>TOWARD or AWAY from the origin</strong> at θ₀ (when r > 0), what sign do you check?`,
                   options: [
                     { label: "Sign of dy/dx", correct: false },
                     { label: "Sign of dr/dθ (if r > 0 & dr/dθ < 0, distance |r| is shrinking → TOWARD origin!)", correct: true },
                     { label: "Sign of dx/dθ", correct: false },
                     { label: "Sign of θ₀", correct: false },
                   ],
-                  correctMsg: `BC FRQ staple! Here r = ${r.toFixed(2)} > 0 and dr/dθ = ${dr.toFixed(2)} < 0, so the curve is moving TOWARD the origin!`,
+                  correctMsg: `AP BC staple! Here r = ${r.toFixed(2)} > 0 and dr/dθ = ${dr.toFixed(2)} < 0, so the curve is moving TOWARD the origin!`,
                   wrongMsg: "Distance to the origin is |r|! When r > 0, dr/dθ < 0 means moving TOWARD the origin; dr/dθ > 0 means AWAY!",
                 },
                 solHTML: `<p class="mono-block">r = ${r.toFixed(2)}, dr/dθ = −${p.a} sin(${p.thDeg}°) = <strong>${dr.toFixed(2)}</strong> (&lt; 0 ⇒ moving toward origin!)<br />dy/dx = (dr·sinθ + r·cosθ)/(dr·cosθ − r·sinθ) = <strong>${slope.toFixed(2)}</strong></p>`,
@@ -455,17 +455,17 @@
           },
           {
             code: "C9-R-04",
-            name: "AP BC FRQ: Area Between Two Polar Curves",
+            name: "AP BC Style: Area Between Two Polar Curves",
             bcOnly: true,
             build(custom) {
               const p = custom || { a: 3 };
               // Inside cardioid r = a(1 + cos θ) and outside circle r = a -> intersect at cos θ = 0 -> θ = ±π/2
               const area = 0.5 * numInt((t) => Math.pow(p.a * (1 + Math.cos(t)), 2) - p.a * p.a, -Math.PI / 2, Math.PI / 2);
               return {
-                title: "[BC] FRQ #2 Classic — Area Inside Cardioid & Outside Circle: ½ ∫ (R² − r²) dθ",
+                title: "[BC] AP Style Classic — Area Inside Cardioid & Outside Circle: ½ ∫ (R² − r²) dθ",
                 params: p,
                 sliders: [{ key: "a", label: "Scale (a)", unit: "", min: 1, max: 5, step: 1 }],
-                promptHTML: `<p><strong>Classic AP BC FRQ:</strong> Find the shaded area <strong>INSIDE r = ${p.a}(1 + cos θ)</strong> and <strong>OUTSIDE r = ${p.a}</strong>! Solve <strong>${p.a}(1 + cos θ) = ${p.a}</strong> to get intersections <strong>θ = −π/2</strong> and <strong>π/2</strong>!</p>`,
+                promptHTML: `<p><strong>Classic AP BC Style:</strong> Find the shaded area <strong>INSIDE r = ${p.a}(1 + cos θ)</strong> and <strong>OUTSIDE r = ${p.a}</strong>! Solve <strong>${p.a}(1 + cos θ) = ${p.a}</strong> to get intersections <strong>θ = −π/2</strong> and <strong>π/2</strong>!</p>`,
                 quiz: {
                   promptHTML: `For the area <strong>inside outer curve R(θ)</strong> and <strong>outside inner curve r(θ)</strong> on [α, β], what is the integral?`,
                   options: [
@@ -756,19 +756,19 @@
           },
           {
             code: "C10-P-02",
-            name: "AP BC FRQ #6: Radius & Interval of Convergence",
+            name: "AP BC Style: Radius & Interval of Convergence",
             bcOnly: true,
             build(custom) {
               const p = custom || { c: 3, R: 2 };
               const lo = p.c - p.R, hi = p.c + p.R;
               return {
-                title: "[BC] FRQ #6 Classic — Interval of Convergence: Σ (x − c)ⁿ / (n · Rⁿ)",
+                title: "[BC] AP Style Classic — Interval of Convergence: Σ (x − c)ⁿ / (n · Rⁿ)",
                 params: p,
                 sliders: [
                   { key: "c", label: "Center (c)", unit: "", min: -2, max: 5, step: 1 },
                   { key: "R", label: "Radius (R)", unit: "", min: 1, max: 4, step: 1 },
                 ],
-                promptHTML: `<p><strong>Guaranteed AP BC FRQ #6 Part:</strong> Find the Radius &amp; <strong>Interval of Convergence</strong> for <strong>Σ<sub>n=1</sub><sup>∞</sup> (x − ${p.c})<sup>n</sup> / (n · ${p.R}<sup>n</sup>)</strong> — DON&rsquo;T forget to test BOTH endpoints!</p>`,
+                promptHTML: `<p><strong>Guaranteed AP BC Classic:</strong> Find the Radius &amp; <strong>Interval of Convergence</strong> for <strong>Σ<sub>n=1</sub><sup>∞</sup> (x − ${p.c})<sup>n</sup> / (n · ${p.R}<sup>n</sup>)</strong> — DON&rsquo;T forget to test BOTH endpoints!</p>`,
                 quiz: {
                   promptHTML: `For <strong>Σ (x − ${p.c})ⁿ / (n · ${p.R}ⁿ)</strong>, what happens at the left endpoint (x = ${lo}) vs. right endpoint (x = ${hi})?`,
                   options: [
@@ -951,7 +951,7 @@
           },
           {
             code: "C10-T-03",
-            name: "AP BC FRQ #6: Alternating Series Error Bound",
+            name: "AP BC Style: Alternating Series Error Bound",
             bcOnly: true,
             build(custom) {
               const p = custom || { N: 4, x: 0.5 };
@@ -961,13 +961,13 @@
               const exact = Math.log(1 + p.x);
               const bound = Math.pow(p.x, p.N + 1) / (p.N + 1);
               return {
-                title: "[BC] FRQ #6 Guaranteed — Alternating Series Error Bound |Error| ≤ |First Omitted Term|!",
+                title: "[BC] AP Guaranteed — Alternating Series Error Bound |Error| ≤ |First Omitted Term|!",
                 params: p,
                 sliders: [
                   { key: "N", label: "Terms Used (N)", unit: "", min: 2, max: 7, step: 1 },
                   { key: "x", label: "Input x ∈ (0,1]", unit: "", min: 0.2, max: 1.0, step: 0.1 },
                 ],
-                promptHTML: `<p><strong>Guaranteed BC FRQ #6:</strong> Approximate <strong>ln(1 + ${p.x})</strong> using the first <strong>${p.N} terms</strong> of <strong>x − x²/2 + x³/3 − …</strong>. The error is strictly less than the magnitude of the <strong>first omitted term</strong>: <strong>|a<sub>${p.N + 1}</sub>| = ${bound.toFixed(5)}</strong>!</p>`,
+                promptHTML: `<p><strong>Guaranteed AP BC Classic:</strong> Approximate <strong>ln(1 + ${p.x})</strong> using the first <strong>${p.N} terms</strong> of <strong>x − x²/2 + x³/3 − …</strong>. The error is strictly less than the magnitude of the <strong>first omitted term</strong>: <strong>|a<sub>${p.N + 1}</sub>| = ${bound.toFixed(5)}</strong>!</p>`,
                 quiz: {
                   promptHTML: `For a convergent alternating series whose terms decrease in magnitude to 0, what guarantees the error bound <strong>|S − Sₙ| ≤ |aₙ₊₁|</strong>?`,
                   options: [
@@ -1002,21 +1002,21 @@
           },
           {
             code: "C10-T-04",
-            name: "AP BC FRQ #6: Lagrange Error Bound!",
+            name: "AP BC Style: Lagrange Error Bound!",
             bcOnly: true,
             build(custom) {
               const p = custom || { deg: 3, x: 0.5, M: 3 };
               // |R_n(x)| <= M * |x|^(n+1) / (n+1)!
               const lagrange = (p.M * Math.pow(Math.abs(p.x), p.deg + 1)) / fact(p.deg + 1);
               return {
-                title: "[BC] FRQ #6 Boss Level — Lagrange Error Bound: |Rₙ(x)| ≤ M |x − c|ⁿ⁺¹ / (n+1)!",
+                title: "[BC] AP Boss Level — Lagrange Error Bound: |Rₙ(x)| ≤ M |x − c|ⁿ⁺¹ / (n+1)!",
                 params: p,
                 sliders: [
                   { key: "deg", label: "Poly Degree (n)", unit: "", min: 2, max: 5, step: 1 },
                   { key: "x", label: "Distance |x − c|", unit: "", min: 0.1, max: 1.0, step: 0.1 },
                   { key: "M", label: "Max |f^(n+1)| (M)", unit: "", min: 1, max: 12, step: 1 },
                 ],
-                promptHTML: `<p><strong>Most Feared BC FRQ #6 Part (Made Easy!):</strong> A degree-<strong>${p.deg}</strong> Taylor polynomial centered at c approximates f(x) at distance <strong>|x − c| = ${p.x}</strong>, where <strong>|f<sup>(${p.deg + 1})</sup>(z)| &le; ${p.M}</strong> on the interval.</p>
+                promptHTML: `<p><strong>Most Feared AP BC Topic (Made Easy!):</strong> A degree-<strong>${p.deg}</strong> Taylor polynomial centered at c approximates f(x) at distance <strong>|x − c| = ${p.x}</strong>, where <strong>|f<sup>(${p.deg + 1})</sup>(z)| &le; ${p.M}</strong> on the interval.</p>
                   <p class="prompt-question"><strong>Plug into the next term&rsquo;s skeleton:</strong> <strong>|R<sub>${p.deg}</sub>(x)| &le; (${p.M})(${p.x})<sup>${p.deg + 1}</sup> / ${p.deg + 1}! = ${lagrange.toFixed(6)}</strong>!</p>`,
                 quiz: {
                   promptHTML: `In the Lagrange Error Bound <strong>|Rₙ(x)| ≤ M |x − c|ⁿ⁺¹ / (n+1)!</strong>, what is <strong>M</strong>?`,
@@ -1060,13 +1060,13 @@
               const val = approx(p.x);
               const nextBound = Math.pow(Math.abs(p.x), p.terms + 1) / (p.terms + 1);
               return {
-                title: "[BC] AP FRQ #6 Classic — Integrate 1/(1+x) Term-by-Term to Build ln(1+x)!",
+                title: "[BC] AP Exam Classic — Integrate 1/(1+x) Term-by-Term to Build ln(1+x)!",
                 params: p,
                 sliders: [
                   { key: "x", label: "Evaluate at x", unit: "", min: -0.7, max: 0.9, step: 0.1 },
                   { key: "terms", label: "Number of Terms", unit: "", min: 2, max: 6, step: 1 },
                 ],
-                promptHTML: `<p><strong>Guaranteed BC FRQ #6 Move:</strong> Start from geometric series <strong>1/(1 + t) = 1 − t + t² − t³ + …</strong> and integrate term-by-term from 0 to x to derive <strong>ln(1 + x) = x − x²/2 + x³/3 − …</strong>! Check accuracy at <strong>x = ${p.x}</strong>.</p>`,
+                promptHTML: `<p><strong>Guaranteed AP BC Move:</strong> Start from geometric series <strong>1/(1 + t) = 1 − t + t² − t³ + …</strong> and integrate term-by-term from 0 to x to derive <strong>ln(1 + x) = x − x²/2 + x³/3 − …</strong>! Check accuracy at <strong>x = ${p.x}</strong>.</p>`,
                 quiz: {
                   promptHTML: `When you integrate <strong>1/(1 + t) = Σ (−1)ⁿ tⁿ</strong> (which converges on (−1, 1)) to obtain <strong>ln(1 + x) = Σ (−1)ⁿ⁻¹ xⁿ / n</strong>, what happens to the Radius of Convergence R?`,
                   options: [

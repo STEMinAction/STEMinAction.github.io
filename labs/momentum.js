@@ -1,5 +1,5 @@
 // STEMinAction — AP Physics 1 Unit 4: Linear Momentum Interactive Lab
-// Sections: Impulse & F-t Graphs, Inelastic & Explosions, Elastic Collisions, Multi-Concept FRQ
+// Sections: Impulse & F-t Graphs, Inelastic & Explosions, Elastic Collisions, Multi-Concept AP
 (() => {
   const root = document.getElementById("unit-4-momentum");
   if (!root) return;
@@ -58,9 +58,9 @@
       ],
     },
     frq: {
-      label: "Multi-Concept AP FRQ",
+      label: "Multi-Concept AP",
       problems: [
-        { code: "MOM-F-01", name: "AP FRQ: Ballistic Pendulum" },
+        { code: "MOM-F-01", name: "AP Style: Ballistic Pendulum" },
         { code: "MOM-F-02", name: "2D Glancing Collision" },
         { code: "MOM-F-03", name: "Block + Movable Wedge" },
       ],
@@ -278,7 +278,7 @@
             { label: "Same Δp, 3× F_avg", correct: false },
           ],
           correctMsg: "Exactly! Stopping from v₀ to 0 always requires the exact same Δp = −mv₀, so tripling Δt cuts average force to 1/3!",
-          wrongMsg: "Classic AP FRQ concept: Δp = m(0 − v₀) is fixed! Increasing Δt reduces F_avg = Δp / Δt.",
+          wrongMsg: "Classic AP concept: Δp = m(0 − v₀) is fixed! Increasing Δt reduces F_avg = Δp / Δt.",
         },
         solHTML: `<p class="mono-block">
           |Δp| = m·v₀ = ${p.m} × ${p.v0} = <strong>${dp.toFixed(0)} N·s</strong><br />
@@ -499,7 +499,7 @@
       const hMax = (vCombo * vCombo) / (2 * G);
       return {
         code,
-        title: "AP FRQ Classic — Ballistic Pendulum (Momentum → Energy)",
+        title: "AP Style Classic — Ballistic Pendulum (Momentum → Energy)",
         params: p,
         totalTime: 3.2,
         sliders: [
@@ -507,7 +507,7 @@
           { key: "M", label: "Block Mass (M)", unit: "kg", min: 0.5, max: 5.0, step: 0.1 },
           { key: "v0", label: "Dart Speed (v₀)", unit: "m/s", min: 20, max: 200, step: 5 },
         ],
-        promptHTML: `<p><strong>Classic AP FRQ:</strong> A <strong>${p.m.toFixed(2)} kg</strong> dart flying at <strong>${p.v0} m/s</strong> embeds into a hanging <strong>${p.M.toFixed(2)} kg</strong> wooden block, and the pair swings upward.</p>
+        promptHTML: `<p><strong>Classic AP Style:</strong> A <strong>${p.m.toFixed(2)} kg</strong> dart flying at <strong>${p.v0} m/s</strong> embeds into a hanging <strong>${p.M.toFixed(2)} kg</strong> wooden block, and the pair swings upward.</p>
           <p class="prompt-question"><strong>2-Stage Solve:</strong> (1) Use <strong>momentum</strong> during impact for v<sub>combo</sub>, then (2) use <strong>energy</strong> during the swing for max height <strong>h</strong>!</p>`,
         quiz: {
           promptHTML: `Why can&rsquo;t you set <strong>½mv₀² = (m + M)gh</strong> in one single step for a ballistic pendulum?`,
@@ -517,7 +517,7 @@
             { label: "Momentum isn't conserved", correct: false },
             { label: "String tension adds energy", correct: false },
           ],
-          correctMsg: "100% AP FRQ gold! Most of the dart's KE turns into heat/sound during impact, so you MUST use momentum first, then energy!",
+          correctMsg: "100% AP gold! Most of the dart's KE turns into heat/sound during impact, so you MUST use momentum first, then energy!",
           wrongMsg: "Classic AP trap! The dart sticking into the block is perfectly inelastic — mechanical energy is NOT conserved during impact!",
         },
         solHTML: `<p class="mono-block">

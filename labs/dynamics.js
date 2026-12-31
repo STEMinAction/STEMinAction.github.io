@@ -40,7 +40,7 @@
         { code: "DYN-V-01", name: "Elevator / Bucket Tension" },
         { code: "DYN-V-02", name: "Chopper + Car System" },
         { code: "DYN-V-03", name: "Pulley Table Relief" },
-        { code: "DYN-V-04", name: "AP FRQ: Spring Scale Lab" },
+        { code: "DYN-V-04", name: "AP Style: Spring Scale Lab" },
       ],
     },
     netforce: {
@@ -71,7 +71,7 @@
       problems: [
         { code: "DYN-P-01", name: "Modified Atwood w/ Friction" },
         { code: "DYN-P-02", name: "Vertical Atwood Machine" },
-        { code: "DYN-P-03", name: "AP FRQ: Spring + Pulley" },
+        { code: "DYN-P-03", name: "AP Style: Spring + Pulley" },
       ],
     },
     circular: {
@@ -81,7 +81,7 @@
         { code: "DYN-C-02", name: "Flat Curve Max Speed" },
         { code: "DYN-C-03", name: "Car Over a Hilltop" },
         { code: "DYN-C-04", name: "Gravitron / Space Station" },
-        { code: "DYN-C-05", name: "AP FRQ: Loop F_N Compare" },
+        { code: "DYN-C-05", name: "AP Style: Loop F_N Compare" },
       ],
     },
     gravitation: {
@@ -886,7 +886,7 @@
       const scaleN = p.m * (G + p.a);
       return {
         code,
-        title: "AP FRQ Style (2025 Q3) — Spring Scale Experimental Mass",
+        title: "AP Style (2025 Q3) — Spring Scale Experimental Mass",
         params: p,
         totalTime: 2.4,
         sliders: [
@@ -921,7 +921,7 @@
       const xEq = Math.max(0, (w2 - fsMax) / p.k);
       return {
         code,
-        title: "AP FRQ Style (2022 Q1) — Spring + Pulley + Friction System",
+        title: "AP Style (2022 Q1) — Spring + Pulley + Friction System",
         params: p,
         totalTime: 2.5,
         sliders: [
@@ -930,7 +930,7 @@
           { key: "k", label: "Spring Constant (k)", unit: "N/m", min: 40, max: 300, step: 10 },
           { key: "muS", label: "Static Friction (μ_s)", unit: "", min: 0, max: 0.6, step: 0.05 },
         ],
-        promptHTML: `<p><strong>AP Long FRQ Pattern:</strong> Block m₁ (<strong>${p.m1} kg</strong>) on a rough table (&mu;<sub>s</sub> = ${p.muS.toFixed(2)}) is tied left to a wall spring (<strong>k = ${p.k} N/m</strong>) and right over a pulley to hanging mass m₂ (<strong>${p.m2} kg</strong>).</p>
+        promptHTML: `<p><strong>AP Multi-Part Style:</strong> Block m₁ (<strong>${p.m1} kg</strong>) on a rough table (&mu;<sub>s</sub> = ${p.muS.toFixed(2)}) is tied left to a wall spring (<strong>k = ${p.k} N/m</strong>) and right over a pulley to hanging mass m₂ (<strong>${p.m2} kg</strong>).</p>
           <p class="prompt-question"><strong>Find:</strong> the minimum spring stretch <strong>x</strong> needed to hold the two-block system in equilibrium!</p>`,
         quiz: {
           promptHTML: `If the table becomes <strong>smoother</strong> (smaller &mu;<sub>s</sub>), how does the required equilibrium spring stretch <strong>x</strong> change?`,
@@ -960,7 +960,7 @@
       const diff = fnBot - fnTop;
       return {
         code,
-        title: "AP FRQ Style (2024 Q1) — Loop Track Normal Force (Top vs. Bottom)",
+        title: "AP Style (2024 Q1) — Loop Track Normal Force (Top vs. Bottom)",
         params: p,
         totalTime: 3.2,
         sliders: [
@@ -968,7 +968,7 @@
           { key: "r", label: "Loop Radius (R)", unit: "m", min: 2, max: 10, step: 0.5 },
           { key: "vBot", label: "Bottom Speed (v_bot)", unit: "m/s", min: 10, max: 28, step: 1 },
         ],
-        promptHTML: `<p><strong>AP QQT FRQ Pattern:</strong> A <strong>${p.m} kg</strong> cart enters a frictionless vertical circular loop (<strong>R = ${p.r} m</strong>) at <strong>v<sub>bot</sub> = ${p.vBot} m/s</strong>.</p>
+        promptHTML: `<p><strong>AP Quantitative/Qualitative Style:</strong> A <strong>${p.m} kg</strong> cart enters a frictionless vertical circular loop (<strong>R = ${p.r} m</strong>) at <strong>v<sub>bot</sub> = ${p.vBot} m/s</strong>.</p>
           <p class="prompt-question"><strong>Derive &amp; Compare:</strong> Compare the track normal force at the bottom (<strong>F<sub>N,bot</sub></strong>) vs. top (<strong>F<sub>N,top</sub></strong>) — remarkably, <strong>F<sub>N,bot</sub> &minus; F<sub>N,top</sub> = 6mg</strong> always!</p>`,
         quiz: {
           promptHTML: `For ANY cart that clears a frictionless vertical loop, what is the exact difference <strong>F<sub>N,bot</sub> &minus; F<sub>N,top</sub></strong>?`,
