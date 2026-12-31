@@ -47,6 +47,7 @@
         { code: "EN-C-01", name: "Roller Coaster Hills" },
         { code: "EN-C-02", name: "Loop-the-Loop (2.5R)" },
         { code: "EN-C-03", name: "Cliff Impact Speed" },
+        { code: "EN-C-04", name: "AP FRQ: System Choice" },
       ],
     },
     springs: {
@@ -54,6 +55,7 @@
       problems: [
         { code: "EN-S-01", name: "Vertical Spring Launcher" },
         { code: "EN-S-02", name: "Trampoline Compression" },
+        { code: "EN-S-03", name: "AP FRQ: Ramp → Spring" },
       ],
     },
     thermal: {
@@ -542,6 +544,79 @@
       };
     }
 
+    if (code === "EN-C-04") {
+      // 2021 Q3 / 2024 Q1 Style: System Choice (Block-Only vs Block+Earth)
+      const p = custom || { m: 4, h: 10, includeEarth: 1 };
+      const eVal = p.m * G * p.h;
+      const withEarth = p.includeEarth >= 0.5;
+      return {
+        code,
+        title: "AP FRQ Style (2021/2024) — System Choice & Energy Bar Charts",
+        params: p,
+        totalTime: 2.4,
+        sliders: [
+          { key: "m", label: "Block Mass (m)", unit: "kg", min: 1, max: 15, step: 1 },
+          { key: "h", label: "Drop Height (h)", unit: "m", min: 2, max: 25, step: 1 },
+          { key: "includeEarth", label: "Earth in System (0=No, 1=Yes)", unit: "", min: 0, max: 1, step: 1 },
+        ],
+        promptHTML: `<p><strong>AP Energy Bar Chart Pattern:</strong> A <strong>${p.m} kg</strong> block slides down a frictionless ramp of height <strong>${p.h} m</strong>. Toggle Earth in/out of the system (0 vs 1) to see how the energy bars completely change!</p>
+          <p class="prompt-question"><strong>Key AP Distinction:</strong> <strong>${withEarth ? "Block + Earth System" : "Block-Only System"}</strong> → ${withEarth ? "Gravity is INTERNAL (U_g → KE, W_ext = 0)" : "No U_g exists! Gravity does EXTERNAL positive work W_ext = +mgh → KE"}!</p>`,
+        quiz: {
+          promptHTML: `If your chosen system is the <strong>Block ONLY</strong> (excluding Earth), which bar starts non-zero when released from rest?`,
+          options: [
+            { label: "Gravitational U_g = mgh", correct: false },
+            { label: "No internal energy (gravity does external work +W)", correct: true },
+            { label: "Kinetic KE = mgh", correct: false },
+            { label: "Thermal E_th", correct: false },
+          ],
+          correctMsg: "Spot on! Gravitational potential energy U_g ONLY exists when Earth is inside the system — otherwise gravity is an external force doing +W!",
+          wrongMsg: "Classic AP FRQ scoring rule: U_g requires BOTH the object AND Earth in the system. For Block-Only, initial E = 0 and W_ext = +mgh!",
+        },
+        solHTML: `<p class="mono-block">
+          Block + Earth: U<sub>g,i</sub> = ${eVal.toFixed(0)} J → K<sub>f</sub> = ${eVal.toFixed(0)} J (W<sub>ext</sub> = 0)<br />
+          Block-Only: E<sub>i</sub> = 0 J, W<sub>ext</sub> = +${eVal.toFixed(0)} J → K<sub>f</sub> = ${eVal.toFixed(0)} J
+        </p>`,
+      };
+    }
+
+    if (code === "EN-S-03") {
+      // 2025 Q2 Style: Block slides down ramp into horizontal spring with friction
+      const p = custom || { m: 2.0, h: 3.0, k: 400, muK: 0.15, dRough: 2.0 };
+      const eStart = p.m * G * p.h;
+      const eLoss = p.muK * p.m * G * p.dRough;
+      const eRem = Math.max(0, eStart - eLoss);
+      const xComp = Math.sqrt((2 * eRem) / p.k);
+      return {
+        code,
+        title: "AP FRQ Style (2025 Q2) — Ramp to Spring Compression w/ Friction",
+        params: p,
+        totalTime: 3.0,
+        sliders: [
+          { key: "m", label: "Block Mass (m)", unit: "kg", min: 0.5, max: 8, step: 0.5 },
+          { key: "h", label: "Ramp Height (h)", unit: "m", min: 1, max: 8, step: 0.5 },
+          { key: "k", label: "Spring k", unit: "N/m", min: 100, max: 1000, step: 25 },
+          { key: "muK", label: "Flat Friction (μ_k)", unit: "", min: 0, max: 0.4, step: 0.05 },
+        ],
+        promptHTML: `<p><strong>AP 2025 Q2 Pattern:</strong> A <strong>${p.m} kg</strong> block slides down a frictionless ramp of height <strong>${p.h} m</strong>, crosses a rough patch (<strong>d = 2.0 m, &mu;<sub>k</sub> = ${p.muK.toFixed(2)}</strong>), and compresses a horizontal spring (<strong>k = ${p.k} N/m</strong>).</p>
+          <p class="prompt-question"><strong>Find:</strong> maximum spring compression <strong>x = &radic;[2(mgh &minus; &mu;<sub>k</sub>mgd) / k]</strong>!</p>`,
+        quiz: {
+          promptHTML: `If the rough patch friction <strong>&mu;<sub>k</sub></strong> increases, what happens to the maximum spring compression <strong>x</strong>?`,
+          options: [
+            { label: "Increases", correct: false },
+            { label: "Decreases (more E_th lost)", correct: true },
+            { label: "Stays the same", correct: false },
+            { label: "Becomes infinite", correct: false },
+          ],
+          correctMsg: `Yes! More energy turns into thermal energy E_th (${eLoss.toFixed(1)} J), leaving less energy for the spring → smaller x (${(xComp * 100).toFixed(1)} cm)!`,
+          wrongMsg: "By mgh = E_th + ½kx², higher friction increases E_th, leaving less elastic energy ½kx²!",
+        },
+        solHTML: `<p class="mono-block">
+          U<sub>g</sub> = mgh = ${eStart.toFixed(1)} J · E<sub>th</sub> = μ<sub>k</sub>mgd = ${eLoss.toFixed(1)} J<br />
+          ½kx² = ${eRem.toFixed(1)} J → <strong>x = ${(xComp * 100).toFixed(1)} cm</strong> (${xComp.toFixed(3)} m)
+        </p>`,
+      };
+    }
+
     // EN-P-02: Water Pump Power Rating
     const p = custom || { kgPerMin: 8.0, h: 3.5 };
     const workPerMin = p.kgPerMin * G * p.h;
@@ -729,6 +804,19 @@
       tItems = [{ l: "Work mgh", v: `${(w / 1000).toFixed(1)} kJ`, c: "color-blue" }, { l: "Power P", v: `${p.watts} W`, c: "color-orange" }, { l: "Lift Time", v: `${tl.toFixed(1)} s`, c: "color-green" }];
       pItems = [{ l: "Lift Time", v: `${tl.toFixed(1)} s`, c: "color-green" }, { l: "Work Done", v: `${(w / 1000).toFixed(1)} kJ`, c: "color-blue" }];
       eq = `<div>t = mgh / P = ${tl.toFixed(1)} s</div>`;
+    } else if (state.code === "EN-C-04") {
+      const e = p.m * G * p.h;
+      const we = p.includeEarth >= 0.5;
+      tItems = [{ l: "System", v: we ? "Block+Earth" : "Block Only", c: "color-blue" }, { l: "W_ext", v: we ? "0 J" : `+${e.toFixed(0)} J`, c: "color-orange" }, { l: "Final KE", v: `${e.toFixed(0)} J`, c: "color-green" }];
+      pItems = [{ l: "Final Speed", v: `${Math.sqrt(2 * G * p.h).toFixed(1)} m/s`, c: "color-green" }, { l: "Initial U_g", v: we ? `${e.toFixed(0)} J` : "None (ext)", c: "color-blue" }];
+      eq = we ? `<div>U_g → KE (W_ext = 0)</div>` : `<div>E_i = 0, W_ext = +mgh → KE</div>`;
+    } else if (state.code === "EN-S-03") {
+      const es = p.m * G * p.h;
+      const el = p.muK * p.m * G * p.dRough;
+      const xc = Math.sqrt((2 * Math.max(0, es - el)) / p.k);
+      tItems = [{ l: "Initial U_g", v: `${es.toFixed(1)} J`, c: "color-orange" }, { l: "Thermal E_th", v: `${el.toFixed(1)} J`, c: "color-blue" }, { l: "Spring x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }];
+      pItems = [{ l: "Max Comp. x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }, { l: "Spring U_s", v: `${Math.max(0, es - el).toFixed(1)} J`, c: "color-blue" }];
+      eq = `<div>½kx² = mgh − μ_k mg d</div>`;
     } else {
       const w = (p.kgPerMin * G * p.h) / 60;
       tItems = [{ l: "Flow Rate", v: `${p.kgPerMin} kg/min`, c: "color-blue" }, { l: "Height h", v: `${p.h} m`, c: "color-orange" }, { l: "Output Power", v: `${w.toFixed(2)} W`, c: "color-green" }];
@@ -877,7 +965,20 @@
         if (u < 0.5) {
           const f = u / 0.5;
           h = p.h1 - (p.h1 - p.h2) * (0.5 - 0.5 * Math.cos(Math.PI * f));
-        } else {
+        } else if (state.code === "EN-C-04") {
+      const e = p.m * G * p.h;
+      const we = p.includeEarth >= 0.5;
+      tItems = [{ l: "System", v: we ? "Block+Earth" : "Block Only", c: "color-blue" }, { l: "W_ext", v: we ? "0 J" : `+${e.toFixed(0)} J`, c: "color-orange" }, { l: "Final KE", v: `${e.toFixed(0)} J`, c: "color-green" }];
+      pItems = [{ l: "Final Speed", v: `${Math.sqrt(2 * G * p.h).toFixed(1)} m/s`, c: "color-green" }, { l: "Initial U_g", v: we ? `${e.toFixed(0)} J` : "None (ext)", c: "color-blue" }];
+      eq = we ? `<div>U_g → KE (W_ext = 0)</div>` : `<div>E_i = 0, W_ext = +mgh → KE</div>`;
+    } else if (state.code === "EN-S-03") {
+      const es = p.m * G * p.h;
+      const el = p.muK * p.m * G * p.dRough;
+      const xc = Math.sqrt((2 * Math.max(0, es - el)) / p.k);
+      tItems = [{ l: "Initial U_g", v: `${es.toFixed(1)} J`, c: "color-orange" }, { l: "Thermal E_th", v: `${el.toFixed(1)} J`, c: "color-blue" }, { l: "Spring x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }];
+      pItems = [{ l: "Max Comp. x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }, { l: "Spring U_s", v: `${Math.max(0, es - el).toFixed(1)} J`, c: "color-blue" }];
+      eq = `<div>½kx² = mgh − μ_k mg d</div>`;
+    } else {
           const f = (u - 0.5) / 0.5;
           h = p.h2 + (p.h3 - p.h2) * (0.5 - 0.5 * Math.cos(Math.PI * f));
         }
@@ -935,7 +1036,20 @@
         cx = 90 + (loopCx - 90) * f;
         cy = startY + (baseY - startY) * (f * f);
         curH = (baseY - cy) / scale;
-      } else {
+      } else if (state.code === "EN-C-04") {
+      const e = p.m * G * p.h;
+      const we = p.includeEarth >= 0.5;
+      tItems = [{ l: "System", v: we ? "Block+Earth" : "Block Only", c: "color-blue" }, { l: "W_ext", v: we ? "0 J" : `+${e.toFixed(0)} J`, c: "color-orange" }, { l: "Final KE", v: `${e.toFixed(0)} J`, c: "color-green" }];
+      pItems = [{ l: "Final Speed", v: `${Math.sqrt(2 * G * p.h).toFixed(1)} m/s`, c: "color-green" }, { l: "Initial U_g", v: we ? `${e.toFixed(0)} J` : "None (ext)", c: "color-blue" }];
+      eq = we ? `<div>U_g → KE (W_ext = 0)</div>` : `<div>E_i = 0, W_ext = +mgh → KE</div>`;
+    } else if (state.code === "EN-S-03") {
+      const es = p.m * G * p.h;
+      const el = p.muK * p.m * G * p.dRough;
+      const xc = Math.sqrt((2 * Math.max(0, es - el)) / p.k);
+      tItems = [{ l: "Initial U_g", v: `${es.toFixed(1)} J`, c: "color-orange" }, { l: "Thermal E_th", v: `${el.toFixed(1)} J`, c: "color-blue" }, { l: "Spring x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }];
+      pItems = [{ l: "Max Comp. x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }, { l: "Spring U_s", v: `${Math.max(0, es - el).toFixed(1)} J`, c: "color-blue" }];
+      eq = `<div>½kx² = mgh − μ_k mg d</div>`;
+    } else {
         const f = (prog - 0.4) / 0.6;
         const maxAng = ok ? Math.PI * 2 : Math.PI * 0.82;
         const ang = Math.PI / 2 - f * maxAng;
@@ -1062,7 +1176,20 @@
           by = topY + (baseY - topY) * (f * f);
           ugFrac = 1 - f * f;
           ethFrac = 0.22 * (f * f);
-        } else {
+        } else if (state.code === "EN-C-04") {
+      const e = p.m * G * p.h;
+      const we = p.includeEarth >= 0.5;
+      tItems = [{ l: "System", v: we ? "Block+Earth" : "Block Only", c: "color-blue" }, { l: "W_ext", v: we ? "0 J" : `+${e.toFixed(0)} J`, c: "color-orange" }, { l: "Final KE", v: `${e.toFixed(0)} J`, c: "color-green" }];
+      pItems = [{ l: "Final Speed", v: `${Math.sqrt(2 * G * p.h).toFixed(1)} m/s`, c: "color-green" }, { l: "Initial U_g", v: we ? `${e.toFixed(0)} J` : "None (ext)", c: "color-blue" }];
+      eq = we ? `<div>U_g → KE (W_ext = 0)</div>` : `<div>E_i = 0, W_ext = +mgh → KE</div>`;
+    } else if (state.code === "EN-S-03") {
+      const es = p.m * G * p.h;
+      const el = p.muK * p.m * G * p.dRough;
+      const xc = Math.sqrt((2 * Math.max(0, es - el)) / p.k);
+      tItems = [{ l: "Initial U_g", v: `${es.toFixed(1)} J`, c: "color-orange" }, { l: "Thermal E_th", v: `${el.toFixed(1)} J`, c: "color-blue" }, { l: "Spring x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }];
+      pItems = [{ l: "Max Comp. x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }, { l: "Spring U_s", v: `${Math.max(0, es - el).toFixed(1)} J`, c: "color-blue" }];
+      eq = `<div>½kx² = mgh − μ_k mg d</div>`;
+    } else {
           const f = (prog - 0.45) / 0.55;
           const df = f * (2 - f);
           bx = topX + rampW + 310 * df;
@@ -1070,7 +1197,20 @@
           ugFrac = 0;
           ethFrac = 0.22 + 0.78 * df;
         }
-      } else {
+      } else if (state.code === "EN-C-04") {
+      const e = p.m * G * p.h;
+      const we = p.includeEarth >= 0.5;
+      tItems = [{ l: "System", v: we ? "Block+Earth" : "Block Only", c: "color-blue" }, { l: "W_ext", v: we ? "0 J" : `+${e.toFixed(0)} J`, c: "color-orange" }, { l: "Final KE", v: `${e.toFixed(0)} J`, c: "color-green" }];
+      pItems = [{ l: "Final Speed", v: `${Math.sqrt(2 * G * p.h).toFixed(1)} m/s`, c: "color-green" }, { l: "Initial U_g", v: we ? `${e.toFixed(0)} J` : "None (ext)", c: "color-blue" }];
+      eq = we ? `<div>U_g → KE (W_ext = 0)</div>` : `<div>E_i = 0, W_ext = +mgh → KE</div>`;
+    } else if (state.code === "EN-S-03") {
+      const es = p.m * G * p.h;
+      const el = p.muK * p.m * G * p.dRough;
+      const xc = Math.sqrt((2 * Math.max(0, es - el)) / p.k);
+      tItems = [{ l: "Initial U_g", v: `${es.toFixed(1)} J`, c: "color-orange" }, { l: "Thermal E_th", v: `${el.toFixed(1)} J`, c: "color-blue" }, { l: "Spring x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }];
+      pItems = [{ l: "Max Comp. x", v: `${(xc * 100).toFixed(1)} cm`, c: "color-green" }, { l: "Spring U_s", v: `${Math.max(0, es - el).toFixed(1)} J`, c: "color-blue" }];
+      eq = `<div>½kx² = mgh − μ_k mg d</div>`;
+    } else {
         bx = topX + rampW * (1 - prog);
         by = baseY - (baseY - topY) * prog;
         ugFrac = prog * 0.65;
@@ -1085,6 +1225,100 @@
         { label: "U_g", val: ugFrac, max: 1, color: "#ea580c" },
         { label: "KE", val: Math.max(0, 1 - ugFrac - ethFrac), max: 1, color: "#2563eb" },
         { label: "E_th", val: ethFrac, max: 1, color: "#dc2626" },
+      ]);
+      return;
+    }
+
+    if (state.code === "EN-C-04") {
+      // System Choice: Block-Only vs Block+Earth
+      const baseY = 340, topX = 120, topY = 120, botX = 480;
+      const we = p.includeEarth >= 0.5;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(topX, topY);
+      ctx.lineTo(botX, baseY);
+      ctx.lineTo(topX, baseY);
+      ctx.closePath();
+      ctx.fill();
+      const bx = topX + (botX - topX) * (prog * prog);
+      const by = topY + (baseY - topY) * (prog * prog);
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.arc(bx, by - 12, 12, 0, Math.PI * 2);
+      ctx.fill();
+      const keFrac = prog * prog;
+      drawEnergyBars(
+        we
+          ? [{ label: "U_g", val: 1 - keFrac, max: 1, color: "#ea580c" }, { label: "KE", val: keFrac, max: 1, color: "#2563eb" }, { label: "W_ext", val: 0, max: 1, color: "#94a3b8" }]
+          : [{ label: "U_g", val: 0, max: 1, color: "#94a3b8" }, { label: "W_ext", val: keFrac, max: 1, color: "#059669" }, { label: "KE", val: keFrac, max: 1, color: "#2563eb" }]
+      );
+      drawPill(we ? "System: Block + Earth (U_g → KE)" : "System: Block ONLY (W_ext → KE)", 340, 38, we ? "#1d4ed8" : "#047857");
+      return;
+    }
+
+    if (state.code === "EN-S-03") {
+      // 2025 Q2: Ramp → rough patch → horizontal spring compression
+      const baseY = 335, topX = 95, topY = 140, footX = 295, wallX = 635;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(topX, topY);
+      ctx.lineTo(footX, baseY);
+      ctx.lineTo(topX, baseY);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(topX, topY);
+      ctx.lineTo(footX, baseY);
+      ctx.lineTo(wallX, baseY);
+      ctx.stroke();
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(wallX, 245, 16, baseY - 245);
+      // Rough patch highlight
+      ctx.fillStyle = "rgba(234,88,12,0.28)";
+      ctx.fillRect(footX + 10, baseY - 4, 150, 8);
+
+      let bx, by, ugF = 0, ethF = 0, usF = 0;
+      const lossRatio = Math.min(0.85, (p.muK * p.dRough) / Math.max(0.5, p.h));
+      if (prog < 0.4) {
+        const f = prog / 0.4;
+        bx = topX + (footX - topX) * (f * f);
+        by = topY + (baseY - topY) * (f * f);
+        ugF = 1 - f * f;
+      } else if (prog < 0.72) {
+        const f = (prog - 0.4) / 0.32;
+        bx = footX + 210 * f;
+        by = baseY;
+        ethF = lossRatio * f;
+      } else {
+        const f = (prog - 0.72) / 0.28;
+        bx = footX + 210 + 70 * Math.sin(f * Math.PI * 0.5);
+        by = baseY;
+        ethF = lossRatio;
+        usF = (1 - lossRatio) * Math.sin(f * Math.PI * 0.5);
+      }
+
+      // Horizontal spring from wall to bx+16 (when touching)
+      const springLeft = Math.max(footX + 225, bx + 16);
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(wallX, baseY - 16);
+      for (let i = 1; i <= 7; i++) {
+        const sx = wallX - (i / 7) * (wallX - springLeft);
+        ctx.lineTo(sx, baseY - 16 + (i % 2 === 0 ? -9 : 9));
+      }
+      ctx.lineTo(springLeft, baseY - 16);
+      ctx.stroke();
+
+      ctx.fillStyle = "#2563eb";
+      ctx.fillRect(bx - 16, by - 32, 32, 32);
+      drawEnergyBars([
+        { label: "U_g", val: ugF, max: 1, color: "#ea580c" },
+        { label: "KE", val: Math.max(0, 1 - ugF - ethF - usF), max: 1, color: "#2563eb" },
+        { label: "U_s", val: usF, max: 1, color: "#059669" },
+        { label: "E_th", val: ethF, max: 1, color: "#dc2626" },
       ]);
       return;
     }
@@ -1193,6 +1427,8 @@
     else if (state.code === "EN-F-01") c = { angle: pick([12, 16, 20, 26, 30], p.angle), L: pick([60, 80, 100, 130], p.L), muK: pick([0.05, 0.09, 0.12, 0.16], p.muK) };
     else if (state.code === "EN-F-02") c = { m: pick([300, 600, 1000, 1200], p.m), d: pick([100, 200, 300, 350], p.d), angle: pick([10, 15, 17.5, 22], p.angle), muK: pick([0.1, 0.2, 0.25, 0.35], p.muK) };
     else if (state.code === "EN-P-01") c = { m: pick([150, 220, 285, 360], p.m), h: pick([10, 14, 16, 22], p.h), watts: pick([1000, 1500, 1750, 2500], p.watts) };
+    else if (state.code === "EN-C-04") c = { m: pick([2, 4, 6, 10], p.m), h: pick([5, 8, 10, 15, 20], p.h), includeEarth: p.includeEarth >= 0.5 ? 0 : 1 };
+    else if (state.code === "EN-S-03") c = { m: pick([1, 2, 3, 5], p.m), h: pick([2, 3, 4.5, 6], p.h), k: pick([250, 400, 600, 800], p.k), muK: pick([0, 0.1, 0.15, 0.25], p.muK), dRough: 2.0 };
     else c = { kgPerMin: pick([6, 8, 12, 20, 30], p.kgPerMin), h: pick([2.5, 3.5, 5, 8, 12], p.h) };
 
     def = buildProblem(state.code, c);

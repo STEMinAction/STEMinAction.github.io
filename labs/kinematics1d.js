@@ -257,44 +257,82 @@
       };
     }
 
-    // 1D-04: Two-Stone Vertical Free Fall (Ch 2 #13)
-    const p = custom || { delay: 2.0, v2: 30 };
-    // Ensure valid catch-up before ground: v2 > g * delay
-    const minV2 = g * p.delay + 2;
-    const safeV2 = Math.max(minV2, p.v2);
-    const tLand = (safeV2 * p.delay - 0.5 * g * p.delay * p.delay) / (safeV2 - g * p.delay);
-    const height = 0.5 * g * tLand * tLand;
-    const v1End = g * tLand;
-    const v2End = safeV2 + g * (tLand - p.delay);
+    if (code === "1D-04") {
+      // 1D-04: Two-Stone Vertical Free Fall (Ch 2 #13)
+      const p = custom || { delay: 2.0, v2: 30 };
+      const minV2 = g * p.delay + 2;
+      const safeV2 = Math.max(minV2, p.v2);
+      const tLand = (safeV2 * p.delay - 0.5 * g * p.delay * p.delay) / (safeV2 - g * p.delay);
+      const height = 0.5 * g * tLand * tLand;
+      const v1End = g * tLand;
+      const v2End = safeV2 + g * (tLand - p.delay);
+      return {
+        code,
+        title: "Two Stones Dropped from a Roof (Free Fall)",
+        params: { delay: p.delay, v2: Number(safeV2.toFixed(1)) },
+        totalTime: tLand,
+        sliders: [
+          { key: "delay", label: "Release Delay (Δt)", unit: "s", min: 0.5, max: 3.0, step: 0.1 },
+          { key: "v2", label: "Stone 2 Throw Speed", unit: "m/s", min: 15, max: 55, step: 1 },
+        ],
+        promptHTML: `
+          <p>Stone 1 is dropped from rest off a roof. <strong>${p.delay.toFixed(1)} s</strong> later, Stone 2 is thrown
+          straight downward at <strong>${safeV2.toFixed(0)} m/s</strong>. Both stones hit the ground at the <strong>exact same instant</strong> (g = 9.8 m/s&sup2;).</p>
+          <p class="prompt-question"><strong>Find:</strong> (a) Stone 1&rsquo;s total fall time <strong>T</strong>, (b) the roof height <strong>H</strong>, and (c) each stone&rsquo;s impact speed.</p>`,
+        quiz: {
+          promptHTML: `Just before impact, which stone has the greater downward <strong>acceleration</strong>?`,
+          options: [
+            { label: "Stone 1", correct: false },
+            { label: "Stone 2", correct: false },
+            { label: "Same (9.8 m/s²)", correct: true },
+            { label: "Zero", correct: false },
+          ],
+          correctMsg: "Right! Both are in free fall — same g = 9.8 m/s² downward the whole time, even though Stone 2 moves faster.",
+          wrongMsg: "Trick AP question! In free fall, every object accelerates at 9.8 m/s² downward regardless of throw speed.",
+        },
+        solHTML: `
+          <p><strong>1. Set both fall distances equal:</strong></p>
+          <p class="mono-block">½gT² = v₂(T − Δt) + ½g(T − Δt)²<br />T = (v₂Δt − ½gΔt²) / (v₂ − gΔt) = <strong>${tLand.toFixed(2)} s</strong></p>
+          <p><strong>2. Roof height &amp; impact speeds:</strong></p>
+          <p class="mono-block">H = ½(9.8)(${tLand.toFixed(2)})² = <strong>${height.toFixed(1)} m</strong><br />v₁ = <strong>${v1End.toFixed(1)} m/s</strong> · v₂ = <strong>${v2End.toFixed(1)} m/s</strong></p>`,
+      };
+    }
+
+    // 1D-05: AP FRQ Experimental Design (2023 Q2 Style) — Linearizing Ramp Kinematics (d vs t²)
+    const p = custom || { angle: 15, dMax: 2.0 };
+    const aRamp = g * Math.sin((p.angle * Math.PI) / 180);
+    const tEnd = Math.sqrt((2 * p.dMax) / aRamp);
+    const slope = 0.5 * aRamp;
     return {
       code,
-      title: "Two Stones Dropped from a Roof (Free Fall)",
-      params: { delay: p.delay, v2: Number(safeV2.toFixed(1)) },
-      totalTime: tLand,
+      title: "AP FRQ Style (2023 Q2) — Linearizing Ramp Data (d vs. t²)",
+      params: p,
+      totalTime: tEnd,
       sliders: [
-        { key: "delay", label: "Release Delay (Δt)", unit: "s", min: 0.5, max: 3.0, step: 0.1 },
-        { key: "v2", label: "Stone 2 Throw Speed", unit: "m/s", min: 15, max: 55, step: 1 },
+        { key: "angle", label: "Ramp Angle (θ)", unit: "°", min: 5, max: 35, step: 1 },
+        { key: "dMax", label: "Track Length (d)", unit: "m", min: 1.0, max: 4.0, step: 0.2 },
       ],
       promptHTML: `
-        <p>Stone 1 is dropped from rest off a roof. <strong>${p.delay.toFixed(1)} s</strong> later, Stone 2 is thrown
-        straight downward at <strong>${safeV2.toFixed(0)} m/s</strong>. Both stones hit the ground at the <strong>exact same instant</strong> (g = 9.8 m/s&sup2;).</p>
-        <p class="prompt-question"><strong>Find:</strong> (a) Stone 1&rsquo;s total fall time <strong>T</strong>, (b) the roof height <strong>H</strong>, and (c) each stone&rsquo;s impact speed.</p>`,
+        <p><strong>AP Experimental Design Pattern:</strong> Students release a low-friction cart from rest down a ramp tilted at
+        <strong>${p.angle}&deg;</strong> and record distance <strong>d</strong> vs. time <strong>t</strong> to experimentally measure <strong>g</strong>.</p>
+        <p class="prompt-question"><strong>Linearize:</strong> Since <strong>d = ½(g sin&theta;)t²</strong>, plotting <strong>d vs. t²</strong> yields a straight line with slope <strong>m = ½g sin&theta; = ${slope.toFixed(2)} m/s²</strong>!</p>`,
       quiz: {
-        promptHTML: `Just before impact, which stone has the greater downward <strong>acceleration</strong>?`,
+        promptHTML: `If you plot <strong>distance d</strong> on the y-axis and <strong>t²</strong> on the x-axis, how do you calculate <strong>g</strong> from the best-fit line&rsquo;s slope <strong>m</strong>?`,
         options: [
-          { label: "Stone 1", correct: false },
-          { label: "Stone 2", correct: false },
-          { label: "Same (9.8 m/s²)", correct: true },
-          { label: "Zero", correct: false },
+          { label: "g = m · sinθ", correct: false },
+          { label: "g = 2m / sinθ", correct: true },
+          { label: "g = m / (2 sinθ)", correct: false },
+          { label: "g = √(m / sinθ)", correct: false },
         ],
-        correctMsg: "Right! Both are in free fall — same g = 9.8 m/s² downward the whole time, even though Stone 2 moves faster.",
-        wrongMsg: "Trick AP question! In free fall, every object accelerates at 9.8 m/s² downward regardless of throw speed.",
+        correctMsg: `Spot on! Since d = (½ g sinθ) t², the slope is m = ½ g sinθ → g = 2m / sinθ = ${(2 * slope / Math.sin((p.angle * Math.PI) / 180)).toFixed(1)} m/s²!`,
+        wrongMsg: "Compare d = ½(g sinθ)·t² to y = m·x: slope m = ½ g sinθ, so solving for g gives g = 2m / sinθ.",
       },
       solHTML: `
-        <p><strong>1. Set both fall distances equal:</strong></p>
-        <p class="mono-block">½gT² = v₂(T − Δt) + ½g(T − Δt)²<br />T = (v₂Δt − ½gΔt²) / (v₂ − gΔt) = <strong>${tLand.toFixed(2)} s</strong></p>
-        <p><strong>2. Roof height &amp; impact speeds:</strong></p>
-        <p class="mono-block">H = ½(9.8)(${tLand.toFixed(2)})² = <strong>${height.toFixed(1)} m</strong><br />v₁ = <strong>${v1End.toFixed(1)} m/s</strong> · v₂ = <strong>${v2End.toFixed(1)} m/s</strong></p>`,
+        <p class="mono-block">
+          Kinematics from rest: d = ½at² = ½(g sinθ)t²<br />
+          Plot <strong>d</strong> vs <strong>t²</strong> → linear slope m = ½g sin(${p.angle}°) = <strong>${slope.toFixed(2)} m/s²</strong><br />
+          Experimental g = 2m / sin(${p.angle}°) = <strong>9.8 m/s²</strong> (total roll time = ${tEnd.toFixed(2)} s)
+        </p>`,
     };
   }
 
@@ -447,7 +485,7 @@
         { label: "Catch Distance", val: `${(p.vSpeeder * tCatch).toFixed(0)} m`, cls: "color-orange", wide: true },
       ]);
       els.eqBox.innerHTML = `<div>x₁(t) = ${p.vSpeeder}t</div><div>x₂(t) = ${(0.5 * p.aPolice).toFixed(2)}t²</div>`;
-    } else {
+    } else if (state.code === "1D-04") {
       const g = 9.8;
       const t2 = Math.max(0, t - p.delay);
       const H = 0.5 * g * state.totalTime * state.totalTime;
@@ -463,6 +501,19 @@
         { label: "Roof Height", val: `${H.toFixed(1)} m`, cls: "color-blue" },
       ]);
       els.eqBox.innerHTML = `<div>y₁(t) = H − 4.9t²</div><div>y₂(t) = H − ${p.v2}(t−${p.delay}) − 4.9(t−${p.delay})²</div>`;
+    } else {
+      const aR = 9.8 * Math.sin((p.angle * Math.PI) / 180);
+      const dNow = 0.5 * aR * t * t;
+      setCards(els.telemetry, [
+        { label: "Distance d", val: `${dNow.toFixed(2)} m`, cls: "color-blue" },
+        { label: "t²", val: `${(t * t).toFixed(2)} s²`, cls: "color-orange" },
+        { label: "Slope d/t²", val: `${(0.5 * aR).toFixed(2)} m/s²`, cls: "color-green" },
+      ]);
+      setCards(els.predGrid, [
+        { label: "Line Slope m", val: `${(0.5 * aR).toFixed(2)} m/s²`, cls: "color-green" },
+        { label: "2m / sinθ", val: "9.80 m/s²", cls: "color-blue" },
+      ]);
+      els.eqBox.innerHTML = `<div>d = (½ g sin ${p.angle}°) · t²</div><div>g = 2·slope / sin(${p.angle}°)</div>`;
     }
   }
 
@@ -470,6 +521,76 @@
     ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
     const p = def.params;
     const t = state.t;
+
+    if (state.code === "1D-05") {
+      // Side-by-side: Cart rolling down ramp + Linearized d vs t² plot!
+      ctx.fillStyle = "#f8fbff";
+      ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+      const aR = 9.8 * Math.sin((p.angle * Math.PI) / 180);
+      const frac = Math.min(1, (0.5 * aR * t * t) / Math.max(0.1, p.dMax));
+
+      // Left side: Ramp + rolling cart
+      const rad = (p.angle * Math.PI) / 180;
+      const rLen = 300;
+      const rx0 = 70, ry0 = 290;
+      const rTopX = rx0, rTopY = ry0 - rLen * Math.sin(rad);
+      const rBotX = rx0 + rLen * Math.cos(rad), rBotY = ry0;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.moveTo(rTopX, rTopY);
+      ctx.lineTo(rBotX, rBotY);
+      ctx.lineTo(rx0, ry0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      const cx = rTopX + (rBotX - rTopX) * frac;
+      const cy = rTopY + (rBotY - rTopY) * frac;
+      ctx.save();
+      ctx.translate(cx, cy - 12);
+      ctx.rotate(rad);
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(-20, -10, 40, 18, 4);
+      ctx.fill();
+      ctx.restore();
+      drawPill(`θ = ${p.angle}° · d = ${(frac * p.dMax).toFixed(2)} m`, 210, 42, "#1d4ed8");
+
+      // Right side: Linearized d vs t² graph
+      const gx = 480, gy = 65, gw = 370, gh = 250;
+      const t2Max = state.totalTime * state.totalTime;
+      const toGX = (t2) => gx + (t2 / Math.max(0.1, t2Max)) * gw;
+      const toGY = (d) => gy + gh - (d / Math.max(0.1, p.dMax)) * gh;
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx, gy + gh);
+      ctx.lineTo(gx + gw, gy + gh);
+      ctx.stroke();
+
+      // Best-fit straight line
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      ctx.moveTo(toGX(0), toGY(0));
+      ctx.lineTo(toGX(t2Max), toGY(p.dMax));
+      ctx.stroke();
+
+      // Sample lab data points along the line
+      for (let i = 1; i <= 5; i++) {
+        const ti = (i / 5) * state.totalTime;
+        const di = 0.5 * aR * ti * ti;
+        ctx.fillStyle = ti <= t + 0.02 ? "#ea580c" : "#cbd5e1";
+        ctx.beginPath();
+        ctx.arc(toGX(ti * ti), toGY(di), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawPill(`Linearized: d vs t² (slope = ${(0.5 * aR).toFixed(2)})`, gx + gw / 2, 36, "#047857");
+      return;
+    }
 
     if (state.code === "1D-04") {
       // Vertical roof / tower free-fall animation
@@ -722,7 +843,8 @@
     if (state.code === "1D-01") custom = { v0: pick([0, 4, 8, 10, 12, 15, 20], def.params.v0), a: pick([1.5, 2, 2.5, 3, 4, 5], def.params.a), tMax: pick([4, 5, 6, 8, 10], def.params.tMax) };
     else if (state.code === "1D-02") custom = { v0: pick([15, 20, 24, 25, 30, 35, 40], def.params.v0), aMag: pick([2, 2.5, 4, 5, 6, 8], def.params.aMag) };
     else if (state.code === "1D-03") custom = { vSpeeder: pick([20, 24, 25, 30, 32, 36, 40], def.params.vSpeeder), aPolice: pick([2, 2.5, 3, 4, 5], def.params.aPolice) };
-    else custom = { delay: pick([1.0, 1.5, 2.0, 2.5], def.params.delay), v2: pick([28, 30, 35, 40, 45], def.params.v2) };
+    else if (state.code === "1D-04") custom = { delay: pick([1.0, 1.5, 2.0, 2.5], def.params.delay), v2: pick([28, 30, 35, 40, 45], def.params.v2) };
+    else custom = { angle: pick([8, 12, 15, 20, 25, 30], def.params.angle), dMax: pick([1.5, 2.0, 2.5, 3.0], def.params.dMax) };
 
     def = buildProblemDefs(state.code, custom);
     state.totalTime = def.totalTime;

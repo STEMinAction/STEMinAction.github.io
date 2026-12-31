@@ -297,6 +297,45 @@
         </p>
       `,
     },
+    "P1-KIN-06": {
+      code: "P1-KIN-06",
+      title: "AP FRQ Style (2021 Q1) — Ramp Jump Gap Clearance",
+      params: { v0: 18, angle: 30, y0: 5, g: 10 },
+      promptHTML: `
+        <p>
+          <strong>AP FRQ Pattern (Ramp Launch):</strong> A stunt cyclist launches off a <strong>5 m</strong> high ramp tilted at
+          <strong>30&deg;</strong> with speed <strong>18 m/s</strong> to clear a water gap (use <strong>g = 10 m/s&sup2;</strong>).
+        </p>
+        <p class="prompt-question">
+          <strong>Derive &amp; Check:</strong> (a) airtime <strong>T</strong> from the vertical quadratic, (b) total horizontal jump distance <strong>R</strong>,
+          and (c) how doubling launch speed affects clearing a wider gap.
+        </p>
+      `,
+      altPresets: [
+        { label: "Too Slow (12 m/s)", params: { v0: 12, angle: 30, y0: 5, g: 10 } },
+        { label: "Clears Gap (18 m/s)", params: { v0: 18, angle: 30, y0: 5, g: 10 }, active: true },
+        { label: "High Speed (26 m/s)", params: { v0: 26, angle: 30, y0: 5, g: 10 } },
+      ],
+      quiz: {
+        promptHTML: `If the ramp height <strong>y₀</strong> increases while launch speed and angle stay fixed, what happens to the horizontal jump distance <strong>R</strong>?`,
+        options: [
+          { label: "Increases (more airtime T)", correct: true },
+          { label: "Decreases", correct: false },
+          { label: "Stays the same", correct: false },
+          { label: "Becomes zero", correct: false },
+        ],
+        correctMsg: "Spot on! Higher ramp y₀ increases airtime T while v₀ₓ stays constant, so R = v₀ₓ·T always increases!",
+        wrongMsg: "More launch height y₀ gives extra fall time T while v₀ₓ is unchanged → larger horizontal jump R = v₀ₓ·T!",
+      },
+      solutionHTML: `
+        <p><strong>1. Components:</strong></p>
+        <p class="mono-block">v₀ₓ = 18 cos(30°) ≈ 15.6 m/s · v₀ᵧ = 18 sin(30°) = 9.0 m/s</p>
+        <p><strong>2. Airtime from y(T) = 0:</strong></p>
+        <p class="mono-block">0 = 5 + 9.0T − 5T² → T = (9 + √(81 + 100)) / 10 ≈ <strong>2.25 s</strong></p>
+        <p><strong>3. Horizontal jump distance:</strong></p>
+        <p class="mono-block">R = v₀ₓ · T = 15.6 × 2.25 ≈ <strong>35.0 m</strong></p>
+      `,
+    },
   };
 
   let activeProblemCode = "P1-KIN-01";
@@ -2068,6 +2107,45 @@
           <p class="mono-block">${y0} = ½(10)T² → T = √(${2 * y0}/10) ≈ <strong>${tStr} s</strong></p>
           <p><strong>3. Horizontal range:</strong></p>
           <p class="mono-block">R = v₀ₓ · T = ${v0} × ${tStr} ≈ <strong>${m.range.toFixed(1)} m</strong></p>
+        `,
+      };
+    }
+
+    if (code === "P1-KIN-06") {
+      const v0 = pickRandom([14, 16, 18, 20, 22, 24, 26], prev.v0);
+      const angle = pickRandom([20, 25, 30, 35, 40, 45], prev.angle);
+      const y0 = pickRandom([4, 5, 8, 10, 12], prev.y0);
+      const m = computeMetrics({ v0, angle, y0, g });
+      const rStr = m.range.toFixed(1);
+      return {
+        ...PROBLEMS[code],
+        params: { v0, angle, y0, g },
+        promptHTML: `
+          <p>
+            <strong>AP FRQ Pattern (Ramp Launch):</strong> A stunt cyclist launches off a <strong>${y0} m</strong> high ramp tilted at
+            <strong>${angle}&deg;</strong> with speed <strong>${v0} m/s</strong> (use <strong>g = 10 m/s&sup2;</strong>).
+          </p>
+          <p class="prompt-question">
+            <strong>Find:</strong> (a) airtime <strong>T</strong>, and (b) maximum gap width <strong>R</strong> cleared.
+          </p>
+        `,
+        altPresets: [
+          { label: `Too Slow (${Math.max(6, v0 - 6)} m/s)`, params: { v0: Math.max(6, v0 - 6), angle, y0, g } },
+          { label: `Clears Gap (${v0} m/s)`, params: { v0, angle, y0, g }, active: true },
+          { label: `High Speed (${v0 + 7} m/s)`, params: { v0: v0 + 7, angle, y0, g } },
+        ],
+        quiz: {
+          promptHTML: `What horizontal gap distance <strong>R</strong> does the cyclist clear at ${v0} m/s, ${angle}&deg;, y₀ = ${y0} m?`,
+          options: buildUniqueOptions(`${rStr} m`, [(m.range * 0.72).toFixed(1), (m.range * 0.86).toFixed(1), (m.range * 1.18).toFixed(1)], " m"),
+          correctMsg: `Nailed it! T = ${m.totalTime.toFixed(2)} s and v₀ₓ = ${m.v0x.toFixed(1)} m/s → R = ${rStr} m.`,
+          wrongMsg: `Find T from ${y0} + ${m.v0y.toFixed(1)}T − 5T² = 0 (${m.totalTime.toFixed(2)} s), then R = v₀ₓ·T = ${rStr} m.`,
+        },
+        solutionHTML: `
+          <p class="mono-block">
+            v₀ₓ = ${m.v0x.toFixed(1)} m/s · v₀ᵧ = ${m.v0y.toFixed(1)} m/s<br />
+            T = (${m.v0y.toFixed(1)} + √(${(m.v0y * m.v0y).toFixed(1)} + ${20 * y0})) / 10 = <strong>${m.totalTime.toFixed(2)} s</strong><br />
+            R = v₀ₓ · T = <strong>${rStr} m</strong>
+          </p>
         `,
       };
     }

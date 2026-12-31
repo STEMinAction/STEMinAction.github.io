@@ -40,6 +40,7 @@
         { code: "DYN-V-01", name: "Elevator / Bucket Tension" },
         { code: "DYN-V-02", name: "Chopper + Car System" },
         { code: "DYN-V-03", name: "Pulley Table Relief" },
+        { code: "DYN-V-04", name: "AP FRQ: Spring Scale Lab" },
       ],
     },
     netforce: {
@@ -70,6 +71,7 @@
       problems: [
         { code: "DYN-P-01", name: "Modified Atwood w/ Friction" },
         { code: "DYN-P-02", name: "Vertical Atwood Machine" },
+        { code: "DYN-P-03", name: "AP FRQ: Spring + Pulley" },
       ],
     },
     circular: {
@@ -79,6 +81,7 @@
         { code: "DYN-C-02", name: "Flat Curve Max Speed" },
         { code: "DYN-C-03", name: "Car Over a Hilltop" },
         { code: "DYN-C-04", name: "Gravitron / Space Station" },
+        { code: "DYN-C-05", name: "AP FRQ: Loop F_N Compare" },
       ],
     },
     gravitation: {
@@ -877,6 +880,115 @@
       };
     }
 
+    if (code === "DYN-V-04") {
+      // 2025 Q3 Style: Spring scale measuring unknown mass during vertical acceleration
+      const p = custom || { m: 2.5, a: 2.2 };
+      const scaleN = p.m * (G + p.a);
+      return {
+        code,
+        title: "AP FRQ Style (2025 Q3) — Spring Scale Experimental Mass",
+        params: p,
+        totalTime: 2.4,
+        sliders: [
+          { key: "m", label: "Unknown Mass (m)", unit: "kg", min: 0.5, max: 10, step: 0.5 },
+          { key: "a", label: "Vertical Accel (a)", unit: "m/s²", min: -5, max: 6, step: 0.2 },
+        ],
+        promptHTML: `<p><strong>AP Experimental Design Pattern:</strong> An unknown mass (<strong>${p.m.toFixed(1)} kg</strong>) hangs from a calibrated spring scale accelerating vertically at <strong>${p.a >= 0 ? "+" : ""}${p.a.toFixed(1)} m/s&sup2;</strong>.</p>
+          <p class="prompt-question"><strong>Analyze:</strong> A spring scale reads tension <strong>F<sub>scale</sub> = m(g + a) = ${scaleN.toFixed(1)} N</strong> — plot <strong>F<sub>scale</sub> vs. a</strong> so the slope equals the exact unknown mass <strong>m</strong>!</p>`,
+        quiz: {
+          promptHTML: `If students plot <strong>Spring Scale Reading (F<sub>scale</sub>)</strong> vs. <strong>upward acceleration (a)</strong>, what does the <strong>slope</strong> equal?`,
+          options: [
+            { label: "Gravity g", correct: false },
+            { label: "Unknown mass m", correct: true },
+            { label: "Weight mg", correct: false },
+            { label: "1 / m", correct: false },
+          ],
+          correctMsg: `Spot on! F_scale = m·a + mg is linear (y = mx + b): slope = m (${p.m.toFixed(1)} kg) and y-intercept = mg!`,
+          wrongMsg: "Rearrange F_scale − mg = ma → F_scale = (m)·a + mg. The slope is the unknown mass m!",
+        },
+        solHTML: `<p class="mono-block">
+          &Sigma;F<sub>y</sub> = F<sub>scale</sub> − mg = ma → F<sub>scale</sub> = m·a + mg<br />
+          At a = ${p.a.toFixed(1)} m/s²: F<sub>scale</sub> = <strong>${scaleN.toFixed(1)} N</strong> (y-intercept at a = 0 is ${(p.m * G).toFixed(1)} N)
+        </p>`,
+      };
+    }
+
+    if (code === "DYN-P-03") {
+      // 2022 Q1 Style: Multi-block spring + friction table + hanging mass system
+      const p = custom || { m1: 4, m2: 3, k: 120, muS: 0.25 };
+      const fsMax = p.muS * p.m1 * G;
+      const w2 = p.m2 * G;
+      const xEq = Math.max(0, (w2 - fsMax) / p.k);
+      return {
+        code,
+        title: "AP FRQ Style (2022 Q1) — Spring + Pulley + Friction System",
+        params: p,
+        totalTime: 2.5,
+        sliders: [
+          { key: "m1", label: "Table Block (m₁)", unit: "kg", min: 1, max: 12, step: 0.5 },
+          { key: "m2", label: "Hanging Block (m₂)", unit: "kg", min: 1, max: 10, step: 0.5 },
+          { key: "k", label: "Spring Constant (k)", unit: "N/m", min: 40, max: 300, step: 10 },
+          { key: "muS", label: "Static Friction (μ_s)", unit: "", min: 0, max: 0.6, step: 0.05 },
+        ],
+        promptHTML: `<p><strong>AP Long FRQ Pattern:</strong> Block m₁ (<strong>${p.m1} kg</strong>) on a rough table (&mu;<sub>s</sub> = ${p.muS.toFixed(2)}) is tied left to a wall spring (<strong>k = ${p.k} N/m</strong>) and right over a pulley to hanging mass m₂ (<strong>${p.m2} kg</strong>).</p>
+          <p class="prompt-question"><strong>Find:</strong> the minimum spring stretch <strong>x</strong> needed to hold the two-block system in equilibrium!</p>`,
+        quiz: {
+          promptHTML: `If the table becomes <strong>smoother</strong> (smaller &mu;<sub>s</sub>), how does the required equilibrium spring stretch <strong>x</strong> change?`,
+          options: [
+            { label: "Increases (spring must pull harder)", correct: true },
+            { label: "Decreases", correct: false },
+            { label: "Stays the same", correct: false },
+            { label: "Drops to zero", correct: false },
+          ],
+          correctMsg: `Yes! Since kx + f_s = m₂g, less friction means the spring must supply more leftward force → larger stretch x (${(xEq * 100).toFixed(1)} cm)!`,
+          wrongMsg: "Look at the equilibrium balance: kx = m₂g − μ_s m₁g. Decreasing μ_s increases the required spring force kx!",
+        },
+        solHTML: `<p class="mono-block">
+          Equilibrium for system: m₂g = kx + f<sub>s,max</sub> = kx + μ<sub>s</sub>m₁g<br />
+          x = (m₂g − μ<sub>s</sub>m₁g) / k = (${w2.toFixed(1)} − ${fsMax.toFixed(1)}) / ${p.k} = <strong>${(xEq * 100).toFixed(1)} cm</strong>
+        </p>`,
+      };
+    }
+
+    if (code === "DYN-C-05") {
+      // 2024 Q1 Style: Track Loop Bottom vs Top Normal Force Comparison
+      const p = custom || { m: 2.0, r: 4.0, vBot: 16 };
+      const vTopSq = p.vBot * p.vBot - 4 * G * p.r;
+      const clears = vTopSq >= G * p.r;
+      const fnBot = p.m * (G + (p.vBot * p.vBot) / p.r);
+      const fnTop = clears ? p.m * (vTopSq / p.r - G) : 0;
+      const diff = fnBot - fnTop;
+      return {
+        code,
+        title: "AP FRQ Style (2024 Q1) — Loop Track Normal Force (Top vs. Bottom)",
+        params: p,
+        totalTime: 3.2,
+        sliders: [
+          { key: "m", label: "Block Mass (m)", unit: "kg", min: 0.5, max: 10, step: 0.5 },
+          { key: "r", label: "Loop Radius (R)", unit: "m", min: 2, max: 10, step: 0.5 },
+          { key: "vBot", label: "Bottom Speed (v_bot)", unit: "m/s", min: 10, max: 28, step: 1 },
+        ],
+        promptHTML: `<p><strong>AP QQT FRQ Pattern:</strong> A <strong>${p.m} kg</strong> cart enters a frictionless vertical circular loop (<strong>R = ${p.r} m</strong>) at <strong>v<sub>bot</sub> = ${p.vBot} m/s</strong>.</p>
+          <p class="prompt-question"><strong>Derive &amp; Compare:</strong> Compare the track normal force at the bottom (<strong>F<sub>N,bot</sub></strong>) vs. top (<strong>F<sub>N,top</sub></strong>) — remarkably, <strong>F<sub>N,bot</sub> &minus; F<sub>N,top</sub> = 6mg</strong> always!</p>`,
+        quiz: {
+          promptHTML: `For ANY cart that clears a frictionless vertical loop, what is the exact difference <strong>F<sub>N,bot</sub> &minus; F<sub>N,top</sub></strong>?`,
+          options: [
+            { label: "2mg", correct: false },
+            { label: "4mg", correct: false },
+            { label: "6mg", correct: true },
+            { label: "Depends on R", correct: false },
+          ],
+          correctMsg: `Classic AP result! 2mg comes from gravity flipping direction + 4mg from energy loss (v_bot² − v_top² = 4gR) → exact 6mg (${(6 * p.m * G).toFixed(1)} N)!`,
+          wrongMsg: "Combine F_N,bot = mg + mv_bot²/R and F_N,top = mv_top²/R − mg with v_bot² − v_top² = 4gR → exact difference is 6mg!",
+        },
+        solHTML: `<p class="mono-block">
+          Bottom: F<sub>N,bot</sub> = mg + mv<sub>bot</sub>²/R = <strong>${fnBot.toFixed(1)} N</strong><br />
+          Top (v<sub>top</sub>² = v<sub>bot</sub>² − 4gR): F<sub>N,top</sub> = <strong>${clears ? `${fnTop.toFixed(1)} N` : "Falls off!"}</strong><br />
+          ${clears ? `Difference: F<sub>N,bot</sub> − F<sub>N,top</sub> = <strong>${diff.toFixed(1)} N = 6mg</strong>!` : `Need v<sub>bot</sub> ≥ √(5gR) = ${Math.sqrt(5 * G * p.r).toFixed(1)} m/s`}
+        </p>`,
+      };
+    }
+
     // DYN-G-03: Zero-Gravity Point (Earth-Moon Tug of War)
     const p = custom || { mRatio: 81.4 }; // M_Earth / M_Moon ≈ 81.4
     const rootRatio = Math.sqrt(p.mRatio);
@@ -1118,6 +1230,24 @@
       tItems = [{ l: "g' (planet)", v: `${gn.toFixed(2)} m/s²`, c: "color-green" }, { l: "Mass", v: `${p.ballM.toFixed(1)} kg`, c: "color-blue" }, { l: "Weight", v: `${(p.ballM * gn).toFixed(1)} N`, c: "color-orange" }];
       pItems = [{ l: "Surface g'", v: `${gn.toFixed(2)} m/s²`, c: "color-green" }, { l: "Ratio g'/g", v: `${(gn / G).toFixed(2)}×`, c: "color-blue" }];
       eq = `<div>g' = 9.8 × (M'/M_E) / (R'/R_E)²</div>`;
+    } else if (state.code === "DYN-V-04") {
+      const sc = p.m * (G + p.a);
+      tItems = [{ l: "Scale F_T", v: `${sc.toFixed(1)} N`, c: "color-blue" }, { l: "Weight mg", v: `${(p.m * G).toFixed(1)} N`, c: "color-orange" }, { l: "Slope = m", v: `${p.m.toFixed(1)} kg`, c: "color-green" }];
+      pItems = [{ l: "Scale Reading", v: `${sc.toFixed(1)} N`, c: "color-blue" }, { l: "True Mass", v: `${p.m.toFixed(1)} kg`, c: "color-green" }];
+      eq = `<div>F_scale = m·a + mg = ${sc.toFixed(1)} N</div>`;
+    } else if (state.code === "DYN-P-03") {
+      const xEq = Math.max(0, (p.m2 * G - p.muS * p.m1 * G) / p.k);
+      tItems = [{ l: "m₂g", v: `${(p.m2 * G).toFixed(1)} N`, c: "color-orange" }, { l: "f_s,max", v: `${(p.muS * p.m1 * G).toFixed(1)} N`, c: "color-blue" }, { l: "Stretch x", v: `${(xEq * 100).toFixed(1)} cm`, c: "color-green" }];
+      pItems = [{ l: "Spring Stretch", v: `${(xEq * 100).toFixed(1)} cm`, c: "color-green" }, { l: "Spring Force", v: `${(p.k * xEq).toFixed(1)} N`, c: "color-blue" }];
+      eq = `<div>kx = m₂g − μ_s m₁g → x = ${(xEq * 100).toFixed(1)} cm</div>`;
+    } else if (state.code === "DYN-C-05") {
+      const vtSq = p.vBot * p.vBot - 4 * G * p.r;
+      const ok = vtSq >= G * p.r;
+      const fnb = p.m * (G + (p.vBot * p.vBot) / p.r);
+      const fnt = ok ? p.m * (vtSq / p.r - G) : 0;
+      tItems = [{ l: "F_N,bot", v: `${fnb.toFixed(1)} N`, c: "color-orange" }, { l: "F_N,top", v: ok ? `${fnt.toFixed(1)} N` : "0 (falls)", c: "color-blue" }, { l: "ΔF_N = 6mg", v: `${(6 * p.m * G).toFixed(1)} N`, c: "color-green" }];
+      pItems = [{ l: "F_N,bot", v: `${fnb.toFixed(1)} N`, c: "color-orange" }, { l: "F_N,top", v: ok ? `${fnt.toFixed(1)} N` : "Falls!", c: "color-blue" }];
+      eq = `<div>F_N,bot − F_N,top = 6mg = ${(6 * p.m * G).toFixed(1)} N</div>`;
     } else {
       const rr = Math.sqrt(p.mRatio);
       const fr = rr / (rr + 1);
@@ -1336,7 +1466,25 @@
         ctx.fillText(`${p.m} kg`, bx, floorY - 24);
         drawForceArrow(bx + 38, floorY - 28, bx + 38 + p.fRight * 2.2, floorY - 28, "#2563eb", `F_R = ${p.fRight} N`);
         drawForceArrow(bx - 38, floorY - 28, bx - 38 - p.fLeft * 2.2, floorY - 28, "#ea580c", `F_L = ${p.fLeft} N`);
-      } else {
+      } else if (state.code === "DYN-V-04") {
+      const sc = p.m * (G + p.a);
+      tItems = [{ l: "Scale F_T", v: `${sc.toFixed(1)} N`, c: "color-blue" }, { l: "Weight mg", v: `${(p.m * G).toFixed(1)} N`, c: "color-orange" }, { l: "Slope = m", v: `${p.m.toFixed(1)} kg`, c: "color-green" }];
+      pItems = [{ l: "Scale Reading", v: `${sc.toFixed(1)} N`, c: "color-blue" }, { l: "True Mass", v: `${p.m.toFixed(1)} kg`, c: "color-green" }];
+      eq = `<div>F_scale = m·a + mg = ${sc.toFixed(1)} N</div>`;
+    } else if (state.code === "DYN-P-03") {
+      const xEq = Math.max(0, (p.m2 * G - p.muS * p.m1 * G) / p.k);
+      tItems = [{ l: "m₂g", v: `${(p.m2 * G).toFixed(1)} N`, c: "color-orange" }, { l: "f_s,max", v: `${(p.muS * p.m1 * G).toFixed(1)} N`, c: "color-blue" }, { l: "Stretch x", v: `${(xEq * 100).toFixed(1)} cm`, c: "color-green" }];
+      pItems = [{ l: "Spring Stretch", v: `${(xEq * 100).toFixed(1)} cm`, c: "color-green" }, { l: "Spring Force", v: `${(p.k * xEq).toFixed(1)} N`, c: "color-blue" }];
+      eq = `<div>kx = m₂g − μ_s m₁g → x = ${(xEq * 100).toFixed(1)} cm</div>`;
+    } else if (state.code === "DYN-C-05") {
+      const vtSq = p.vBot * p.vBot - 4 * G * p.r;
+      const ok = vtSq >= G * p.r;
+      const fnb = p.m * (G + (p.vBot * p.vBot) / p.r);
+      const fnt = ok ? p.m * (vtSq / p.r - G) : 0;
+      tItems = [{ l: "F_N,bot", v: `${fnb.toFixed(1)} N`, c: "color-orange" }, { l: "F_N,top", v: ok ? `${fnt.toFixed(1)} N` : "0 (falls)", c: "color-blue" }, { l: "ΔF_N = 6mg", v: `${(6 * p.m * G).toFixed(1)} N`, c: "color-green" }];
+      pItems = [{ l: "F_N,bot", v: `${fnb.toFixed(1)} N`, c: "color-orange" }, { l: "F_N,top", v: ok ? `${fnt.toFixed(1)} N` : "Falls!", c: "color-blue" }];
+      eq = `<div>F_N,bot − F_N,top = 6mg = ${(6 * p.m * G).toFixed(1)} N</div>`;
+    } else {
         const fn = p.m * G;
         const fsMax = p.muS * fn;
         const moving = p.fApp > fsMax;
@@ -1492,7 +1640,25 @@
         const crit = (Math.atan(p.muS) * 180) / Math.PI;
         drawForceArrow(cx, cy, cx + ux * 55, cy + uy * 55, "#dc2626", p.angle > crit ? "f_k" : "f_s", { x: 22, y: -14 });
         drawPill(p.angle > crit ? `SLIDES! (${p.angle}° > ${crit.toFixed(1)}°)` : `HOLDS! (${p.angle}° ≤ ${crit.toFixed(1)}°)`, 450, 34, p.angle > crit ? "#b91c1c" : "#047857");
-      } else {
+      } else if (state.code === "DYN-V-04") {
+      const sc = p.m * (G + p.a);
+      tItems = [{ l: "Scale F_T", v: `${sc.toFixed(1)} N`, c: "color-blue" }, { l: "Weight mg", v: `${(p.m * G).toFixed(1)} N`, c: "color-orange" }, { l: "Slope = m", v: `${p.m.toFixed(1)} kg`, c: "color-green" }];
+      pItems = [{ l: "Scale Reading", v: `${sc.toFixed(1)} N`, c: "color-blue" }, { l: "True Mass", v: `${p.m.toFixed(1)} kg`, c: "color-green" }];
+      eq = `<div>F_scale = m·a + mg = ${sc.toFixed(1)} N</div>`;
+    } else if (state.code === "DYN-P-03") {
+      const xEq = Math.max(0, (p.m2 * G - p.muS * p.m1 * G) / p.k);
+      tItems = [{ l: "m₂g", v: `${(p.m2 * G).toFixed(1)} N`, c: "color-orange" }, { l: "f_s,max", v: `${(p.muS * p.m1 * G).toFixed(1)} N`, c: "color-blue" }, { l: "Stretch x", v: `${(xEq * 100).toFixed(1)} cm`, c: "color-green" }];
+      pItems = [{ l: "Spring Stretch", v: `${(xEq * 100).toFixed(1)} cm`, c: "color-green" }, { l: "Spring Force", v: `${(p.k * xEq).toFixed(1)} N`, c: "color-blue" }];
+      eq = `<div>kx = m₂g − μ_s m₁g → x = ${(xEq * 100).toFixed(1)} cm</div>`;
+    } else if (state.code === "DYN-C-05") {
+      const vtSq = p.vBot * p.vBot - 4 * G * p.r;
+      const ok = vtSq >= G * p.r;
+      const fnb = p.m * (G + (p.vBot * p.vBot) / p.r);
+      const fnt = ok ? p.m * (vtSq / p.r - G) : 0;
+      tItems = [{ l: "F_N,bot", v: `${fnb.toFixed(1)} N`, c: "color-orange" }, { l: "F_N,top", v: ok ? `${fnt.toFixed(1)} N` : "0 (falls)", c: "color-blue" }, { l: "ΔF_N = 6mg", v: `${(6 * p.m * G).toFixed(1)} N`, c: "color-green" }];
+      pItems = [{ l: "F_N,bot", v: `${fnb.toFixed(1)} N`, c: "color-orange" }, { l: "F_N,top", v: ok ? `${fnt.toFixed(1)} N` : "Falls!", c: "color-blue" }];
+      eq = `<div>F_N,bot − F_N,top = 6mg = ${(6 * p.m * G).toFixed(1)} N</div>`;
+    } else {
         drawForceArrow(cx, cy, cx - ux * 64, cy - uy * 64, "#ea580c", "mg sinθ", { x: -38, y: 18 });
       }
       return;
@@ -1857,6 +2023,142 @@
       return;
     }
 
+    if (state.code === "DYN-V-04") {
+      // Spring scale + linearized F_scale vs a graph
+      const sc = p.m * (G + p.a);
+      const bx = 240, by = 225 - Math.sign(p.a) * Math.min(1, Math.abs(p.a) / 6) * 48 * ease;
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(160, 26, 160, 14);
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(bx, 40);
+      ctx.lineTo(bx, by - 55);
+      ctx.stroke();
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.roundRect(bx - 28, by - 55, 56, 36, 6);
+      ctx.fill();
+      ctx.fillStyle = "#4ade80";
+      ctx.font = "700 11px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`${sc.toFixed(0)}N`, bx, by - 33);
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(bx - 30, by - 14, 60, 48, 7);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.fillText(`m=${p.m}kg`, bx, by + 14);
+
+      // Right plot: F_scale vs a
+      const gx = 480, gy = 65, gw = 365, gh = 265;
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx, gy + gh);
+      ctx.lineTo(gx + gw, gy + gh);
+      ctx.stroke();
+      const toX = (a) => gx + ((a + 6) / 14) * gw;
+      const toY = (f) => gy + gh - (Math.max(0, f) / Math.max(40, p.m * 18)) * gh;
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(toX(-5), toY(p.m * (G - 5)));
+      ctx.lineTo(toX(6), toY(p.m * (G + 6)));
+      ctx.stroke();
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.arc(toX(p.a), toY(sc), 6, 0, Math.PI * 2);
+      ctx.fill();
+      drawPill(`F_scale vs a (slope = ${p.m} kg)`, gx + gw / 2, 36, "#047857");
+      return;
+    }
+
+    if (state.code === "DYN-P-03") {
+      // 2022 Q1: Wall spring + block m1 + pulley + hanging m2
+      const tableY = 185, pulleyX = 620, pulleyY = 175;
+      const xEq = Math.max(0, (p.m2 * G - p.muS * p.m1 * G) / p.k);
+      const stretchPx = Math.min(75, xEq * 160) * ease;
+      ctx.fillStyle = "#cbd5e1";
+      ctx.fillRect(100, tableY, pulleyX - 100, 195);
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(92, 95, 16, tableY - 95);
+      const b1x = 340 + stretchPx;
+      const b2y = 245 + stretchPx;
+
+      // Coiled horizontal spring from wall to m1
+      ctx.strokeStyle = "#059669";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(108, tableY - 25);
+      for (let i = 1; i <= 8; i++) {
+        const sx = 108 + (i / 8) * (b1x - 36 - 108);
+        ctx.lineTo(sx, tableY - 25 + (i % 2 === 0 ? -10 : 10));
+      }
+      ctx.lineTo(b1x - 36, tableY - 25);
+      ctx.stroke();
+
+      // Rope + pulley
+      ctx.strokeStyle = "#334155";
+      ctx.beginPath();
+      ctx.moveTo(b1x + 36, tableY - 25);
+      ctx.lineTo(pulleyX, pulleyY - 12);
+      ctx.lineTo(pulleyX + 14, b2y - 24);
+      ctx.stroke();
+      ctx.fillStyle = "#64748b";
+      ctx.beginPath();
+      ctx.arc(pulleyX, pulleyY, 15, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#2563eb";
+      ctx.beginPath();
+      ctx.roundRect(b1x - 36, tableY - 50, 72, 50, 7);
+      ctx.fill();
+      ctx.fillStyle = "#ea580c";
+      ctx.beginPath();
+      ctx.roundRect(pulleyX - 16, b2y - 24, 60, 48, 7);
+      ctx.fill();
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 12px 'JetBrains Mono', monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(`m₁=${p.m1}kg`, b1x, tableY - 21);
+      ctx.fillText(`m₂=${p.m2}kg`, pulleyX + 14, b2y + 4);
+      drawPill(`Equilibrium stretch x = ${(xEq * 100).toFixed(1)} cm`, 450, 38, "#047857");
+      return;
+    }
+
+    if (state.code === "DYN-C-05") {
+      // 2024 Q1: Loop track comparing bottom vs top F_N
+      const cx = 450, cy = 205, R = 122;
+      const vtSq = p.vBot * p.vBot - 4 * G * p.r;
+      const ok = vtSq >= G * p.r;
+      const fnb = p.m * (G + (p.vBot * p.vBot) / p.r);
+      const fnt = ok ? p.m * (vtSq / p.r - G) : 0;
+
+      ctx.strokeStyle = "#475569";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      const maxAng = ok ? Math.PI * 2 : Math.PI * 0.8;
+      const ang = Math.PI / 2 - progress * maxAng;
+      const bx = cx + R * Math.cos(ang);
+      const by = cy + R * Math.sin(ang);
+      const inX = (cx - bx) / R;
+      const inY = (cy - by) / R;
+      drawForceArrow(bx, by, bx + inX * 68, by + inY * 68, "#2563eb", "F_N (inward)");
+      drawForceArrow(bx, by, bx, by + 54, "#ea580c", "mg", { x: 34, y: 0 });
+      ctx.fillStyle = ok ? "#2563eb" : "#ef4444";
+      ctx.beginPath();
+      ctx.arc(bx, by, 12, 0, Math.PI * 2);
+      ctx.fill();
+      drawPill(`Top: F_N = ${ok ? fnt.toFixed(0) + " N" : "Falls!"}`, cx, 40, "#1d4ed8");
+      drawPill(`Bottom: F_N = ${fnb.toFixed(0)} N  (Δ = 6mg!)`, cx, 368, "#c2410c");
+      return;
+    }
+
     // DYN-G-03: Zero-Gravity Balance Point (Earth-Moon)
     ctx.fillStyle = "#0f172a";
     ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
@@ -1985,6 +2287,9 @@
     else if (state.code === "DYN-C-04") c = { r: pick([3.5, 5.0, 8.0, 12.0, 16.0], p.r), freq: pick([0.3, 0.4, 0.5, 0.7, 0.9], p.freq) };
     else if (state.code === "DYN-G-01") c = { altKm: pick([400, 1200, 3600, 6400, 12000, 18000], p.altKm) };
     else if (state.code === "DYN-G-02") c = { mRatio: pick([0.5, 1.0, 2.0, 3.0, 4.0], p.mRatio), rRatio: pick([0.5, 1.2, 2.0, 2.5, 3.0], p.rRatio), ballM: pick([1.5, 2.1, 4.0, 6.5], p.ballM) };
+    else if (state.code === "DYN-V-04") c = { m: pick([1.5, 2.5, 4.0, 6.0], p.m), a: pick([-3, 0, 2.2, 4.0], p.a) };
+    else if (state.code === "DYN-P-03") c = { m1: pick([3, 4, 6, 8], p.m1), m2: pick([2, 3, 5, 7], p.m2), k: pick([80, 120, 160, 220], p.k), muS: pick([0.1, 0.2, 0.25, 0.35], p.muS) };
+    else if (state.code === "DYN-C-05") c = { m: pick([1, 2, 3, 5], p.m), r: pick([3, 4, 6, 8], p.r), vBot: pick([14, 16, 20, 24], p.vBot) };
     else c = { mRatio: pick([4, 9, 16, 36, 81.4, 100], p.mRatio) };
 
     def = buildProblem(state.code, c);
