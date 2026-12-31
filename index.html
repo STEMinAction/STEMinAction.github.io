@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=17" />
+  <link rel="stylesheet" href="styles.css?v=18" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -48,6 +48,7 @@
 
       <nav class="site-nav" aria-label="Main navigation">
         <a href="#home" data-select-course="home" data-course-nav="home" class="active-nav">Home</a>
+        <a href="#planner" data-select-course="home" data-scroll-planner="true" data-course-nav="planner">📅 Planner</a>
         <a href="#physics" data-select-course="physics" data-course-nav="physics">AP Physics</a>
         <a href="#calculus" data-select-course="calculus" data-course-nav="calculus">AP Calculus</a>
         <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="nav-cta">
@@ -122,6 +123,11 @@
             </article>
           </div>
         </div>
+      </section>
+
+      <!-- Smart Study Calendar & AI Plan Generator (on Front Page) -->
+      <section id="study-planner" class="planner-section" aria-label="Study Calendar and AI Study Plan Generator">
+        <div class="container" id="studyPlannerMount"></div>
       </section>
 
       <!-- About Section (on Front Page) -->
@@ -1195,6 +1201,7 @@
   <script src="labs/ap-practice-calc.js?v=2"></script>
   <script>if (window.STEM_PRACTICE_BANK) window.STEM_PRACTICE_BANK.mountAll();</script>
   <script src="labs/tutor-video.js?v=4"></script>
-  <script src="labs/router.js?v=8"></script>
+  <script src="labs/router.js?v=9"></script>
+  <script src="labs/study-planner.js?v=1"></script>
 </body>
 </html>

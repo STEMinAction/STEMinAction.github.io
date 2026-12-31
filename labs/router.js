@@ -65,7 +65,18 @@
   document.querySelectorAll("[data-select-course]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       e.preventDefault();
-      showCourse(btn.dataset.selectCourse, true);
+      const scrollPlanner = btn.dataset.scrollPlanner === "true";
+      showCourse(btn.dataset.selectCourse, !scrollPlanner);
+      if (scrollPlanner) {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", "#planner");
+        }
+        navCourseLinks.forEach((a) => {
+          a.classList.toggle("active-nav", a.dataset.courseNav === "planner");
+        });
+        const sec = document.getElementById("study-planner");
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     });
   });
 
@@ -137,9 +148,33 @@
     });
   });
 
+  // Expose clean router helper so Study Planner calendar items can launch directly into any Physics or Calculus unit
+  window.STEM_ROUTER = {
+    showCourse,
+    showPhysicsUnit,
+    showPhysicsTopic,
+    openLabLink(linkKey) {
+      if (!linkKey) return;
+      if (linkKey.startsWith("phys:")) {
+        const unitId = linkKey.slice(5);
+        showPhysicsUnit(unitId);
+      } else if (linkKey.startsWith("calc:")) {
+        const code = linkKey.slice(5);
+        showCourse("calculus", false);
+        if (window.loadCalculusProblem) window.loadCalculusProblem(code);
+      }
+    },
+  };
+
   // Initial route from URL hash (defaults to Front Page course chooser!)
   const hash = (window.location.hash || "").replace("#", "").toUpperCase();
-  if (hash === "PHYSICS") {
+  if (hash === "PLANNER") {
+    showCourse("home", false);
+    setTimeout(() => {
+      const sec = document.getElementById("study-planner");
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 60);
+  } else if (hash === "PHYSICS") {
     showPhysicsTopic("p1-kin-01", false);
   } else if (hash === "CALCULUS" || hash.startsWith("CA-") || /^C(10|[1-9])-/.test(hash)) {
     showCourse("calculus", false);
