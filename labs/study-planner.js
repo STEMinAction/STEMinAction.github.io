@@ -9,8 +9,6 @@
   const DEFAULT_SUBJECTS = [
     { id: "physics", name: "AP Physics 1", emoji: "⚛️", color: "#2563eb", bg: "#eff6ff", border: "#93c5fd", text: "#1e40af" },
     { id: "calculus", name: "AP Calculus", emoji: "∫", color: "#ea580c", bg: "#fff7ed", border: "#fdba74", text: "#9a3412" },
-    { id: "chemistry", name: "AP Chemistry", emoji: "🧪", color: "#059669", bg: "#ecfdf5", border: "#6ee7b7", text: "#065f46" },
-    { id: "biology", name: "AP Biology", emoji: "🧬", color: "#0d9488", bg: "#f0fdfa", border: "#5eead4", text: "#115e59" },
     { id: "cs", name: "AP Comp Sci", emoji: "💻", color: "#7c3aed", bg: "#f5f3ff", border: "#c4b5fd", text: "#5b21b6" },
     { id: "math", name: "Math / Precalc", emoji: "📐", color: "#db2777", bg: "#fdf2f8", border: "#f9a8d4", text: "#9d174d" },
     { id: "humanities", name: "English / History", emoji: "📚", color: "#d97706", bg: "#fffbeb", border: "#fcd34d", text: "#92400e" },
@@ -183,27 +181,6 @@
         keywords: ["series", "taylor", "maclaurin", "convergence", "divergence", "ratio test", "lagrange", "alternating", "power series", "radius"],
       },
     ],
-    chemistry: [
-      { num: 1, title: "Unit 1: Atomic Structure & Electron Config", learn: "Moles, mass spectrometry, photoelectron spectroscopy & periodic trends", drill: "PES & periodic trend practice problems", keywords: ["atomic", "pes", "electron", "periodic", "mole"] },
-      { num: 2, title: "Unit 2: Molecular & Ionic Bonding", learn: "Lewis structures, formal charge, resonance, VSEPR geometry & hybridization", drill: "VSEPR, polarity & bond energy problems", keywords: ["bonding", "lewis", "vsepr", "hybridization", "ionic", "covalent"] },
-      { num: 3, title: "Unit 3: Intermolecular Forces & Gases", learn: "IMFs, vapor pressure, ideal gas law (PV = nRT), solutions & Beer-Lambert law", drill: "Gas law & IMF comparison drills", keywords: ["imf", "intermolecular", "gas", "solution", "molarity", "beer"] },
-      { num: 4, title: "Unit 4: Chemical Reactions & Stoichiometry", learn: "Net ionic equations, limiting reactant, percent yield, acid-base & redox titrations", drill: "Stoichiometry & titration calculation set", keywords: ["stoichiometry", "reaction", "redox", "limiting", "titration", "net ionic"] },
-      { num: 5, title: "Unit 5: Chemical Kinetics", learn: "Rate laws, integrated 0th/1st/2nd-order graphs, half-life & reaction mechanisms", drill: "Rate law tables & mechanism practice", keywords: ["kinetics", "rate law", "half-life", "activation energy", "catalyst", "mechanism"] },
-      { num: 6, title: "Unit 6: Thermodynamics", learn: "Calorimetry (q = mcΔT), Hess's law, enthalpy of formation & bond enthalpies", drill: "Calorimetry & Hess's law practice set", keywords: ["thermo", "enthalpy", "calorimetry", "hess", "heat"] },
-      { num: 7, title: "Unit 7: Chemical Equilibrium", learn: "Kc/Kp expressions, ICE tables, reaction quotient Q vs K, Le Châtelier & Ksp", drill: "ICE table & Ksp solubility drills", keywords: ["equilibrium", "ice table", "le chatelier", "ksp", "solubility"] },
-      { num: 8, title: "Unit 8: Acids, Bases & Buffers", learn: "pH/pOH, weak acid Ka/Kb, Henderson-Hasselbalch buffers & titration curves", drill: "Buffer design & titration curve problems", keywords: ["acid", "base", "buffer", "ph", "henderson", "ka", "kb"] },
-      { num: 9, title: "Unit 9: Entropy, Free Energy & Electrochem", learn: "ΔG = ΔH − TΔS, galvanic vs electrolytic cells, Nernst equation & Faraday's law", drill: "Electrochemistry & ΔG° = −nFE° drills", keywords: ["entropy", "gibbs", "electrochem", "galvanic", "cell", "faraday"] },
-    ],
-    biology: [
-      { num: 1, title: "Unit 1: Chemistry of Life", learn: "Water properties, macromolecules (carbs, lipids, proteins, nucleic acids)", drill: "Macromolecule structure-function drills", keywords: ["water", "macromolecule", "protein", "lipid", "carb", "nucleic"] },
-      { num: 2, title: "Unit 2: Cell Structure & Transport", learn: "Organelles, plasma membrane fluidity, osmosis, water potential & active transport", drill: "Water potential & membrane transport practice", keywords: ["cell", "organelle", "membrane", "osmosis", "diffusion", "transport"] },
-      { num: 3, title: "Unit 3: Cellular Energetics", learn: "Enzyme kinetics, photosynthesis light/Calvin reactions & cellular respiration", drill: "Enzyme inhibition & ATP yield drills", keywords: ["enzyme", "photosynthesis", "respiration", "atp", "calvin", "glycolysis", "krebs"] },
-      { num: 4, title: "Unit 4: Cell Communication & Cycle", learn: "Signal transduction pathways, feedback loops, mitosis & cell cycle checkpoints", drill: "Signal pathway & checkpoint analysis", keywords: ["signal", "transduction", "mitosis", "cell cycle", "feedback", "hormone"] },
-      { num: 5, title: "Unit 5: Heredity & Genetics", learn: "Meiosis, crossing over, Punnett squares, chi-square tests & non-Mendelian traits", drill: "Genetics probability & chi-square drills", keywords: ["heredity", "genetics", "meiosis", "punnett", "chi-square", "mendel"] },
-      { num: 6, title: "Unit 6: Gene Expression & Regulation", learn: "DNA replication, transcription, translation, operons, epigenetics & biotechnology", drill: "Operon, mutation & PCR/gel analysis", keywords: ["dna", "rna", "transcription", "translation", "operon", "gene", "pcr", "crispr"] },
-      { num: 7, title: "Unit 7: Natural Selection & Evolution", learn: "Hardy-Weinberg equilibrium, phylogenetics, speciation & evolutionary evidence", drill: "Hardy-Weinberg & cladogram practice", keywords: ["evolution", "selection", "hardy-weinberg", "phylogeny", "speciation", "cladogram"] },
-      { num: 8, title: "Unit 8: Ecology", learn: "Energy pyramids, population growth models, trophic cascades & biodiversity", drill: "Population growth & ecosystem data drills", keywords: ["ecology", "ecosystem", "population", "trophic", "biodiversity", "food web"] },
-    ],
     cs: [
       { num: 1, title: "Primitive Types & Objects", learn: "Variables, casting, String methods, wrapper classes & Math class", drill: "Tracing expressions & String manipulation drills", keywords: ["primitive", "string", "object", "variable", "java", "python"] },
       { num: 2, title: "Boolean Logic & Iteration", learn: "De Morgan's laws, nested loops, loop invariants & edge-case tracing", drill: "Boolean simplification & loop trace problems", keywords: ["boolean", "loop", "iteration", "if", "de morgan", "while", "for"] },
@@ -319,8 +296,6 @@
     const checks = [
       { id: "physics", re: /\b(phys|physics|kinematic|projectile|dynamics|newton|force|friction|pulley|atwood|circular|gravitation|momentum|impulse|collision|torque|rotational|inertia|angular|oscillation|shm|pendulum|fluid|buoyancy|bernoulli|work[\s-]energy)\b/i },
       { id: "calculus", re: /\b(calc|calculus|ab|bc|limit|continuity|ivt|deriv|differentiation|chain rule|implicit|related rate|l'?hopital|mvt|concavity|optimization|integral|integration|riemann|ftc|u-sub|diffeq|differential eq|slope field|euler|washer|cross[\s-]section|parametric|polar|taylor|maclaurin|series|lagrange|convergence)\b/i },
-      { id: "chemistry", re: /\b(chem|chemistry|stoichiometry|molarity|titration|acid|base|buffer|kinetics|enthalpy|entropy|gibbs|equilibrium|le chatelier|vsepr|lewis|electrochem|galvanic|imf|gas law)\b/i },
-      { id: "biology", re: /\b(bio|biology|cell|mitosis|meiosis|dna|rna|genetics|punnett|evolution|hardy|ecology|photosynthesis|respiration|enzyme|operon|macromolecule)\b/i },
       { id: "cs", re: /\b(cs|comp sci|computer science|apcsa|apcsp|java|python|coding|program|array|arraylist|recursion|polymorphism|inheritance|algorithm|sorting|loop)\b/i },
       { id: "math", re: /\b(precalc|algebra|geometry|trig|trigonometry|sat math|act math|logarithm|polynomial|conic|matrix|matrices|statistics|stats)\b/i },
       { id: "humanities", re: /\b(history|apush|euro|world|gov|government|english|ap lang|ap lit|essay|dbq|leq|saq|reading|novel|literature|vocab|spanish|french|psych|psychology|econ|economics)\b/i },
@@ -416,7 +391,7 @@
       unitNums = extractUnitNumbers(goalText, cur.length);
     } else {
       // Look for unit numbers near this subject's name (within ~45 chars after subject keyword)
-      const subjTag = subjectId === "physics" ? "phys(?:ics)?" : subjectId === "calculus" ? "calc(?:ulus)?" : subjectId === "chemistry" ? "chem(?:istry)?" : subjectId === "biology" ? "bio(?:logy)?" : subjectId;
+      const subjTag = subjectId === "physics" ? "phys(?:ics)?" : subjectId === "calculus" ? "calc(?:ulus)?" : subjectId;
       const nearRe = new RegExp(`\\b${subjTag}\\b[^,.;]{0,45}`, "i");
       const nearMatch = goalText.match(nearRe);
       if (nearMatch) unitNums = extractUnitNumbers(nearMatch[0], cur.length);
@@ -1064,7 +1039,6 @@
         { label: "🌀 AP Calc BC (U9–10)", text: "Master AP Calc BC Units 9-10 polar curves and Taylor series", days: 10 },
         { label: "⚡ Physics Kinematics + Dynamics", text: "AP Physics Unit 1 Kinematics and Unit 2 Dynamics test prep", days: 7 },
         { label: "🔥 Physics + Calc Midterm Combo", text: "Study AP Physics Units 1-4 and AP Calculus Units 1-5 for midterms", days: 14 },
-        { label: "🧪 AP Chem + Bio Sprint", text: "Prepare for AP Chemistry kinetics & equilibrium and AP Biology cellular energetics", days: 10 },
       ];
 
       const previewHTML = ui.aiPreview ? `
@@ -1629,7 +1603,6 @@
         { text: "Master AP Calc BC Units 9-10 polar curves and Taylor series", days: 10 },
         { text: "AP Physics Unit 1 Kinematics and Unit 2 Dynamics test prep", days: 7 },
         { text: "Study AP Physics Units 1-4 and AP Calculus Units 1-5 for midterms", days: 14 },
-        { text: "Prepare for AP Chemistry kinetics & equilibrium and AP Biology cellular energetics", days: 10 },
       ];
       mount.querySelectorAll("[data-ai-preset]").forEach((btn) => {
         btn.addEventListener("click", () => {
