@@ -82,18 +82,18 @@
                     <circle cx="16" cy="16" r="2.8" fill="#ea580c"/>
                   </svg>
                 </span>
-                <span class="badge badge-blue">Units 1–3 Live (45+ Problems)</span>
+                <span class="badge badge-blue">All 8 Units Live (85+ Problems)</span>
               </div>
               <h2>AP Physics 1</h2>
               <p>
-                Watch soccer free kicks, highway chases, free-body diagrams, circular orbits, roller coasters,
-                and live energy bar charts update in real time as you change every variable.
+                Watch soccer free kicks, highway chases, free-body diagrams, collisions, spinning pulleys,
+                oscillators, and fluid flow update in real time as you change every variable.
               </p>
               <ul class="course-topics">
-                <li>Unit 1 · Kinematics (Projectiles, 1D, Graphs, Vectors, Units)</li>
-                <li>Unit 2 · Dynamics (Forces, Friction, Ramps, Pulleys, Circular &amp; Orbits)</li>
-                <li>Unit 3 · Energy &amp; Power (Work, Coasters, Loops, Springs, Motors)</li>
-                <li>Editable Sliders + Randomized Study Generator</li>
+                <li>Units 1–3 · Kinematics, Dynamics &amp; Energy</li>
+                <li>Units 4–6 · Momentum, Torque, Rolling &amp; Angular Momentum</li>
+                <li>Units 7–8 · Simple Harmonic Motion &amp; Fluids</li>
+                <li>Easy / Medium / Hard + Randomized Study Generator</li>
               </ul>
               <button type="button" class="btn btn-primary course-enter-btn" data-select-course="physics">
                 Enter AP Physics →
@@ -178,6 +178,21 @@
             </button>
             <button type="button" class="unit-tab" data-unit-target="unit-3-energy" role="tab" aria-selected="false">
               <span class="unit-num">Unit 3</span> Energy &amp; Power
+            </button>
+            <button type="button" class="unit-tab" data-unit-target="unit-4-momentum" role="tab" aria-selected="false">
+              <span class="unit-num">Unit 4</span> Momentum
+            </button>
+            <button type="button" class="unit-tab" data-unit-target="unit-5-torque" role="tab" aria-selected="false">
+              <span class="unit-num">Unit 5</span> Torque &amp; Rotation
+            </button>
+            <button type="button" class="unit-tab" data-unit-target="unit-6-rotenergy" role="tab" aria-selected="false">
+              <span class="unit-num">Unit 6</span> Rot. Energy &amp; L
+            </button>
+            <button type="button" class="unit-tab" data-unit-target="unit-7-oscillations" role="tab" aria-selected="false">
+              <span class="unit-num">Unit 7</span> Oscillations
+            </button>
+            <button type="button" class="unit-tab" data-unit-target="unit-8-fluids" role="tab" aria-selected="false">
+              <span class="unit-num">Unit 8</span> Fluids
             </button>
           </div>
         </div>
@@ -794,6 +809,268 @@
         </section>
 
       </div>
+
+      <!-- UNIT 4: LINEAR MOMENTUM -->
+      <div id="unit-4-momentum" class="unit-panel" hidden>
+        <div id="momentum-hub" class="topic-hub">
+          <div class="container">
+            <p class="hub-label">Unit 4 · Linear Momentum Sections</p>
+            <div class="topic-bar" role="tablist" aria-label="Momentum Sections">
+              <button type="button" class="topic-tab active" data-mom-section="impulse" role="tab" aria-selected="true">⚡ Impulse &amp; F–t Graphs</button>
+              <button type="button" class="topic-tab" data-mom-section="inelastic" role="tab" aria-selected="false">💥 Inelastic &amp; Explosions</button>
+              <button type="button" class="topic-tab" data-mom-section="elastic" role="tab" aria-selected="false">🎱 Elastic Collisions</button>
+              <button type="button" class="topic-tab" data-mom-section="frq" role="tab" aria-selected="false">🎯 Multi-Concept FRQ</button>
+            </div>
+          </div>
+        </div>
+        <section class="sim-section">
+          <div class="container">
+            <div class="problem-switcher" id="momSubBar" role="tablist" aria-label="Momentum problem switcher"></div>
+            <div class="problem-header">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-blue">AP Physics 1</span>
+                  <span class="badge badge-slate" id="momSecBadge">Impulse &amp; F–t Graphs</span>
+                  <span class="badge badge-mono" id="momCodeBadge">MOM-I-01</span>
+                  <span class="badge diff-indicator diff-medium">Medium</span>
+                </div>
+                <h2 id="momTitle">Force–Time Graph Impulse</h2>
+              </div>
+              <div class="header-actions"><button type="button" id="momNewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button></div>
+            </div>
+            <article class="problem-prompt"><div id="momPrompt"></div></article>
+            <div class="sim-workspace">
+              <div class="stage-card">
+                <div class="canvas-wrap"><canvas id="momCanvas" width="900" height="400" aria-label="Interactive AP Physics Momentum simulation"></canvas></div>
+                <div class="playback-bar"><div class="playback-buttons">
+                  <button type="button" id="momPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                  <button type="button" id="momResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+                </div></div>
+                <div class="telemetry-grid" id="momTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+              </div>
+              <aside class="controls-card">
+                <h3>Parameters</h3><div id="momControls"></div>
+                <hr class="divider" /><h3>Key Momentum Results</h3>
+                <div class="predictions-grid" id="momPredGrid"></div>
+                <div class="equation-box" id="momEqBox"></div>
+              </aside>
+            </div>
+            <div class="below-sim-grid">
+              <div class="info-card"><h3>Quick Check</h3><p class="quiz-prompt" id="momQuizPrompt"></p><div class="quiz-options" id="momQuizOpts"></div><p class="quiz-feedback" id="momQuizFb" aria-live="polite"></p></div>
+              <details class="info-card solution-details" id="momSolDetails"><summary id="momSolSummary">Show Step-by-Step Solution</summary><div class="solution-body" id="momSolBody"></div></details>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- UNIT 5: TORQUE & ROTATIONAL DYNAMICS -->
+      <div id="unit-5-torque" class="unit-panel" hidden>
+        <div id="torque-hub" class="topic-hub">
+          <div class="container">
+            <p class="hub-label">Unit 5 · Torque &amp; Rotational Dynamics Sections</p>
+            <div class="topic-bar" role="tablist" aria-label="Torque Sections">
+              <button type="button" class="topic-tab active" data-rot-section="rotkin" role="tab" aria-selected="true">🔄 Rotational Kinematics</button>
+              <button type="button" class="topic-tab" data-rot-section="torque" role="tab" aria-selected="false">🔧 Torque &amp; Equilibrium</button>
+              <button type="button" class="topic-tab" data-rot-section="inertia" role="tab" aria-selected="false">⚙️ Inertia &amp; τ = Iα</button>
+              <button type="button" class="topic-tab" data-rot-section="coupled" role="tab" aria-selected="false">⚖️ Coupled Rotation FRQ</button>
+            </div>
+          </div>
+        </div>
+        <section class="sim-section">
+          <div class="container">
+            <div class="problem-switcher" id="rotSubBar" role="tablist" aria-label="Torque problem switcher"></div>
+            <div class="problem-header">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-blue">AP Physics 1</span>
+                  <span class="badge badge-slate" id="rotSecBadge">Rotational Kinematics</span>
+                  <span class="badge badge-mono" id="rotCodeBadge">ROT-K-01</span>
+                  <span class="badge diff-indicator diff-medium">Medium</span>
+                </div>
+                <h2 id="rotTitle">Spinning Wheel</h2>
+              </div>
+              <div class="header-actions"><button type="button" id="rotNewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button></div>
+            </div>
+            <article class="problem-prompt"><div id="rotPrompt"></div></article>
+            <div class="sim-workspace">
+              <div class="stage-card">
+                <div class="canvas-wrap"><canvas id="rotCanvas" width="900" height="400" aria-label="Interactive AP Physics Torque and Rotation simulation"></canvas></div>
+                <div class="playback-bar"><div class="playback-buttons">
+                  <button type="button" id="rotPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                  <button type="button" id="rotResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+                </div></div>
+                <div class="telemetry-grid" id="rotTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+              </div>
+              <aside class="controls-card">
+                <h3>Parameters</h3><div id="rotControls"></div>
+                <hr class="divider" /><h3>Key Rotational Results</h3>
+                <div class="predictions-grid" id="rotPredGrid"></div>
+                <div class="equation-box" id="rotEqBox"></div>
+              </aside>
+            </div>
+            <div class="below-sim-grid">
+              <div class="info-card"><h3>Quick Check</h3><p class="quiz-prompt" id="rotQuizPrompt"></p><div class="quiz-options" id="rotQuizOpts"></div><p class="quiz-feedback" id="rotQuizFb" aria-live="polite"></p></div>
+              <details class="info-card solution-details" id="rotSolDetails"><summary id="rotSolSummary">Show Step-by-Step Solution</summary><div class="solution-body" id="rotSolBody"></div></details>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- UNIT 6: ENERGY & MOMENTUM OF ROTATING SYSTEMS -->
+      <div id="unit-6-rotenergy" class="unit-panel" hidden>
+        <div id="rotenergy-hub" class="topic-hub">
+          <div class="container">
+            <p class="hub-label">Unit 6 · Rotating Systems Energy &amp; Angular Momentum</p>
+            <div class="topic-bar" role="tablist" aria-label="Rotational Energy Sections">
+              <button type="button" class="topic-tab active" data-ang-section="rolling" role="tab" aria-selected="true">🏁 Rolling Without Slipping</button>
+              <button type="button" class="topic-tab" data-ang-section="angmom" role="tab" aria-selected="false">⛸️ Angular Momentum (L)</button>
+              <button type="button" class="topic-tab" data-ang-section="orbits" role="tab" aria-selected="false">🪐 Angular Impulse &amp; Orbits</button>
+            </div>
+          </div>
+        </div>
+        <section class="sim-section">
+          <div class="container">
+            <div class="problem-switcher" id="angSubBar" role="tablist" aria-label="Rotational energy problem switcher"></div>
+            <div class="problem-header">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-blue">AP Physics 1</span>
+                  <span class="badge badge-slate" id="angSecBadge">Rolling Without Slipping</span>
+                  <span class="badge badge-mono" id="angCodeBadge">ANG-R-01</span>
+                  <span class="badge diff-indicator diff-medium">Medium</span>
+                </div>
+                <h2 id="angTitle">The Great Ramp Race</h2>
+              </div>
+              <div class="header-actions"><button type="button" id="angNewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button></div>
+            </div>
+            <article class="problem-prompt"><div id="angPrompt"></div></article>
+            <div class="sim-workspace">
+              <div class="stage-card">
+                <div class="canvas-wrap"><canvas id="angCanvas" width="900" height="400" aria-label="Interactive AP Physics Rotational Energy and Angular Momentum simulation"></canvas></div>
+                <div class="playback-bar"><div class="playback-buttons">
+                  <button type="button" id="angPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                  <button type="button" id="angResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+                </div></div>
+                <div class="telemetry-grid" id="angTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+              </div>
+              <aside class="controls-card">
+                <h3>Parameters</h3><div id="angControls"></div>
+                <hr class="divider" /><h3>Key Results</h3>
+                <div class="predictions-grid" id="angPredGrid"></div>
+                <div class="equation-box" id="angEqBox"></div>
+              </aside>
+            </div>
+            <div class="below-sim-grid">
+              <div class="info-card"><h3>Quick Check</h3><p class="quiz-prompt" id="angQuizPrompt"></p><div class="quiz-options" id="angQuizOpts"></div><p class="quiz-feedback" id="angQuizFb" aria-live="polite"></p></div>
+              <details class="info-card solution-details" id="angSolDetails"><summary id="angSolSummary">Show Step-by-Step Solution</summary><div class="solution-body" id="angSolBody"></div></details>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- UNIT 7: OSCILLATIONS (SHM) -->
+      <div id="unit-7-oscillations" class="unit-panel" hidden>
+        <div id="oscillations-hub" class="topic-hub">
+          <div class="container">
+            <p class="hub-label">Unit 7 · Simple Harmonic Motion Sections</p>
+            <div class="topic-bar" role="tablist" aria-label="Oscillations Sections">
+              <button type="button" class="topic-tab active" data-shm-section="spring" role="tab" aria-selected="true">🌀 Mass-Spring SHM</button>
+              <button type="button" class="topic-tab" data-shm-section="pendulum" role="tab" aria-selected="false">🕰️ Simple Pendulum</button>
+              <button type="button" class="topic-tab" data-shm-section="graphs" role="tab" aria-selected="false">📈 SHM Graphs &amp; FRQ</button>
+            </div>
+          </div>
+        </div>
+        <section class="sim-section">
+          <div class="container">
+            <div class="problem-switcher" id="shmSubBar" role="tablist" aria-label="Oscillations problem switcher"></div>
+            <div class="problem-header">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-blue">AP Physics 1</span>
+                  <span class="badge badge-slate" id="shmSecBadge">Mass-Spring SHM</span>
+                  <span class="badge badge-mono" id="shmCodeBadge">SHM-S-01</span>
+                  <span class="badge diff-indicator diff-medium">Medium</span>
+                </div>
+                <h2 id="shmTitle">Horizontal Mass-Spring Oscillator</h2>
+              </div>
+              <div class="header-actions"><button type="button" id="shmNewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button></div>
+            </div>
+            <article class="problem-prompt"><div id="shmPrompt"></div></article>
+            <div class="sim-workspace">
+              <div class="stage-card">
+                <div class="canvas-wrap"><canvas id="shmCanvas" width="900" height="400" aria-label="Interactive AP Physics Oscillations simulation"></canvas></div>
+                <div class="playback-bar"><div class="playback-buttons">
+                  <button type="button" id="shmPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                  <button type="button" id="shmResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+                </div></div>
+                <div class="telemetry-grid" id="shmTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+              </div>
+              <aside class="controls-card">
+                <h3>Parameters</h3><div id="shmControls"></div>
+                <hr class="divider" /><h3>Key SHM Results</h3>
+                <div class="predictions-grid" id="shmPredGrid"></div>
+                <div class="equation-box" id="shmEqBox"></div>
+              </aside>
+            </div>
+            <div class="below-sim-grid">
+              <div class="info-card"><h3>Quick Check</h3><p class="quiz-prompt" id="shmQuizPrompt"></p><div class="quiz-options" id="shmQuizOpts"></div><p class="quiz-feedback" id="shmQuizFb" aria-live="polite"></p></div>
+              <details class="info-card solution-details" id="shmSolDetails"><summary id="shmSolSummary">Show Step-by-Step Solution</summary><div class="solution-body" id="shmSolBody"></div></details>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- UNIT 8: FLUIDS -->
+      <div id="unit-8-fluids" class="unit-panel" hidden>
+        <div id="fluids-hub" class="topic-hub">
+          <div class="container">
+            <p class="hub-label">Unit 8 · Fluids Sections</p>
+            <div class="topic-bar" role="tablist" aria-label="Fluids Sections">
+              <button type="button" class="topic-tab active" data-flu-section="pressure" role="tab" aria-selected="true">🌊 Density &amp; Pressure</button>
+              <button type="button" class="topic-tab" data-flu-section="buoyancy" role="tab" aria-selected="false">⚓ Buoyancy (Archimedes)</button>
+              <button type="button" class="topic-tab" data-flu-section="flow" role="tab" aria-selected="false">🚰 Continuity &amp; Bernoulli</button>
+            </div>
+          </div>
+        </div>
+        <section class="sim-section">
+          <div class="container">
+            <div class="problem-switcher" id="fluSubBar" role="tablist" aria-label="Fluids problem switcher"></div>
+            <div class="problem-header">
+              <div>
+                <div class="badge-row">
+                  <span class="badge badge-blue">AP Physics 1</span>
+                  <span class="badge badge-slate" id="fluSecBadge">Density &amp; Hydrostatic Pressure</span>
+                  <span class="badge badge-mono" id="fluCodeBadge">FLU-P-01</span>
+                  <span class="badge diff-indicator diff-medium">Medium</span>
+                </div>
+                <h2 id="fluTitle">Hydrostatic Depth Pressure</h2>
+              </div>
+              <div class="header-actions"><button type="button" id="fluNewBtn" class="btn btn-primary btn-sm">↻ New Numbers</button></div>
+            </div>
+            <article class="problem-prompt"><div id="fluPrompt"></div></article>
+            <div class="sim-workspace">
+              <div class="stage-card">
+                <div class="canvas-wrap"><canvas id="fluCanvas" width="900" height="400" aria-label="Interactive AP Physics Fluids simulation"></canvas></div>
+                <div class="playback-bar"><div class="playback-buttons">
+                  <button type="button" id="fluPlayBtn" class="btn btn-primary btn-sm">▶ Play</button>
+                  <button type="button" id="fluResetBtn" class="btn btn-secondary btn-sm">↺ Reset</button>
+                </div></div>
+                <div class="telemetry-grid" id="fluTelemetry" style="grid-template-columns: repeat(3, minmax(0, 1fr));"></div>
+              </div>
+              <aside class="controls-card">
+                <h3>Parameters</h3><div id="fluControls"></div>
+                <hr class="divider" /><h3>Key Fluid Results</h3>
+                <div class="predictions-grid" id="fluPredGrid"></div>
+                <div class="equation-box" id="fluEqBox"></div>
+              </aside>
+            </div>
+            <div class="below-sim-grid">
+              <div class="info-card"><h3>Quick Check</h3><p class="quiz-prompt" id="fluQuizPrompt"></p><div class="quiz-options" id="fluQuizOpts"></div><p class="quiz-feedback" id="fluQuizFb" aria-live="polite"></p></div>
+              <details class="info-card solution-details" id="fluSolDetails"><summary id="fluSolSummary">Show Step-by-Step Solution</summary><div class="solution-body" id="fluSolBody"></div></details>
+            </div>
+          </div>
+        </section>
+      </div>
     </div> <!-- /#view-physics -->
 
     <!-- AP CALCULUS VIEW -->
@@ -882,7 +1159,12 @@
   <script src="labs/units.js?v=1"></script>
   <script src="labs/dynamics.js?v=4"></script>
   <script src="labs/energy.js?v=3"></script>
+  <script src="labs/momentum.js?v=1"></script>
+  <script src="labs/torque.js?v=1"></script>
+  <script src="labs/rotenergy.js?v=1"></script>
+  <script src="labs/oscillations.js?v=1"></script>
+  <script src="labs/fluids.js?v=1"></script>
   <script src="labs/calculus.js?v=1"></script>
-  <script src="labs/router.js?v=5"></script>
+  <script src="labs/router.js?v=6"></script>
 </body>
 </html>

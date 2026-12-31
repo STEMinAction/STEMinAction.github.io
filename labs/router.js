@@ -147,6 +147,21 @@
   } else if (hash === "ENERGY" || hash.startsWith("EN-")) {
     showPhysicsUnit("unit-3-energy");
     if (hash.startsWith("EN-") && window.loadEnergyProblem) window.loadEnergyProblem(hash);
+  } else if (hash === "MOMENTUM" || hash.startsWith("MOM-")) {
+    showPhysicsUnit("unit-4-momentum");
+    if (hash.startsWith("MOM-") && window.loadMomentumProblem) window.loadMomentumProblem(hash);
+  } else if (hash === "TORQUE" || hash.startsWith("ROT-")) {
+    showPhysicsUnit("unit-5-torque");
+    if (hash.startsWith("ROT-") && window.loadTorqueProblem) window.loadTorqueProblem(hash);
+  } else if (hash === "ROTENERGY" || hash.startsWith("ANG-")) {
+    showPhysicsUnit("unit-6-rotenergy");
+    if (hash.startsWith("ANG-") && window.loadRotEnergyProblem) window.loadRotEnergyProblem(hash);
+  } else if (hash === "OSCILLATIONS" || hash.startsWith("SHM-")) {
+    showPhysicsUnit("unit-7-oscillations");
+    if (hash.startsWith("SHM-") && window.loadOscillationsProblem) window.loadOscillationsProblem(hash);
+  } else if (hash === "FLUIDS" || hash.startsWith("FLU-")) {
+    showPhysicsUnit("unit-8-fluids");
+    if (hash.startsWith("FLU-") && window.loadFluidsProblem) window.loadFluidsProblem(hash);
   } else if (hash.startsWith("UNIT-")) {
     showPhysicsTopic("lab-units", false);
     if (window.loadUnitsProblem) window.loadUnitsProblem(hash);
