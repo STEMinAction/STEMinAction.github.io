@@ -174,6 +174,49 @@
     return (el.textContent || "").replace(/\s+/g, " ").trim();
   }
 
+  // Expressive prosody tone presets (pitch + rate offsets for human-like cadence)
+  const TONES = {
+    hook:    { pitch: 1.09, rate: 0.99 }, // warm, upbeat opener
+    guide:   { pitch: 1.02, rate: 0.95 }, // friendly conversational guide
+    think:   { pitch: 0.95, rate: 0.89 }, // thoughtful pause-setter before key idea
+    formula: { pitch: 0.93, rate: 0.86 }, // clear, deliberate, slightly deeper for equations
+    math:    { pitch: 1.00, rate: 0.91 }, // steady step-by-step substitution
+    reveal:  { pitch: 1.13, rate: 0.94 }, // enthusiastic lift on results & final answers
+    warm:    { pitch: 1.06, rate: 0.97 }, // encouraging closing voice
+  };
+
+  // Split a visual math line into expressive spoken beats with natural micro-pauses
+  function splitMathIntoBeats(rawLine) {
+    const beats = [];
+    // Split clauses separated by middle-dot "·" or ";"
+    const clauses = String(rawLine || "").split(/\s*[·;]\s*/).filter(Boolean);
+    clauses.forEach((clause, cIdx) => {
+      // Split right before an arrow (→ or ⇒) so the result gets a tiny pause + enthusiastic lift!
+      const arrowParts = clause.split(/\s*(?:→|⇒)\s*/).filter(Boolean);
+      if (arrowParts.length > 1) {
+        arrowParts.forEach((part, aIdx) => {
+          const isLast = aIdx === arrowParts.length - 1;
+          const prefix = aIdx === 0 ? "" : isLast ? "and that gives us, " : "which simplifies to, ";
+          beats.push({
+            text: `${prefix}${mathToSpeech(part)}`,
+            tone: isLast ? "reveal" : "math",
+            pauseMs: isLast ? 360 : 250,
+            caption: part.trim(),
+          });
+        });
+      } else {
+        const isFinalClause = cIdx === clauses.length - 1 && clauses.length > 1;
+        beats.push({
+          text: `${cIdx > 0 ? "Next, " : ""}${mathToSpeech(clause)}`,
+          tone: isFinalClause ? "reveal" : "math",
+          pauseMs: 280,
+          caption: clause.trim(),
+        });
+      }
+    });
+    return beats;
+  }
+
   // Extract structured lesson data right from the live DOM section so it ALWAYS matches exact current numbers!
   function extractLessonData(sectionEl) {
     const header = sectionEl.querySelector(".problem-header");
@@ -275,13 +318,29 @@
       }
     }
 
-    // Build storyboard scenes
+    // Build storyboard scenes with natural human teacher phrasing, breathing pauses & tone shifts!
     const scenes = [];
 
     // Scene 1: Setup & Given Numbers
-    const givenNarration = params.length
-      ? `Here are the exact numbers given right now: ${params.map((p) => `${p.label} is ${p.val}`).join(", ")}.`
-      : promptSummary;
+    const introBeats = [
+      { text: `Hey! Let's walk through ${mathToSpeech(title)} together.`, tone: "hook", pauseMs: 320, caption: title },
+    ];
+    if (params.length) {
+      introBeats.push({ text: "First, let's check the exact numbers we're given.", tone: "guide", pauseMs: 260, caption: "Checking our given numbers..." });
+      params.slice(0, 5).forEach((pr, idx) => {
+        const connector = idx === params.length - 1 && params.length > 1 ? "and " : "";
+        introBeats.push({
+          text: `${connector}${mathToSpeech(pr.label)} is ${mathToSpeech(pr.val)}.`,
+          tone: "math",
+          pauseMs: 240,
+          caption: `Given: ${pr.label} = ${pr.val}`,
+        });
+      });
+      introBeats.push({ text: "Got those locked in? Let's set up our game plan.", tone: "warm", pauseMs: 380, caption: params.map((p) => `${p.label} = ${p.val}`).join(" · ") });
+    } else if (promptSummary) {
+      introBeats.push({ text: mathToSpeech(promptSummary), tone: "guide", pauseMs: 360, caption: promptSummary.slice(0, 140) });
+    }
+
     scenes.push({
       tag: "SCENE 1 · GIVEN NUMBERS",
       heading: title,
@@ -289,68 +348,118 @@
       promptLines: promptPs,
       params,
       snapshotImg,
-      narration: `Welcome to this step-by-step walkthrough for ${title}. ${givenNarration} Let's break it down together.`,
+      beats: introBeats,
+      narration: introBeats.map((b) => b.text).join(" "),
       caption: `Given: ${params.length ? params.map((p) => `${p.label} = ${p.val}`).join(" · ") : promptSummary.slice(0, 140)}`,
     });
 
     // Scene 2: Formula & Game Plan (if equation box exists)
     if (eqText) {
+      const formBeats = [
+        { text: "Now, before doing any heavy math, pause and pick the right relationship.", tone: "think", pauseMs: 340, caption: "Choosing the governing relationship..." },
+        { text: `Here, our key equation is: ${mathToSpeech(eqText)}.`, tone: "formula", pauseMs: 420, caption: `Key Formula: ${eqText}` },
+        { text: "Once you spot that equation, the rest is super clean. Let's plug in our numbers!", tone: "hook", pauseMs: 320, caption: `Key Formula: ${eqText}` },
+      ];
       scenes.push({
         tag: "SCENE 2 · KEY FORMULA",
         heading: "Strategy & Governing Equation",
         type: "formula",
         formulaLines: eqLines.length ? eqLines : [eqText],
         params,
-        narration: `Step one is always picking the right relationship. Here our key equation is: ${mathToSpeech(eqText)}. Now let's plug in our exact numbers.`,
+        beats: formBeats,
+        narration: formBeats.map((b) => b.text).join(" "),
         caption: `Key Formula: ${eqText}`,
       });
     }
 
-    // Scenes 3..N: Each algebraic calculation step
+    // Scenes 3..N: Each algebraic calculation step with varied natural transitions
+    const stepOpeners = [
+      "Alright, let's jump into step one.",
+      "Nice! Now let's tackle the next step.",
+      "Looking good — moving right along.",
+      "Almost at the finish line now.",
+      "One last quick calculation here.",
+    ];
     const prevStepsAccum = [];
-    steps.forEach((st, idx) => {
+    steps.forEach((stItem, idx) => {
       const stepNum = idx + 1;
-      const linesSpoken = st.lines.map((l) => mathToSpeech(l)).join(". ");
-      const headingSpoken = mathToSpeech(st.heading);
-      const isGenericHeading = /^step\s*\d+$/i.test(st.heading.trim());
-      const narration = isGenericHeading
-        ? `For step ${stepNum}: ${linesSpoken}.`
-        : `${headingSpoken}. ${linesSpoken}.`;
+      const isGenericHeading = /^step\s*\d+$/i.test(stItem.heading.trim());
+      const stepBeats = [];
+      if (isGenericHeading) {
+        stepBeats.push({
+          text: stepOpeners[idx % stepOpeners.length],
+          tone: idx === 0 ? "hook" : "guide",
+          pauseMs: 260,
+          caption: `Step ${stepNum}: ${stItem.lines[0] || ""}`,
+        });
+      } else {
+        stepBeats.push({
+          text: `Now for step ${stepNum}: ${mathToSpeech(stItem.heading.replace(/^\d+\.\s*/, ""))}.`,
+          tone: "think",
+          pauseMs: 300,
+          caption: stItem.heading,
+        });
+      }
+      stItem.lines.forEach((ln) => {
+        stepBeats.push(...splitMathIntoBeats(ln));
+      });
 
       scenes.push({
         tag: `CALCULATION · STEP ${stepNum} OF ${steps.length}`,
-        heading: st.heading,
+        heading: stItem.heading,
         type: "step",
         stepIndex: idx,
         prevSteps: prevStepsAccum.slice(-2),
-        currentLines: st.lines,
-        narration,
-        caption: `${isGenericHeading ? "" : st.heading + " — "}${st.lines.join(" · ")}`,
+        currentLines: stItem.lines,
+        beats: stepBeats,
+        narration: stepBeats.map((b) => b.text).join(" "),
+        caption: `${isGenericHeading ? "" : stItem.heading + " — "}${stItem.lines.join(" · ")}`,
       });
-      prevStepsAccum.push({ heading: st.heading, lines: st.lines });
+      prevStepsAccum.push({ heading: stItem.heading, lines: stItem.lines });
     });
 
     // Final Scene: Boxed Answer & Practice Prompt
-    const ansSummary = results.length
-      ? results.map((r) => `${r.label} equals ${mathToSpeech(r.val)}`).join(", and ")
-      : "our exact solution above";
+    const outroBeats = [
+      { text: "And boom — let's box up our final answer!", tone: "reveal", pauseMs: 340, caption: "Boxed Final Answer" },
+    ];
+    if (results.length) {
+      results.slice(0, 4).forEach((r, idx) => {
+        outroBeats.push({
+          text: `${idx > 0 ? "And " : ""}${mathToSpeech(r.label)} comes out to ${mathToSpeech(r.val)}.`,
+          tone: idx === results.length - 1 ? "reveal" : "math",
+          pauseMs: 300,
+          caption: `${r.label} = ${r.val}`,
+        });
+      });
+    }
+    outroBeats.push({
+      text: "Want to lock this in? Tweak any slider or hit New Numbers, then open this video again to walk through a fresh problem!",
+      tone: "warm",
+      pauseMs: 220,
+      caption: results.length
+        ? `Final Answer: ${results.map((r) => `${r.label} = ${r.val}`).join("  ·  ")}`
+        : "Walkthrough complete! Change any number or click New Numbers to test yourself.",
+    });
+
     scenes.push({
       tag: "FINAL ANSWER & RECAP",
       heading: "Final Result & Next Challenge",
       type: "outro",
       results,
       snapshotImg,
-      narration: `And there is our final answer: ${ansSummary}. Try adjusting any slider or clicking New Numbers, then open this video again to practice with brand new numbers!`,
+      beats: outroBeats,
+      narration: outroBeats.map((b) => b.text).join(" "),
       caption: results.length
         ? `Final Answer: ${results.map((r) => `${r.label} = ${r.val}`).join("  ·  ")}`
         : "Walkthrough complete! Change any number or click New Numbers to test yourself.",
     });
 
-    // Estimate each scene's duration in seconds (for scrubber + muted fallback timer)
+    // Estimate each scene's duration in seconds (including natural breathing pauses!)
     let totalDur = 0;
     scenes.forEach((sc) => {
       const words = sc.narration.split(/\s+/).filter(Boolean).length;
-      sc.estDuration = Math.max(4.0, Math.min(14.0, words / 2.35 + 1.2));
+      const pauseSec = sc.beats.reduce((acc, b) => acc + (b.pauseMs || 220) / 1000, 0);
+      sc.estDuration = Math.max(4.2, Math.min(18.0, words / 2.25 + pauseSec + 0.8));
       sc.startTime = totalDur;
       totalDur += sc.estDuration;
     });
@@ -404,6 +513,10 @@
             <button type="button" class="vid-btn" id="vidReplayBtn" title="Restart Video">↻</button>
           </div>
           <div class="video-audio-opts">
+            <label class="vid-speed-wrap">
+              <span>Voice</span>
+              <select id="vidVoiceSel" aria-label="Tutor voice"></select>
+            </label>
             <label class="vid-speed-wrap">
               <span>Speed</span>
               <select id="vidSpeedSel" aria-label="Narration speed">
@@ -467,6 +580,7 @@
       playBtn: document.getElementById("vidPlayBtn"),
       nextBtn: document.getElementById("vidNextBtn"),
       replayBtn: document.getElementById("vidReplayBtn"),
+      voiceSel: document.getElementById("vidVoiceSel"),
       speedSel: document.getElementById("vidSpeedSel"),
       muteBtn: document.getElementById("vidMuteBtn"),
     };
@@ -479,11 +593,15 @@
       playing: false,
       muted: false,
       speed: 1.0,
+      selectedVoiceName: "",
       speaking: false,
+      inPauseBeat: false,
+      activeCaption: "",
       speechFinished: false,
       lastTs: null,
       rafId: null,
       speechToken: 0,
+      pauseTimer: null,
     };
 
     function setupDPI() {
@@ -493,69 +611,154 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function pickBestVoice() {
-      if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return null;
-      const voices = window.speechSynthesis.getVoices() || [];
-      if (!voices.length) return null;
-      const preferred = [
-        (v) => /samantha|ava|allison|google us english|aria|jenny/i.test(v.name) && /en[-_]?us/i.test(v.lang),
-        (v) => /en[-_]?us/i.test(v.lang) && /natural|enhanced|premium|google/i.test(v.name),
-        (v) => /en[-_]?us/i.test(v.lang),
-        (v) => /^en/i.test(v.lang),
-      ];
-      for (const pred of preferred) {
-        const hit = voices.find(pred);
-        if (hit) return hit;
+    function scoreVoice(v) {
+      const name = v.name || "";
+      const lang = v.lang || "";
+      if (!/^en/i.test(lang)) return -1000;
+      let score = /en[-_]?us/i.test(lang) ? 30 : /en[-_]?(gb|au|ca)/i.test(lang) ? 20 : 10;
+      if (/natural|neural|premium|enhanced|siri|online/i.test(name)) score += 100;
+      if (/ava|zoe|nicky|allison|samantha|aria|jenny|guy|google us english|daniel|karen|moira|serena|tessa|evan/i.test(name)) score += 50;
+      if (/zarvox|trinoids|bells|bubbles|boing|cellos|albert|bad news|bahh|good news|jester|organ|superstar|whisper|wobble|fred|junior|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(name)) score -= 250;
+      return score;
+    }
+
+    function getRankedVoices() {
+      if (!window.speechSynthesis || !window.speechSynthesis.getVoices) return [];
+      const all = window.speechSynthesis.getVoices() || [];
+      return all
+        .filter((v) => /^en/i.test(v.lang || "") && scoreVoice(v) > -50)
+        .sort((a, b) => scoreVoice(b) - scoreVoice(a));
+    }
+
+    function populateVoices() {
+      if (!els.voiceSel) return;
+      const ranked = getRankedVoices().slice(0, 12);
+      els.voiceSel.innerHTML = "";
+      if (!ranked.length) {
+        const opt = document.createElement("option");
+        opt.value = "";
+        opt.textContent = "Default";
+        els.voiceSel.appendChild(opt);
+        return;
       }
-      return voices[0];
+      ranked.forEach((v, idx) => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = v.name.replace(/Microsoft |Google |Apple /g, "").slice(0, 22);
+        if (st.selectedVoiceName ? v.name === st.selectedVoiceName : idx === 0) {
+          opt.selected = true;
+          st.selectedVoiceName = v.name;
+        }
+        els.voiceSel.appendChild(opt);
+      });
+    }
+
+    if (window.speechSynthesis) {
+      populateVoices();
+      if ("onvoiceschanged" in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+    }
+
+    function pickBestVoice() {
+      const ranked = getRankedVoices();
+      if (!ranked.length) return null;
+      if (st.selectedVoiceName) {
+        const chosen = ranked.find((v) => v.name === st.selectedVoiceName);
+        if (chosen) return chosen;
+      }
+      return ranked[0];
     }
 
     function stopSpeech() {
       st.speechToken += 1;
       st.speaking = false;
+      st.inPauseBeat = false;
       st.speechFinished = false;
+      if (st.pauseTimer) {
+        clearTimeout(st.pauseTimer);
+        st.pauseTimer = null;
+      }
       if (window.speechSynthesis && window.speechSynthesis.cancel) {
         try { window.speechSynthesis.cancel(); } catch {}
       }
     }
 
+    // Speak each phrase beat individually with expressive pitch, rate, organic variation, and real breathing pauses!
     function speakScene(scene) {
       stopSpeech();
+      st.activeCaption = scene.caption || "";
       if (st.muted || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
         st.speaking = false;
         st.speechFinished = true;
         return;
       }
       const token = st.speechToken;
-      try {
-        const utt = new SpeechSynthesisUtterance(scene.narration);
-        const voice = pickBestVoice();
-        if (voice) utt.voice = voice;
-        utt.lang = "en-US";
-        utt.rate = st.speed;
-        utt.pitch = 1.02;
-        utt.onstart = () => {
-          if (token === st.speechToken) st.speaking = true;
-        };
-        utt.onend = () => {
-          if (token === st.speechToken) {
+      const beats = (scene.beats && scene.beats.length)
+        ? scene.beats
+        : [{ text: scene.narration, tone: "guide", pauseMs: 280, caption: scene.caption }];
+
+      st.speechFinished = false;
+
+      function playBeat(idx) {
+        if (token !== st.speechToken || !st.playing || st.muted) return;
+        if (idx >= beats.length) {
+          st.speaking = false;
+          st.inPauseBeat = false;
+          st.speechFinished = true;
+          return;
+        }
+
+        const beat = beats[idx];
+        const profile = TONES[beat.tone] || TONES.guide;
+        if (beat.caption) {
+          st.activeCaption = beat.caption;
+          els.captions.textContent = beat.caption;
+        }
+
+        try {
+          const utt = new SpeechSynthesisUtterance(beat.text);
+          const voice = pickBestVoice();
+          if (voice) utt.voice = voice;
+          utt.lang = (voice && voice.lang) || "en-US";
+          // Subtle organic pitch/rate variation between consecutive beats prevents monotone flatness
+          const jitter = ((idx % 3) - 1) * 0.025;
+          utt.pitch = Math.max(0.75, Math.min(1.35, profile.pitch + jitter));
+          utt.rate = Math.max(0.65, Math.min(1.6, profile.rate * st.speed));
+
+          let settled = false;
+          const finishBeat = () => {
+            if (settled || token !== st.speechToken) return;
+            settled = true;
             st.speaking = false;
-            st.speechFinished = true;
-          }
-        };
-        utt.onerror = () => {
-          if (token === st.speechToken) {
-            st.speaking = false;
-            st.speechFinished = true;
-          }
-        };
-        st.speaking = true;
-        st.speechFinished = false;
-        window.speechSynthesis.speak(utt);
-      } catch {
-        st.speaking = false;
-        st.speechFinished = true;
+            st.inPauseBeat = true;
+            const gap = Math.round((beat.pauseMs || 240) / st.speed);
+            st.pauseTimer = setTimeout(() => {
+              if (token !== st.speechToken) return;
+              st.inPauseBeat = false;
+              playBeat(idx + 1);
+            }, gap);
+          };
+
+          utt.onstart = () => {
+            if (token === st.speechToken) {
+              st.speaking = true;
+              st.inPauseBeat = false;
+            }
+          };
+          utt.onend = finishBeat;
+          utt.onerror = finishBeat;
+
+          st.speaking = true;
+          st.inPauseBeat = false;
+          window.speechSynthesis.speak(utt);
+        } catch {
+          st.speaking = false;
+          st.speechFinished = true;
+        }
       }
+
+      playBeat(0);
     }
 
     function renderTicks() {
@@ -582,7 +785,7 @@
       els.timelineFill.style.width = `${pct}%`;
       els.sceneLabel.textContent = `Step ${st.sceneIdx + 1} / ${st.lesson.scenes.length} · ${sc.tag}`;
       els.clock.textContent = `${formatClock(overallTime / st.speed)} / ${formatClock(st.lesson.totalDur / st.speed)}`;
-      els.captions.textContent = sc.caption;
+      els.captions.textContent = st.activeCaption || sc.caption;
       els.playBtn.textContent = st.playing ? "❚❚ Pause" : "▶ Play";
       els.muteBtn.textContent = st.muted ? "🔇 Captions Only" : "🔊 Voice On";
       els.muteBtn.setAttribute("aria-pressed", String(st.muted));
@@ -844,12 +1047,12 @@
       ctx.fillStyle = "#e2e8f0";
       ctx.font = "700 12px 'Inter', sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(st.muted ? "Captions Mode" : st.playing ? "Tutor Speaking" : "Paused", 80, barY + 20);
+      ctx.fillText(st.muted ? "Captions Mode" : !st.playing ? "Paused" : st.inPauseBeat ? "Taking a beat..." : "Tutor Speaking", 80, barY + 20);
 
-      // Animated equalizer bars
+      // Animated equalizer bars (smoothly dip during natural breathing pauses!)
       for (let i = 0; i < 6; i++) {
-        const activeWave = st.playing && !st.muted;
-        const h = activeWave ? 6 + 12 * Math.abs(Math.sin(st.sceneElapsed * 7 + i * 1.1)) : 4;
+        const activeWave = st.playing && !st.muted && st.speaking && !st.inPauseBeat;
+        const h = activeWave ? 6 + 13 * Math.abs(Math.sin(st.sceneElapsed * 8.5 + i * 1.15)) : 4;
         ctx.fillStyle = activeWave ? "#4ade80" : "#64748b";
         ctx.fillRect(190 + i * 9, barY + 20 - h / 2, 5, h);
       }
@@ -958,6 +1161,13 @@
       st.playing = true;
       goToScene(0, true);
     });
+
+    if (els.voiceSel) {
+      els.voiceSel.addEventListener("change", () => {
+        st.selectedVoiceName = els.voiceSel.value;
+        if (st.playing && st.lesson) speakScene(st.lesson.scenes[st.sceneIdx]);
+      });
+    }
 
     els.speedSel.addEventListener("change", () => {
       st.speed = Number(els.speedSel.value) || 1.0;
