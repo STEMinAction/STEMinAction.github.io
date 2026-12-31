@@ -1516,3 +1516,27 @@ input[type="range"] {
     padding: 1.5rem;
   }
 }
+
+/* AP Calculus BC accent badges */
+.badge-purple {
+  background: #f3e8ff;
+  color: #6d28d9;
+}
+
+.bc-pill {
+  display: inline-block;
+  margin-left: 0.2rem;
+  padding: 0.04rem 0.32rem;
+  border-radius: 999px;
+  background: #ede9fe;
+  color: #6d28d9;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.unit-tab.active .bc-pill {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}

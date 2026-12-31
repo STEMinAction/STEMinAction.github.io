@@ -126,9 +126,11 @@
   const hash = (window.location.hash || "").replace("#", "").toUpperCase();
   if (hash === "PHYSICS") {
     showPhysicsTopic("p1-kin-01", false);
-  } else if (hash === "CALCULUS" || hash.startsWith("CA-")) {
+  } else if (hash === "CALCULUS" || hash.startsWith("CA-") || /^C(10|[1-9])-/.test(hash)) {
     showCourse("calculus", false);
-    if (hash.startsWith("CA-") && window.loadCalculusProblem) window.loadCalculusProblem(hash);
+    if ((hash.startsWith("CA-") || /^C(10|[1-9])-/.test(hash)) && window.loadCalculusProblem) {
+      window.loadCalculusProblem(hash);
+    }
   } else if (hash.startsWith("P1-KIN-")) {
     showPhysicsTopic("p1-kin-01", false);
     if (window.loadProjectileProblem) window.loadProjectileProblem(hash, false);

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=13" />
+  <link rel="stylesheet" href="styles.css?v=14" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -103,18 +103,18 @@
             <article class="course-card course-calculus">
               <div class="course-card-top">
                 <span class="course-icon course-icon-calc" aria-hidden="true">∫</span>
-                <span class="badge badge-orange">Interactive Labs Live</span>
+                <span class="badge badge-orange">All 10 Units Live (100 Problems)</span>
               </div>
               <h2>AP Calculus AB / BC</h2>
               <p>
-                See derivatives and integrals click visually — shrink &Delta;x to watch secant lines snap onto
-                tangents, and crank up Riemann rectangles to lock onto the exact area.
+                Master every College Board AP Calculus AB &amp; BC topic visually — limits, tangent lines,
+                related rates, Riemann sums, slope fields, volumes, polar curves, and Taylor series!
               </p>
               <ul class="course-topics">
-                <li>Secant Line → Tangent Derivative (CA-DER-01)</li>
-                <li>Riemann Sums → Definite Integral (CA-INT-01)</li>
-                <li>Left, Right &amp; Midpoint Error Comparison</li>
-                <li>Randomized Functions &amp; Instant Quizzes</li>
+                <li>Units 1–5 · Limits, Derivatives, Related Rates &amp; Optimization</li>
+                <li>Units 6–8 · Integration, FTC, DiffEq, Areas &amp; Volumes</li>
+                <li>Units 9–10 [BC] · Parametric, Polar, Vectors &amp; Taylor Series</li>
+                <li>Easy / Medium / Hard + Randomized Study Generator</li>
               </ul>
               <button type="button" class="btn btn-orange course-enter-btn" data-select-course="calculus">
                 Enter AP Calculus →
@@ -1073,34 +1073,54 @@
       </div>
     </div> <!-- /#view-physics -->
 
-    <!-- AP CALCULUS VIEW -->
+    <!-- AP CALCULUS VIEW (All 10 College Board AB & BC Units · 100 Problems) -->
     <div id="view-calculus" class="course-view" hidden>
       <div class="course-banner">
         <div class="container course-banner-inner">
           <div class="course-banner-left">
             <button type="button" class="btn btn-ghost btn-sm" data-select-course="home">← All Courses</button>
-            <span class="course-banner-title"><strong>AP Calculus AB / BC</strong> · Interactive Lab</span>
+            <span class="course-banner-title"><strong>AP Calculus AB / BC</strong></span>
+          </div>
+          <div class="difficulty-bar" role="group" aria-label="Question difficulty">
+            <span class="diff-label">Difficulty:</span>
+            <button type="button" class="diff-btn diff-easy" data-set-difficulty="easy" aria-pressed="false">Easy</button>
+            <button type="button" class="diff-btn diff-medium active" data-set-difficulty="medium" aria-pressed="true">Medium</button>
+            <button type="button" class="diff-btn diff-hard" data-set-difficulty="hard" aria-pressed="false">Hard</button>
           </div>
           <button type="button" class="link-btn" data-select-course="physics">Switch to AP Physics →</button>
         </div>
       </div>
 
+      <!-- AP Calculus 10-Unit Bar (Units 1–8 AB/BC, Units 9–10 BC Only) -->
+      <div class="unit-hub">
+        <div class="container">
+          <div class="unit-bar" id="caUnitBar" role="tablist" aria-label="AP Calculus AB and BC Units"></div>
+        </div>
+      </div>
+
+      <!-- Section Bar inside selected Calculus Unit -->
+      <div class="topic-hub">
+        <div class="container">
+          <p class="hub-label" id="caSecHubLabel">Unit 1 · Limits &amp; Continuity Sections</p>
+          <div class="topic-bar" id="caSecBar" role="tablist" aria-label="AP Calculus Sections"></div>
+        </div>
+      </div>
+
       <section class="sim-section">
         <div class="container">
-          <div class="problem-switcher" role="tablist" aria-label="AP Calculus problem types">
-            <button type="button" class="prob-tab active" data-ca-problem="CA-DER-01"><span class="tab-code">CA-DER-01</span><span class="tab-name">Secant → Tangent</span></button>
-            <button type="button" class="prob-tab" data-ca-problem="CA-INT-01"><span class="tab-code">CA-INT-01</span><span class="tab-name">Riemann Sums</span></button>
-          </div>
+          <div class="problem-switcher" id="caSubBar" role="tablist" aria-label="AP Calculus problems"></div>
           <div class="problem-header">
             <div>
               <div class="badge-row">
-                <span class="badge badge-orange">AP Calculus AB/BC</span>
-                <span class="badge badge-mono" id="caCodeBadge">CA-DER-01</span>
+                <span class="badge badge-orange" id="caCourseBadge">AP Calculus AB / BC</span>
+                <span class="badge badge-slate" id="caSecBadge">Evaluating Limits</span>
+                <span class="badge badge-mono" id="caCodeBadge">C1-L-01</span>
+                <span class="badge diff-indicator diff-medium">Medium</span>
               </div>
-              <h2 id="caTitle">Secant Line → Tangent Derivative</h2>
+              <h2 id="caTitle">Removable Hole Limit</h2>
             </div>
             <div class="header-actions">
-              <button type="button" id="caNewBtn" class="btn btn-orange btn-sm">↻ New Function</button>
+              <button type="button" id="caNewBtn" class="btn btn-orange btn-sm">↻ New Numbers</button>
             </div>
           </div>
           <article class="problem-prompt"><div id="caPrompt"></div></article>
@@ -1132,7 +1152,7 @@
               <p class="quiz-feedback" id="caQuizFb" aria-live="polite"></p>
             </div>
             <details class="info-card solution-details" id="caSolDetails">
-              <summary id="caSolSummary">Show Breakdown</summary>
+              <summary id="caSolSummary">Show Step-by-Step Solution</summary>
               <div class="solution-body" id="caSolBody"></div>
             </details>
           </div>
@@ -1164,7 +1184,12 @@
   <script src="labs/rotenergy.js?v=1"></script>
   <script src="labs/oscillations.js?v=1"></script>
   <script src="labs/fluids.js?v=1"></script>
-  <script src="labs/calculus.js?v=1"></script>
-  <script src="labs/router.js?v=6"></script>
+  <script src="labs/calc-engine.js?v=1"></script>
+  <script src="labs/calc-u1-u3.js?v=1"></script>
+  <script src="labs/calc-u4-u5.js?v=1"></script>
+  <script src="labs/calc-u6-u8.js?v=1"></script>
+  <script src="labs/calc-u9-u10.js?v=1"></script>
+  <script>if (window.CALC_LAB) window.CALC_LAB.init();</script>
+  <script src="labs/router.js?v=7"></script>
 </body>
 </html>
