@@ -1413,23 +1413,40 @@
 
   els.resetBtn.addEventListener("click", () => { state.playing = false; state.t = 0; state.lastTs = null; updateReadouts(); draw(); });
 
-  els.newBtn.addEventListener("click", () => {
+  function randomizeForDifficulty() {
     const p = def.params;
+    const pickD = (easyArr, medArr, hardArr, avoid) =>
+      window.stemPick ? window.stemPick(easyArr, medArr, hardArr, avoid) : pick(medArr, avoid);
     let c = null;
-    if (state.code === "EN-W-01") c = { d: pick([40, 60, 88, 110, 140], p.d), muK: pick([0.3, 0.42, 0.55, 0.7], p.muK) };
-    else if (state.code === "EN-W-02") c = { m: pick([0.1, 0.14, 0.2, 0.3], p.m), v0: pick([20, 28, 35, 42], p.v0), dCm: pick([12, 20, 25, 35], p.dCm) };
-    else if (state.code === "EN-W-03") c = { fPeak: pick([200, 300, 400, 500], p.fPeak), fNeg: pick([-100, -200, -300], p.fNeg) };
-    else if (state.code === "EN-C-01") c = { h1: pick([25, 30, 40, 50], p.h1), h2: pick([5, 10, 12, 16], p.h2), h3: pick([18, 22, 25, 32], p.h3) };
-    else if (state.code === "EN-C-02") c = { r: pick([6, 8, 10, 14], p.r), h: pick([16, 22, 25, 32, 40], p.h) };
-    else if (state.code === "EN-C-03") c = { h: pick([80, 150, 265, 320], p.h), v0: pick([40, 90, 140, 185], p.v0), angle: pick([-30, 0, 30, 45, 60], p.angle) };
-    else if (state.code === "EN-S-01") c = { k: pick([500, 750, 900, 1400], p.k), x: pick([0.1, 0.15, 0.2, 0.25], p.x), m: pick([0.2, 0.3, 0.5, 0.8], p.m) };
-    else if (state.code === "EN-S-02") c = { m: pick([55, 65, 75, 90], p.m), h: pick([2, 3, 4.5, 6], p.h), v0: pick([2, 4, 5, 7], p.v0), k: pick([30000, 45000, 52000, 70000], p.k) };
-    else if (state.code === "EN-F-01") c = { angle: pick([12, 16, 20, 26, 30], p.angle), L: pick([60, 80, 100, 130], p.L), muK: pick([0.05, 0.09, 0.12, 0.16], p.muK) };
-    else if (state.code === "EN-F-02") c = { m: pick([300, 600, 1000, 1200], p.m), d: pick([100, 200, 300, 350], p.d), angle: pick([10, 15, 17.5, 22], p.angle), muK: pick([0.1, 0.2, 0.25, 0.35], p.muK) };
-    else if (state.code === "EN-P-01") c = { m: pick([150, 220, 285, 360], p.m), h: pick([10, 14, 16, 22], p.h), watts: pick([1000, 1500, 1750, 2500], p.watts) };
-    else if (state.code === "EN-C-04") c = { m: pick([2, 4, 6, 10], p.m), h: pick([5, 8, 10, 15, 20], p.h), includeEarth: p.includeEarth >= 0.5 ? 0 : 1 };
-    else if (state.code === "EN-S-03") c = { m: pick([1, 2, 3, 5], p.m), h: pick([2, 3, 4.5, 6], p.h), k: pick([250, 400, 600, 800], p.k), muK: pick([0, 0.1, 0.15, 0.25], p.muK), dRough: 2.0 };
-    else c = { kgPerMin: pick([6, 8, 12, 20, 30], p.kgPerMin), h: pick([2.5, 3.5, 5, 8, 12], p.h) };
+    if (state.code === "EN-W-01") {
+      c = { d: pickD([40, 50, 100], [40, 60, 88, 110, 140], [54, 78, 116, 152], p.d), muK: pickD([0.2, 0.5], [0.3, 0.42, 0.55, 0.7], [0.28, 0.46, 0.62, 0.78], p.muK) };
+    } else if (state.code === "EN-W-02") {
+      c = { m: pickD([0.1, 0.2], [0.1, 0.14, 0.2, 0.3], [0.12, 0.16, 0.24, 0.35], p.m), v0: pickD([20, 30, 40], [20, 28, 35, 42], [23, 31, 38, 46], p.v0), dCm: pickD([10, 20, 25], [12, 20, 25, 35], [14, 18, 28, 38], p.dCm) };
+    } else if (state.code === "EN-W-03") {
+      c = { fPeak: pickD([200, 400], [200, 300, 400, 500], [240, 360, 480, 560], p.fPeak), fNeg: pickD([0, -100], [-100, -200, -300], [-140, -240, -340], p.fNeg) };
+    } else if (state.code === "EN-C-01") {
+      c = { h1: pickD([30, 40, 50], [25, 30, 40, 50], [34, 42, 52, 58], p.h1), h2: pickD([0, 10], [5, 10, 12, 16], [6, 11, 15, 19], p.h2), h3: pickD([15, 20], [18, 22, 25, 32], [21, 27, 34, 41], p.h3) };
+    } else if (state.code === "EN-C-02") {
+      c = { r: pickD([4, 10], [6, 8, 10, 14], [7, 11, 13, 17], p.r), h: pickD([15, 25, 30], [16, 22, 25, 32, 40], [17, 26, 33, 43], p.h) };
+    } else if (state.code === "EN-C-03") {
+      c = { h: pickD([45, 80, 100], [80, 150, 265, 320], [115, 195, 275, 340], p.h), v0: pickD([20, 40, 60], [40, 90, 140, 185], [55, 115, 165, 210], p.v0), angle: pickD([0, 30, 45], [-30, 0, 30, 45, 60], [-45, -15, 25, 55, 70], p.angle) };
+    } else if (state.code === "EN-S-01") {
+      c = { k: pickD([400, 800, 1000], [500, 750, 900, 1400], [640, 960, 1250, 1650], p.k), x: pickD([0.1, 0.2], [0.1, 0.15, 0.2, 0.25], [0.12, 0.18, 0.24, 0.28], p.x), m: pickD([0.2, 0.5], [0.2, 0.3, 0.5, 0.8], [0.25, 0.38, 0.62, 0.85], p.m) };
+    } else if (state.code === "EN-S-02") {
+      c = { m: pickD([50, 60, 80], [55, 65, 75, 90], [58, 72, 84, 96], p.m), h: pickD([2, 4], [2, 3, 4.5, 6], [2.5, 3.8, 5.2, 6.8], p.h), v0: pickD([0, 2, 4], [2, 4, 5, 7], [3.5, 5.5, 6.8, 8.5], p.v0), k: pickD([40000, 50000], [30000, 45000, 52000, 70000], [34000, 48000, 62000, 78000], p.k) };
+    } else if (state.code === "EN-F-01") {
+      c = { angle: pickD([15, 30], [12, 16, 20, 26, 30], [14, 19, 24, 32], p.angle), L: pickD([50, 100], [60, 80, 100, 130], [65, 95, 125, 145], p.L), muK: pickD([0, 0.05], [0.05, 0.09, 0.12, 0.16], [0.08, 0.13, 0.18, 0.22], p.muK) };
+    } else if (state.code === "EN-F-02") {
+      c = { m: pickD([400, 500, 1000], [300, 600, 1000, 1200], [450, 750, 1150, 1400], p.m), d: pickD([100, 200], [100, 200, 300, 350], [140, 240, 320, 380], p.d), angle: pickD([15, 30], [10, 15, 17.5, 22], [12.5, 18.5, 23.5, 28], p.angle), muK: pickD([0.1, 0.2], [0.1, 0.2, 0.25, 0.35], [0.16, 0.24, 0.32, 0.4], p.muK) };
+    } else if (state.code === "EN-P-01") {
+      c = { m: pickD([100, 200, 300], [150, 220, 285, 360], [175, 265, 340, 420], p.m), h: pickD([10, 20], [10, 14, 16, 22], [12, 17, 23, 28], p.h), watts: pickD([1000, 2000], [1000, 1500, 1750, 2500], [1250, 1850, 2400, 3100], p.watts) };
+    } else if (state.code === "EN-C-04") {
+      c = { m: pickD([2, 5, 10], [2, 4, 6, 10], [3.5, 6.5, 9.2, 12.5], p.m), h: pickD([5, 10, 20], [5, 8, 10, 15, 20], [6.5, 11.5, 16.5, 22.5], p.h), includeEarth: p.includeEarth >= 0.5 ? 0 : 1 };
+    } else if (state.code === "EN-S-03") {
+      c = { m: pickD([1, 2, 4], [1, 2, 3, 5], [1.5, 2.8, 4.2, 6.0], p.m), h: pickD([2, 4, 5], [2, 3, 4.5, 6], [2.6, 3.8, 5.4, 7.2], p.h), k: pickD([200, 400, 800], [250, 400, 600, 800], [320, 520, 740, 960], p.k), muK: pickD([0], [0.1, 0.15, 0.2], [0.18, 0.24, 0.3], p.muK), dRough: 2.0 };
+    } else {
+      c = { kgPerMin: pickD([6, 12, 24], [6, 8, 12, 20, 30], [9, 15, 22, 34], p.kgPerMin), h: pickD([5, 10], [2.5, 3.5, 5, 8, 12], [3.2, 6.4, 9.5, 13.5], p.h) };
+    }
 
     def = buildProblem(state.code, c);
     state.totalTime = def.totalTime;
@@ -1439,9 +1456,17 @@
     updateTextAndQuiz();
     updateReadouts();
     draw();
-  });
+  }
 
-  els.secTabs.forEach((t) => t.addEventListener("click", () => loadSection(t.dataset.enSection)));
+  els.newBtn.addEventListener("click", randomizeForDifficulty);
+  window.addEventListener("stem:difficulty-change", randomizeForDifficulty);
+
+  els.secTabs.forEach((t) =>
+    t.addEventListener("click", () => {
+      loadSection(t.dataset.enSection);
+      if (window.STEM_DIFFICULTY && window.STEM_DIFFICULTY !== "medium") randomizeForDifficulty();
+    })
+  );
 
   window.loadEnergyProblem = loadProblem;
   window.addEventListener("resize", () => { setupDPI(); draw(); });

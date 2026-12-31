@@ -2265,32 +2265,62 @@
     draw();
   });
 
-  els.newBtn.addEventListener("click", () => {
+  function randomizeForDifficulty() {
     const p = def.params;
+    const pickD = (easyArr, medArr, hardArr, avoid) =>
+      window.stemPick ? window.stemPick(easyArr, medArr, hardArr, avoid) : pick(medArr, avoid);
     let c = null;
-    if (state.code === "DYN-V-01") c = { m: pick([5, 8, 10, 12, 15, 20], p.m), tension: pick([40, 63, 98, 120, 150, 220], p.tension) };
-    else if (state.code === "DYN-V-02") c = { m1: pick([4000, 5500, 6500, 8000], p.m1), m2: pick([800, 1200, 1500, 2000], p.m2), a: pick([0.4, 0.6, 1.2, 1.8, 2.5], p.a) };
-    else if (state.code === "DYN-V-03") c = { w1: pick([50, 70, 80, 100], p.w1), w2: pick([20, 30, 50, 60, 90], p.w2) };
-    else if (state.code === "DYN-F-01") c = { m: pick([10, 15, 20, 27, 35], p.m), f1: pick([8, 10, 14, 18, 24], p.f1), ang1: pick([0, 25, 45, 330], p.ang1), f2: pick([10, 16, 20, 26], p.f2), ang2: pick([90, 120, 145, 210], p.ang2) };
-    else if (state.code === "DYN-F-02") c = { fRight: pick([15, 25, 35, 45], p.fRight), fLeft: pick([10, 25, 30, 40], p.fLeft), m: pick([4, 5, 8, 10], p.m) };
-    else if (state.code === "DYN-FR-01") c = { m: pick([4, 5, 8, 10, 15], p.m), fApp: pick([25, 40, 65, 90, 130], p.fApp), muS: pick([0.4, 0.55, 0.7, 0.82], p.muS), muK: pick([0.25, 0.35, 0.5, 0.65], p.muK) };
-    else if (state.code === "DYN-FR-02") c = { muS: pick([0.35, 0.5, 0.65, 0.75, 0.85], p.muS), aBrake: pick([3.0, 5.0, 6.5, 8.0, 9.5], p.aBrake) };
-    else if (state.code === "DYN-FR-03") c = { m1: pick([40, 60, 75, 90], p.m1), m2: pick([50, 80, 110, 130], p.m2), fApp: pick([450, 600, 730, 950], p.fApp), muK: pick([0.1, 0.15, 0.2, 0.25], p.muK) };
-    else if (state.code === "DYN-R-01") c = { m: pick([2, 5, 8, 12, 20], p.m), angle: pick([8, 15, 20, 30, 37, 45], p.angle) };
-    else if (state.code === "DYN-R-02") c = { m: pick([15, 25, 30, 35, 45], p.m), angle: pick([5, 10, 15, 20, 25], p.angle), muK: pick([0.1, 0.2, 0.3, 0.4], p.muK) };
-    else if (state.code === "DYN-R-03") c = { muS: pick([0.25, 0.35, 0.45, 0.6, 0.75], p.muS), angle: pick([12, 18, 25, 32, 40], p.angle) };
-    else if (state.code === "DYN-P-01") c = { m1: pick([15, 20, 28, 35], p.m1), m2: pick([6, 10, 13, 18, 22], p.m2), muS: pick([0.3, 0.4, 0.45, 0.55], p.muS), muK: pick([0.2, 0.25, 0.32, 0.4], p.muK) };
-    else if (state.code === "DYN-P-02") c = { m1: pick([2, 3, 4, 6, 8], p.m1), m2: pick([4, 6, 9, 10, 12], p.m2) };
-    else if (state.code === "DYN-C-01") c = { m: pick([0.2, 0.3, 0.5, 0.8, 1.2], p.m), r: pick([0.6, 0.85, 1.0, 1.4, 1.8], p.r), v: pick([3.5, 4.15, 5.2, 6.5, 8.0], p.v) };
-    else if (state.code === "DYN-C-02") c = { r: pick([40, 60, 70, 85, 110, 140], p.r), muS: pick([0.4, 0.6, 0.8, 0.95], p.muS), v: pick([15, 20, 25, 30, 35], p.v) };
-    else if (state.code === "DYN-C-03") c = { m: pick([55, 70, 85, 100], p.m), r: pick([50, 75, 100, 140], p.r), v: pick([15, 20, 26, 32, 38], p.v) };
-    else if (state.code === "DYN-C-04") c = { r: pick([3.5, 5.0, 8.0, 12.0, 16.0], p.r), freq: pick([0.3, 0.4, 0.5, 0.7, 0.9], p.freq) };
-    else if (state.code === "DYN-G-01") c = { altKm: pick([400, 1200, 3600, 6400, 12000, 18000], p.altKm) };
-    else if (state.code === "DYN-G-02") c = { mRatio: pick([0.5, 1.0, 2.0, 3.0, 4.0], p.mRatio), rRatio: pick([0.5, 1.2, 2.0, 2.5, 3.0], p.rRatio), ballM: pick([1.5, 2.1, 4.0, 6.5], p.ballM) };
-    else if (state.code === "DYN-V-04") c = { m: pick([1.5, 2.5, 4.0, 6.0], p.m), a: pick([-3, 0, 2.2, 4.0], p.a) };
-    else if (state.code === "DYN-P-03") c = { m1: pick([3, 4, 6, 8], p.m1), m2: pick([2, 3, 5, 7], p.m2), k: pick([80, 120, 160, 220], p.k), muS: pick([0.1, 0.2, 0.25, 0.35], p.muS) };
-    else if (state.code === "DYN-C-05") c = { m: pick([1, 2, 3, 5], p.m), r: pick([3, 4, 6, 8], p.r), vBot: pick([14, 16, 20, 24], p.vBot) };
-    else c = { mRatio: pick([4, 9, 16, 36, 81.4, 100], p.mRatio) };
+    if (state.code === "DYN-V-01") {
+      c = { m: pickD([5, 10, 20], [5, 8, 10, 12, 15, 20], [6.5, 11.4, 17.8, 24.5], p.m), tension: pickD([50, 100, 150, 200], [40, 63, 98, 120, 150, 220], [58, 87, 134, 192, 246], p.tension) };
+    } else if (state.code === "DYN-V-02") {
+      c = { m1: pickD([4000, 5000, 6000], [4000, 5500, 6500, 8000], [4650, 6250, 7450, 8800], p.m1), m2: pickD([1000, 2000], [800, 1200, 1500, 2000], [950, 1350, 1750, 2350], p.m2), a: pickD([0.5, 1.0, 2.0], [0.4, 0.6, 1.2, 1.8, 2.5], [0.65, 1.35, 2.15, 2.85], p.a) };
+    } else if (state.code === "DYN-V-03") {
+      c = { w1: pickD([50, 100], [50, 70, 80, 100], [64, 78, 92, 115], p.w1), w2: pickD([20, 40, 60], [20, 30, 50, 60, 90], [26, 44, 68, 84], p.w2) };
+    } else if (state.code === "DYN-F-01") {
+      c = { m: pickD([5, 10, 20], [10, 15, 20, 27, 35], [12.5, 18.4, 26.8, 34.2], p.m), f1: pickD([10, 20], [8, 10, 14, 18, 24], [11.5, 16.4, 22.8, 28.5], p.f1), ang1: pickD([0, 90], [0, 30, 45, 330], [18, 37, 54, 318], p.ang1), f2: pickD([10, 20], [10, 16, 20, 26], [13.5, 19.2, 24.6, 31.4], p.f2), ang2: pickD([90, 180], [90, 120, 145, 210], [112, 138, 164, 228], p.ang2) };
+    } else if (state.code === "DYN-F-02") {
+      c = { fRight: pickD([20, 30, 40], [15, 25, 35, 45], [18.5, 27.4, 38.6, 47.2], p.fRight), fLeft: pickD([10, 20, 30], [10, 25, 30, 40], [14.2, 23.8, 34.5, 42.6], p.fLeft), m: pickD([2, 5, 10], [4, 5, 8, 10], [3.5, 6.4, 8.8, 12.5], p.m) };
+    } else if (state.code === "DYN-FR-01") {
+      const muS = pickD([0.4, 0.5], [0.4, 0.55, 0.7, 0.82], [0.46, 0.62, 0.78, 0.88], p.muS);
+      const rawMuK = pickD([0.2, 0.3], [0.25, 0.35, 0.5, 0.65], [0.32, 0.44, 0.58, 0.72], p.muK);
+      c = { m: pickD([5, 10], [4, 5, 8, 10, 15], [6.5, 9.4, 13.8, 18.5], p.m), fApp: pickD([30, 60, 100], [25, 40, 65, 90, 130], [38, 62, 94, 142, 178], p.fApp), muS, muK: Math.min(rawMuK, Number((muS - 0.08).toFixed(2))) };
+    } else if (state.code === "DYN-FR-02") {
+      c = { muS: pickD([0.4, 0.5, 0.8], [0.35, 0.5, 0.65, 0.75, 0.85], [0.38, 0.54, 0.68, 0.82], p.muS), aBrake: pickD([3.0, 5.0, 8.0], [3.0, 5.0, 6.5, 8.0, 9.5], [3.6, 5.4, 6.8, 7.8, 9.2], p.aBrake) };
+    } else if (state.code === "DYN-FR-03") {
+      c = { m1: pickD([40, 50, 60], [40, 60, 75, 90], [45, 68, 84, 105], p.m1), m2: pickD([40, 50, 100], [50, 80, 110, 130], [65, 92, 118, 145], p.m2), fApp: pickD([400, 600, 800], [450, 600, 730, 950], [520, 685, 845, 1080], p.fApp), muK: pickD([0, 0.1], [0.1, 0.15, 0.2, 0.25], [0.14, 0.22, 0.28, 0.34], p.muK) };
+    } else if (state.code === "DYN-R-01") {
+      c = { m: pickD([2, 5, 10], [2, 5, 8, 12, 20], [4.5, 7.8, 13.4, 18.6], p.m), angle: pickD([30, 45], [15, 20, 30, 37, 45], [14, 22, 28, 34, 42, 48], p.angle) };
+    } else if (state.code === "DYN-R-02") {
+      c = { m: pickD([10, 20, 30], [15, 25, 30, 35, 45], [18, 27, 36, 48], p.m), angle: pickD([15, 30], [10, 15, 20, 25], [12, 18, 24, 32], p.angle), muK: pickD([0.1, 0.2], [0.1, 0.2, 0.3, 0.4], [0.16, 0.24, 0.34, 0.44], p.muK) };
+    } else if (state.code === "DYN-R-03") {
+      c = { muS: pickD([0.3, 0.5, 0.6], [0.25, 0.35, 0.45, 0.6, 0.75], [0.28, 0.42, 0.58, 0.72, 0.84], p.muS), angle: pickD([15, 30, 45], [12, 18, 25, 32, 40], [16, 22, 29, 36, 42], p.angle) };
+    } else if (state.code === "DYN-P-01") {
+      const muS = pickD([0.3, 0.4], [0.3, 0.4, 0.45, 0.55], [0.36, 0.48, 0.58, 0.66], p.muS);
+      const rawMuK = pickD([0.1, 0.2], [0.2, 0.25, 0.32, 0.4], [0.24, 0.34, 0.42, 0.5], p.muK);
+      c = { m1: pickD([10, 20, 30], [15, 20, 28, 35], [16, 24, 32, 38], p.m1), m2: pickD([5, 10, 15], [6, 10, 13, 18, 22], [7, 12, 16, 21, 26], p.m2), muS, muK: Math.min(rawMuK, Number((muS - 0.08).toFixed(2))) };
+    } else if (state.code === "DYN-P-02") {
+      c = { m1: pickD([2, 4, 5], [2, 3, 4, 6, 8], [2.5, 3.8, 5.4, 7.2], p.m1), m2: pickD([6, 8, 10], [4, 6, 9, 10, 12], [4.5, 6.8, 9.4, 11.6], p.m2) };
+    } else if (state.code === "DYN-C-01") {
+      c = { m: pickD([0.5, 1.0], [0.2, 0.3, 0.5, 0.8, 1.2], [0.25, 0.45, 0.75, 1.35], p.m), r: pickD([1.0, 2.0], [0.6, 0.85, 1.0, 1.4, 1.8], [0.65, 0.95, 1.35, 1.75], p.r), v: pickD([4.0, 6.0, 8.0], [3.5, 4.15, 5.2, 6.5, 8.0], [3.8, 5.4, 7.2, 9.4], p.v) };
+    } else if (state.code === "DYN-C-02") {
+      c = { r: pickD([50, 100], [40, 60, 70, 85, 110, 140], [45, 68, 92, 125, 155], p.r), muS: pickD([0.5, 0.8], [0.4, 0.6, 0.8, 0.95], [0.35, 0.52, 0.68, 0.84], p.muS), v: pickD([15, 20, 25], [15, 20, 25, 30, 35], [18, 24, 29, 34, 39], p.v) };
+    } else if (state.code === "DYN-C-03") {
+      c = { m: pickD([50, 60, 80, 100], [55, 70, 85, 100], [58, 72, 88, 96], p.m), r: pickD([50, 100], [50, 75, 100, 140], [48, 68, 94, 132], p.r), v: pickD([15, 20, 25], [15, 20, 26, 32, 38], [19, 24, 31, 36, 42], p.v) };
+    } else if (state.code === "DYN-C-04") {
+      c = { r: pickD([5.0, 10.0], [3.5, 5.0, 8.0, 12.0, 16.0], [4.2, 6.8, 11.5, 15.4], p.r), freq: pickD([0.4, 0.5], [0.3, 0.4, 0.5, 0.7, 0.9], [0.34, 0.48, 0.64, 0.82], p.freq) };
+    } else if (state.code === "DYN-G-01") {
+      c = { altKm: pickD([6400, 12800], [400, 1200, 3600, 6400, 12000, 18000], [550, 1850, 4200, 9600, 16500], p.altKm) };
+    } else if (state.code === "DYN-G-02") {
+      c = { mRatio: pickD([1.0, 2.0, 4.0], [0.5, 1.0, 2.0, 3.0, 4.0], [0.6, 1.5, 2.4, 3.5], p.mRatio), rRatio: pickD([1.0, 2.0], [0.5, 1.2, 2.0, 2.5, 3.0], [0.7, 1.4, 1.8, 2.6], p.rRatio), ballM: pickD([2.0, 4.0, 5.0], [1.5, 2.1, 4.0, 6.5], [1.8, 2.7, 4.6, 7.2], p.ballM) };
+    } else if (state.code === "DYN-V-04") {
+      c = { m: pickD([2.0, 4.0, 5.0], [1.5, 2.5, 4.0, 6.0], [1.8, 3.2, 4.8, 6.5], p.m), a: pickD([0, 2.0, -2.0], [-3, 0, 2.2, 4.0], [-3.8, -1.6, 2.6, 4.4], p.a) };
+    } else if (state.code === "DYN-P-03") {
+      c = { m1: pickD([4, 6], [3, 4, 6, 8], [3.5, 5.2, 7.4, 9.0], p.m1), m2: pickD([2, 4], [2, 3, 5, 7], [2.4, 3.8, 5.6, 7.5], p.m2), k: pickD([100, 200], [80, 120, 160, 220], [95, 145, 185, 240], p.k), muS: pickD([0, 0.1], [0.1, 0.2, 0.25, 0.35], [0.18, 0.26, 0.34, 0.42], p.muS) };
+    } else if (state.code === "DYN-C-05") {
+      c = { m: pickD([1, 2, 4], [1, 2, 3, 5], [1.5, 2.4, 3.8, 5.5], p.m), r: pickD([4, 5, 8], [3, 4, 6, 8], [3.2, 4.8, 6.5, 8.5], p.r), vBot: pickD([16, 20], [14, 16, 20, 24], [13.5, 17.2, 21.8, 25.5], p.vBot) };
+    } else {
+      c = { mRatio: pickD([4, 9, 16], [4, 9, 16, 36, 81.4, 100], [12, 25, 49, 81.4, 120], p.mRatio) };
+    }
 
     def = buildProblem(state.code, c);
     state.totalTime = def.totalTime;
@@ -2300,9 +2330,17 @@
     updateTextAndQuiz();
     updateReadouts();
     draw();
-  });
+  }
 
-  els.secTabs.forEach((t) => t.addEventListener("click", () => loadSection(t.dataset.dynSection)));
+  els.newBtn.addEventListener("click", randomizeForDifficulty);
+  window.addEventListener("stem:difficulty-change", randomizeForDifficulty);
+
+  els.secTabs.forEach((t) =>
+    t.addEventListener("click", () => {
+      loadSection(t.dataset.dynSection);
+      if (window.STEM_DIFFICULTY && window.STEM_DIFFICULTY !== "medium") randomizeForDifficulty();
+    })
+  );
 
   window.loadDynamicsProblem = loadProblem;
   window.addEventListener("resize", () => {

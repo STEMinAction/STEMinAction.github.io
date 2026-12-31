@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=12" />
+  <link rel="stylesheet" href="styles.css?v=13" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -156,6 +156,12 @@
             <button type="button" class="btn btn-ghost btn-sm" data-select-course="home">← All Courses</button>
             <span class="course-banner-title"><strong>AP Physics 1</strong></span>
           </div>
+          <div class="difficulty-bar" role="group" aria-label="Question difficulty">
+            <span class="diff-label">Difficulty:</span>
+            <button type="button" class="diff-btn diff-easy" data-set-difficulty="easy" aria-pressed="false">Easy</button>
+            <button type="button" class="diff-btn diff-medium active" data-set-difficulty="medium" aria-pressed="true">Medium</button>
+            <button type="button" class="diff-btn diff-hard" data-set-difficulty="hard" aria-pressed="false">Hard</button>
+          </div>
           <button type="button" class="link-btn" data-select-course="calculus">Switch to AP Calculus →</button>
         </div>
       </div>
@@ -230,6 +236,7 @@
               <span class="badge badge-blue">AP Physics 1</span>
               <span class="badge badge-slate">Kinematics</span>
               <span class="badge badge-mono" id="problemCodeBadge">P1-KIN-01</span>
+              <span class="badge diff-indicator diff-medium">Medium</span>
             </div>
             <h2 id="problemTitle">Soccer Free Kick Across the Pitch</h2>
           </div>
@@ -439,6 +446,7 @@
               <span class="badge badge-blue">AP Physics 1</span>
               <span class="badge badge-slate">1D Motion · Ch 2</span>
               <span class="badge badge-mono" id="k1CodeBadge">1D-01</span>
+              <span class="badge diff-indicator diff-medium">Medium</span>
             </div>
             <h2 id="k1Title">Constant Acceleration — Highway Sprint</h2>
           </div>
@@ -828,6 +836,7 @@
                   <span class="badge badge-blue">AP Physics 1</span>
                   <span class="badge badge-slate" id="dynSecBadge">Vertical &amp; Tension</span>
                   <span class="badge badge-mono" id="dynCodeBadge">DYN-V-01</span>
+                  <span class="badge diff-indicator diff-medium">Medium</span>
                 </div>
                 <h2 id="dynTitle">Vertical Tension — Lowering / Lifting a Bucket</h2>
               </div>
@@ -1093,6 +1102,7 @@
                   <span class="badge badge-blue">AP Physics 1</span>
                   <span class="badge badge-slate" id="enSecBadge">Work-Energy Theorem</span>
                   <span class="badge badge-mono" id="enCodeBadge">EN-W-01</span>
+                  <span class="badge diff-indicator diff-medium">Medium</span>
                 </div>
                 <h2 id="enTitle">Skid-to-Stop Braking — Find Initial Speed</h2>
               </div>
@@ -1346,13 +1356,14 @@
     </div>
   </footer>
 
-  <script src="app.js?v=14"></script>
-  <script src="labs/kinematics1d.js?v=4"></script>
+  <script src="labs/difficulty.js?v=1"></script>
+  <script src="app.js?v=15"></script>
+  <script src="labs/kinematics1d.js?v=5"></script>
   <script src="labs/graphs.js?v=1"></script>
   <script src="labs/vectors.js?v=1"></script>
   <script src="labs/units.js?v=1"></script>
-  <script src="labs/dynamics.js?v=3"></script>
-  <script src="labs/energy.js?v=2"></script>
+  <script src="labs/dynamics.js?v=4"></script>
+  <script src="labs/energy.js?v=3"></script>
   <script src="labs/calculus.js?v=1"></script>
   <script src="labs/router.js?v=5"></script>
 </body>

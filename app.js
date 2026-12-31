@@ -1898,10 +1898,12 @@
   function generateRandomProblem(code) {
     const g = 10;
     const prev = PROBLEMS[code].params;
+    const pickD = (easyArr, medArr, hardArr, avoid) =>
+      window.stemPick ? window.stemPick(easyArr, medArr, hardArr, avoid) : pickRandom(medArr, avoid);
 
     if (code === "P1-KIN-01") {
-      const v0 = pickRandom([12, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30], prev.v0);
-      const angle = pickRandom([20, 25, 30, 35, 37, 40, 45, 50, 53, 60], prev.angle);
+      const v0 = pickD([10, 15, 20, 25], [14, 16, 18, 20, 22, 24, 25, 28], [13.5, 17.8, 21.4, 26.5, 31.2, 34.5], prev.v0);
+      const angle = pickD([30, 45, 60], [25, 30, 37, 45, 53, 60], [22.5, 28.4, 38.2, 51.6, 63.5, 68.2], prev.angle);
       const m = computeMetrics({ v0, angle, y0: 0, g });
       const correctVx = m.v0x.toFixed(1);
       return {
@@ -1953,8 +1955,8 @@
     }
 
     if (code === "P1-KIN-02") {
-      const v0 = pickRandom([12, 14, 15, 16, 18, 20, 22, 24, 25, 28, 30], prev.v0);
-      const angle = pickRandom([30, 35, 40, 45, 50, 55, 60], prev.angle);
+      const v0 = pickD([10, 15, 20, 25], [14, 16, 18, 20, 22, 24, 25, 28], [13.6, 17.4, 21.8, 26.2, 29.5, 33.4], prev.v0);
+      const angle = pickD([30, 45, 60], [30, 35, 40, 45, 50, 55, 60], [23.5, 32.8, 41.2, 52.6, 61.4, 67.5], prev.angle);
       const m = computeMetrics({ v0, angle, y0: 0, g });
       const targetR = m.range.toFixed(1);
       const sin2t = Math.sin(((2 * angle) * Math.PI) / 180);
@@ -2012,9 +2014,9 @@
     }
 
     if (code === "P1-KIN-03") {
-      const v0 = pickRandom([15, 18, 20, 22, 24, 25, 28, 30], prev.v0);
-      const lowAngle = pickRandom([20, 25, 30, 32, 35, 37, 40], Math.round(prev.angle));
-      const highAngle = 90 - lowAngle;
+      const v0 = pickD([15, 20, 25, 30], [18, 20, 22, 24, 25, 28, 30], [17.5, 21.6, 26.4, 29.2, 33.5], prev.v0);
+      const lowAngle = pickD([30, 35, 40], [20, 25, 30, 32, 35, 37, 40], [18.5, 23.4, 28.6, 33.8, 38.2], prev.angle);
+      const highAngle = Number((90 - lowAngle).toFixed(1));
       const mLow = computeMetrics({ v0, angle: lowAngle, y0: 0, g });
       const mHigh = computeMetrics({ v0, angle: highAngle, y0: 0, g });
       const targetR = mLow.range.toFixed(1);
@@ -2066,8 +2068,8 @@
     }
 
     if (code === "P1-KIN-05") {
-      const v0 = pickRandom([8, 10, 12, 15, 18, 20, 22, 25], prev.v0);
-      const y0 = pickRandom([5, 10, 15, 20, 25, 30, 35, 45], prev.y0);
+      const v0 = pickD([10, 15, 20, 25], [10, 12, 15, 18, 20, 22, 25], [11.5, 16.4, 21.8, 27.5, 32.4], prev.v0);
+      const y0 = pickD([5, 20, 45], [10, 15, 20, 25, 30, 35, 45], [12.5, 18.4, 27.2, 36.8, 48.5], prev.y0);
       const m = computeMetrics({ v0, angle: 0, y0, g });
       const tStr = m.totalTime.toFixed(2);
       const slow = Math.max(4, v0 - 5);
@@ -2112,9 +2114,9 @@
     }
 
     if (code === "P1-KIN-06") {
-      const v0 = pickRandom([14, 16, 18, 20, 22, 24, 26], prev.v0);
-      const angle = pickRandom([20, 25, 30, 35, 40, 45], prev.angle);
-      const y0 = pickRandom([4, 5, 8, 10, 12], prev.y0);
+      const v0 = pickD([15, 20, 25], [14, 16, 18, 20, 22, 24, 26], [15.8, 19.4, 23.6, 27.5, 31.2], prev.v0);
+      const angle = pickD([30, 45], [20, 25, 30, 35, 40, 45], [22.5, 27.8, 34.6, 41.5, 52.4], prev.angle);
+      const y0 = pickD([5, 10], [4, 5, 8, 10, 12], [6.5, 9.2, 13.8, 17.5], prev.y0);
       const m = computeMetrics({ v0, angle, y0, g });
       const rStr = m.range.toFixed(1);
       return {
@@ -2151,9 +2153,9 @@
     }
 
     // P1-KIN-04: Hillside kick
-    const v0 = pickRandom([12, 15, 16, 18, 20, 22, 24, 25, 28], prev.v0);
-    const angle = pickRandom([20, 25, 30, 35, 37, 40, 45, 50], prev.angle);
-    const y0 = pickRandom([5, 8, 10, 12, 15, 18, 20, 25], prev.y0);
+    const v0 = pickD([10, 15, 20], [15, 16, 18, 20, 22, 24, 25, 28], [14.5, 18.6, 23.4, 27.8, 31.5], prev.v0);
+    const angle = pickD([30, 45], [20, 25, 30, 35, 37, 40, 45, 50], [21.5, 28.4, 36.2, 47.8, 56.5], prev.angle);
+    const y0 = pickD([5, 10, 15, 20], [8, 10, 12, 15, 18, 20, 25], [7.5, 13.2, 19.6, 26.4, 32.5], prev.y0);
     const m = computeMetrics({ v0, angle, y0, g });
     const tStr = m.totalTime.toFixed(2);
     return {
@@ -2219,11 +2221,22 @@
     trackEvent(`new-numbers-${activeProblemCode.toLowerCase()}`, `Randomized ${activeProblemCode}`);
   });
 
+  window.addEventListener("stem:difficulty-change", () => {
+    PROBLEMS[activeProblemCode] = generateRandomProblem(activeProblemCode);
+    loadProblem(activeProblemCode, false);
+  });
+
   // Expose global loader for topic router & library cards
   window.loadProjectileProblem = (code, updateHash = false) => loadProblem(code, updateHash);
 
   problemTabs.forEach((tab) => {
-    tab.addEventListener("click", () => loadProblem(tab.dataset.problem, true));
+    tab.addEventListener("click", () => {
+      const code = tab.dataset.problem;
+      if (window.STEM_DIFFICULTY && window.STEM_DIFFICULTY !== "medium") {
+        PROBLEMS[code] = generateRandomProblem(code);
+      }
+      loadProblem(code, true);
+    });
   });
 
   // Clicking a Live card in the Problem Library loads that problem and scrolls smoothly

@@ -838,15 +838,40 @@
     draw();
   });
 
-  els.newBtn.addEventListener("click", () => {
+  function randomizeForDifficulty() {
+    const pickD = (easyArr, medArr, hardArr, avoid) =>
+      window.stemPick ? window.stemPick(easyArr, medArr, hardArr, avoid) : pick(medArr, avoid);
     let custom;
-    if (state.code === "1D-01") custom = { v0: pick([0, 4, 8, 10, 12, 15, 20], def.params.v0), a: pick([1.5, 2, 2.5, 3, 4, 5], def.params.a), tMax: pick([4, 5, 6, 8, 10], def.params.tMax) };
-    else if (state.code === "1D-02") custom = { v0: pick([15, 20, 24, 25, 30, 35, 40], def.params.v0), aMag: pick([2, 2.5, 4, 5, 6, 8], def.params.aMag) };
-    else if (state.code === "1D-03") custom = { vSpeeder: pick([20, 24, 25, 30, 32, 36, 40], def.params.vSpeeder), aPolice: pick([2, 2.5, 3, 4, 5], def.params.aPolice) };
-    else if (state.code === "1D-04") custom = { delay: pick([1.0, 1.5, 2.0, 2.5], def.params.delay), v2: pick([28, 30, 35, 40, 45], def.params.v2) };
-    else custom = { angle: pick([8, 12, 15, 20, 25, 30], def.params.angle), dMax: pick([1.5, 2.0, 2.5, 3.0], def.params.dMax) };
+    if (state.code === "1D-01") {
+      custom = {
+        v0: pickD([0, 5, 10], [4, 8, 10, 12, 15, 20], [7.5, 11.4, 16.8, 22.5, 27.2], def.params.v0),
+        a: pickD([2, 4, 5], [1.5, 2, 2.5, 3, 4, 5], [1.7, 2.8, 3.6, 5.4, 6.8], def.params.a),
+        tMax: pickD([4, 5, 6], [4, 5, 6, 8, 10], [4.5, 6.5, 7.5, 9.5, 11.5], def.params.tMax),
+      };
+    } else if (state.code === "1D-02") {
+      custom = {
+        v0: pickD([10, 20, 30], [15, 20, 24, 25, 30, 35, 40], [18.5, 23.4, 29.6, 36.5, 44.2], def.params.v0),
+        aMag: pickD([2, 5, 10], [2, 2.5, 4, 5, 6, 8], [2.4, 3.6, 4.8, 6.5, 8.4], def.params.aMag),
+      };
+    } else if (state.code === "1D-03") {
+      custom = {
+        vSpeeder: pickD([10, 20, 30], [20, 24, 25, 30, 32, 36, 40], [22.5, 27.8, 33.4, 38.6, 44.5], def.params.vSpeeder),
+        aPolice: pickD([2, 4, 5], [2, 2.5, 3, 4, 5], [1.8, 2.6, 3.4, 4.6, 6.2], def.params.aPolice),
+      };
+    } else if (state.code === "1D-04") {
+      custom = {
+        delay: pickD([1.0, 2.0], [1.0, 1.5, 2.0, 2.5], [1.2, 1.8, 2.4, 2.8], def.params.delay),
+        v2: pickD([20, 30, 40], [28, 30, 35, 40, 45], [26.5, 33.2, 38.4, 46.8], def.params.v2),
+      };
+    } else {
+      custom = {
+        angle: pickD([10, 15, 30], [8, 12, 15, 20, 25, 30], [11.5, 17.4, 23.6, 28.2, 34.5], def.params.angle),
+        dMax: pickD([1.0, 2.0, 3.0], [1.5, 2.0, 2.5, 3.0], [1.4, 1.8, 2.4, 2.8], def.params.dMax),
+      };
+    }
 
     def = buildProblemDefs(state.code, custom);
+    state.params = def.params;
     state.totalTime = def.totalTime;
     state.t = 0;
     state.playing = false;
@@ -854,9 +879,17 @@
     updateProblemText();
     updateReadouts();
     draw();
-  });
+  }
 
-  els.tabs.forEach((b) => b.addEventListener("click", () => loadCode(b.dataset.k1Problem)));
+  els.newBtn.addEventListener("click", randomizeForDifficulty);
+  window.addEventListener("stem:difficulty-change", randomizeForDifficulty);
+
+  els.tabs.forEach((b) =>
+    b.addEventListener("click", () => {
+      loadCode(b.dataset.k1Problem);
+      if (window.STEM_DIFFICULTY && window.STEM_DIFFICULTY !== "medium") randomizeForDifficulty();
+    })
+  );
 
   window.loadKin1dProblem = loadCode;
   window.addEventListener("resize", () => {
