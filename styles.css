@@ -1631,6 +1631,13 @@ input[type="range"] {
   letter-spacing: -0.01em;
 }
 
+.video-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
 .video-close-btn {
   width: 32px;
   height: 32px;
@@ -1672,6 +1679,50 @@ input[type="range"] {
   min-height: 2.9rem;
   text-align: center;
   font-weight: 500;
+}
+
+.video-transcript-drawer {
+  max-height: 210px;
+  overflow-y: auto;
+  background: #080e1a;
+  border-top: 1px solid #1e293b;
+  padding: 0.75rem 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.video-transcript-drawer[hidden] {
+  display: none;
+}
+
+.transcript-scene {
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid #1e293b;
+  border-left: 3px solid #334155;
+  border-radius: 8px;
+  padding: 0.55rem 0.8rem;
+}
+
+.transcript-scene.active {
+  border-left-color: #60a5fa;
+  background: rgba(30, 41, 59, 0.9);
+}
+
+.transcript-tag {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #93c5fd;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.25rem;
+}
+
+.transcript-scene p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.48;
+  color: #e2e8f0;
 }
 
 .video-timeline-wrap {
