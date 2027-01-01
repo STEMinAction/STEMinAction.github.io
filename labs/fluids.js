@@ -40,6 +40,7 @@
         { code: "FLU-P-01", name: "Depth Pressure (P₀ + ρgh)" },
         { code: "FLU-P-02", name: "Hydraulic Lift (Pascal)" },
         { code: "FLU-P-03", name: "U-Tube Manometer (2 Fluids)" },
+        { code: "FLU-P-04", name: "AP Style: Fluid Density Lab" },
       ],
     },
     buoyancy: {
@@ -55,7 +56,7 @@
       label: "Continuity & Bernoulli",
       problems: [
         { code: "FLU-F-01", name: "Pipe Constriction (Venturi)" },
-        { code: "FLU-F-02", name: "Torricelli Tank Leak" },
+        { code: "FLU-F-02", name: "AP Style: Torricelli Range" },
         { code: "FLU-F-03", name: "Elevated Pipe Bernoulli" },
         { code: "FLU-F-04", name: "Airplane Wing Bernoulli Lift" },
       ],
@@ -510,6 +511,63 @@
       };
     }
 
+    if (code === "FLU-P-04") {
+      const p = custom || { m: 2.0, areaCm2: 40, rhoFlu: 1200, depthCm: 15 };
+      const areaM2 = p.areaCm2 / 10000;
+      const depthM = p.depthCm / 100;
+      const wt = p.m * G;
+      const fbMax = p.rhoFlu * areaM2 * depthM * G;
+      const tFinal = Math.max(0, wt - fbMax);
+      const slopeAbs = p.rhoFlu * areaM2 * G; // N per meter submerged
+      return {
+        code,
+        title: "AP Style (Experimental Design) — Measuring Unknown Fluid Density via Scale",
+        params: p,
+        totalTime: 3.0,
+        sliders: [
+          { key: "m", label: "Cylinder Mass (m)", unit: "kg", min: 0.5, max: 5, step: 0.25 },
+          { key: "areaCm2", label: "Cross-Section Area (A)", unit: "cm²", min: 20, max: 80, step: 5 },
+          { key: "rhoFlu", label: "Unknown Fluid Density (ρ)", unit: "kg/m³", min: 700, max: 1600, step: 50 },
+          { key: "depthCm", label: "Submerged Depth (d)", unit: "cm", min: 5, max: 25, step: 1 },
+        ],
+        promptHTML: `<p><strong>AP Style (Lab Linearization):</strong> Students hang a metal cylinder (<strong>m = ${p.m} kg</strong>, cross-sectional area <strong>A = ${p.areaCm2} cm²</strong>) from a spring scale and lower it by depth <strong>d = ${p.depthCm} cm</strong> into an unknown liquid (<strong>ρ = ${p.rhoFlu} kg/m³</strong>), plotting scale reading <strong>F<sub>T</sub> vs. d</strong>.</p>
+          <p class="prompt-question"><strong>Find:</strong> the magnitude of the linear graph slope <strong>|ΔF<sub>T</sub> / Δd|</strong> and how students extract <strong>ρ<sub>fluid</sub></strong> from it!</p>`,
+        quiz: {
+          promptHTML: `Because <strong>F<sub>T</sub>(d) = mg − (ρ<sub>fluid</sub> A g) d</strong>, how do students calculate the unknown fluid density <strong>ρ<sub>fluid</sub></strong> from the slope magnitude <strong>|m<sub>slope</sub>|</strong> of the F<sub>T</sub> vs. d graph?`,
+          options: [
+            { label: "ρ_fluid = |slope| / (A · g)", correct: true },
+            { label: "ρ_fluid = |slope| · A · g", correct: false },
+            { label: "ρ_fluid = (y-intercept) / (A · g)", correct: false },
+            { label: "ρ_fluid = |slope| / m", correct: false },
+          ],
+          correctMsg: `100% AP lab mastery! Since F_T = mg − (ρAg)d, the slope magnitude is ρAg = ${slopeAbs.toFixed(1)} N/m, so ρ_fluid = |slope| / (A·g) = ${p.rhoFlu} kg/m³!`,
+          wrongMsg: "Write F_T = mg − F_B = mg − ρ_fluid·(A·d)·g! Comparing to y = b + mx gives |slope| = ρ_fluid·A·g → ρ_fluid = |slope|/(A·g).",
+        },
+        solHTML: `<p class="mono-block">
+          1. Force balance while lowering: F<sub>T</sub> + F<sub>B</sub> = mg → F<sub>T</sub> = mg − ρ<sub>fluid</sub>·A·g·d<br />
+          2. Slope magnitude: |slope| = ρ<sub>fluid</sub>·A·g = ${p.rhoFlu} × ${areaM2.toFixed(4)} × 9.8 = <strong>${slopeAbs.toFixed(1)} N/m</strong><br />
+          3. Extract density: ρ<sub>fluid</sub> = |slope| / (A·g) = <strong>${p.rhoFlu} kg/m³</strong><br />
+          4. Scale reading at d = ${p.depthCm} cm: F<sub>T</sub> = ${wt.toFixed(1)} − ${fbMax.toFixed(2)} = <strong>${tFinal.toFixed(2)} N</strong>
+        </p>`,
+        telemetry: (t) => {
+          const prog = Math.min(1, t / 3.0);
+          const curD = depthM * prog;
+          const curFb = p.rhoFlu * areaM2 * curD * G;
+          const curT = Math.max(0, wt - curFb);
+          return [
+            { label: "Depth d", val: `${(curD * 100).toFixed(1)} cm` },
+            { label: "Scale F_T", val: `${curT.toFixed(2)} N` },
+            { label: "|Slope| ρAg", val: `${slopeAbs.toFixed(1)} N/m` },
+          ];
+        },
+        preds: [
+          { label: "Graph |Slope|", val: `${slopeAbs.toFixed(1)} N/m` },
+          { label: "Final Scale F_T", val: `${tFinal.toFixed(2)} N` },
+        ],
+        eq: `F_T(d) = mg − (ρ_fluid·A·g)d  ⇒  ρ_fluid = |slope| / (A·g)`,
+      };
+    }
+
     if (code === "FLU-F-04") {
       const p = custom || { vTop: 70, vBot: 55, area: 18 };
       const rhoAir = 1.22;
@@ -798,6 +856,49 @@
       return;
     }
 
+    if (state.code === "FLU-P-04") {
+      const areaM2 = p.areaCm2 / 10000;
+      const depthM = p.depthCm / 100;
+      const wt = p.m * G;
+      const curD = depthM * prog;
+      const curFb = p.rhoFlu * areaM2 * curD * G;
+      const curT = Math.max(0, wt - curFb);
+      const slopeAbs = p.rhoFlu * areaM2 * G;
+
+      // Left side: Tank + lowering cylinder + spring scale
+      ctx.fillStyle = "#bae6fd"; ctx.fillRect(100, 195, 220, 165);
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 3.5; ctx.strokeRect(100, 155, 220, 205);
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(185, 28, 50, 42);
+      ctx.fillStyle = "#f8fafc"; ctx.font = "700 11px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+      ctx.fillText(`${curT.toFixed(1)}N`, 210, 53);
+      const cylTop = 128 + prog * 92;
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(210, 70); ctx.lineTo(210, cylTop); ctx.stroke();
+      ctx.fillStyle = "#ea580c"; ctx.fillRect(182, cylTop, 56, 72);
+      ctx.strokeStyle = "#9a3412"; ctx.lineWidth = 2; ctx.strokeRect(182, cylTop, 56, 72);
+      drawPill(`d = ${(curD * 100).toFixed(1)} cm`, 210, 342, "#0369a1");
+
+      // Right side: Live linear F_T vs. d plot
+      const gx = 430, gy = 70, gw = 390, gh = 260;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(gx, gy, gw, gh);
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy + gh); ctx.lineTo(gx + gw, gy + gh); ctx.stroke();
+      const maxF = Math.max(wt * 1.15, 10);
+      const toGX = (dVal) => gx + (dVal / Math.max(0.05, depthM)) * (gw - 24);
+      const toGY = (fVal) => gy + gh - (Math.max(0, fVal) / maxF) * (gh - 24);
+      // Full dashed reference line
+      ctx.strokeStyle = "rgba(37,99,235,0.28)"; ctx.setLineDash([6, 5]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(toGX(0), toGY(wt)); ctx.lineTo(toGX(depthM), toGY(Math.max(0, wt - p.rhoFlu * areaM2 * depthM * G))); ctx.stroke();
+      ctx.setLineDash([]);
+      // Traced live data line
+      ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(toGX(0), toGY(wt)); ctx.lineTo(toGX(curD), toGY(curT)); ctx.stroke();
+      ctx.fillStyle = "#ea580c"; ctx.beginPath(); ctx.arc(toGX(curD), toGY(curT), 6, 0, Math.PI * 2); ctx.fill();
+      drawPill(`F_T vs. d  |  |slope| = ρAg = ${slopeAbs.toFixed(1)} N/m`, gx + gw / 2, gy + 24, "#1d4ed8");
+      drawPill(`y-intercept = mg = ${wt.toFixed(1)} N`, gx + 115, gy + gh - 22, "#047857");
+      return;
+    }
+
     if (state.code === "FLU-F-04") {
       const dP = 0.5 * 1.22 * (p.vTop * p.vTop - p.vBot * p.vBot);
       const lift = dP * p.area;
@@ -871,6 +972,7 @@
     else if (state.code === "FLU-F-01") c = { r1: pickD([0.06, 0.08], [0.06, 0.08, 0.1], [0.07, 0.09, 0.11], p.r1), v1: pickD([1, 2], [1.5, 2, 2.5, 3], [1.8, 2.6, 3.4, 4.2], p.v1), r2: pickD([0.03, 0.04], [0.025, 0.03, 0.04], [0.022, 0.032, 0.042], p.r2), p1Kpa: pickD([150, 200], [140, 160, 180, 220], [135, 175, 215, 245], p.p1Kpa) };
     else if (state.code === "FLU-F-02") c = { h: pickD([5, 10], [3, 5, 8, 12], [4.5, 7.5, 11.5, 14.5], p.h), yHole: pickD([2, 5], [2, 3, 5, 8], [2.5, 4.5, 7.5, 10.5], p.yHole) };
     else if (state.code === "FLU-P-03") c = { rhoOil: pickD([750, 800], [700, 800, 850, 900], [675, 775, 825, 925], p.rhoOil), hOil: pickD([0.2, 0.4], [0.2, 0.25, 0.35, 0.45], [0.15, 0.3, 0.4, 0.5], p.hOil), rhoWater: pickD([1000], [1000, 1025, 1200], [1000, 1100, 1260, 1360], p.rhoWater) };
+    else if (state.code === "FLU-P-04") c = { m: pickD([2, 3], [1.5, 2, 2.5, 3.5], [1.25, 2.25, 3.25, 4.5], p.m), areaCm2: pickD([40, 50], [30, 40, 50, 60], [25, 35, 55, 75], p.areaCm2), rhoFlu: pickD([1000, 1200], [800, 1000, 1200, 1400], [750, 950, 1150, 1450], p.rhoFlu), depthCm: pickD([10, 20], [12, 15, 18, 22], [11, 16, 21, 24], p.depthCm) };
     else if (state.code === "FLU-B-04") c = { mAnchor: pickD([20, 40, 60], [30, 40, 50, 80], [35, 55, 75, 95], p.mAnchor), rhoAnchor: pickD([4000, 8000], [5000, 7800, 8000, 10000], [3500, 6500, 8500, 11500], p.rhoAnchor) };
     else if (state.code === "FLU-F-04") c = { vTop: pickD([60, 80], [65, 70, 80, 90], [72, 84, 96, 106], p.vTop), vBot: pickD([40, 60], [50, 55, 65, 70], [54, 62, 74, 82], p.vBot), area: pickD([10, 20], [12, 18, 24, 30], [14, 22, 28, 36], p.area) };
     else c = { p1Kpa: pickD([200, 250], [200, 220, 260, 300], [215, 255, 295, 340], p.p1Kpa), v1: pickD([2, 3], [1.5, 2, 3, 4], [1.8, 2.8, 3.8, 5.2], p.v1), v2: pickD([4, 6], [5, 6, 8, 10], [5.5, 7.5, 9.5, 11.5], p.v2), dy: pickD([2, 5], [3, 4, 6, 8], [3.5, 5.5, 7.5, 9.5], p.dy) };

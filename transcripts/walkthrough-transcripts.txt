@@ -2335,7 +2335,7 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
 
 
 ######################################################################
-# AP Physics 1 — Unit 8 Fluids (11 Problems)
+# AP Physics 1 — Unit 8 Fluids (12 Problems)
 ######################################################################
 
 --- [FLU-P-01] Hydrostatic Depth Pressure (P = P₀ + ρgh) ---
@@ -2403,6 +2403,33 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 340ms): And there we go! Let's box up our final answer.
     (math, pause 300ms): Water Height h 2 comes out to 20.0 centimeters.
     (reveal, pause 300ms): And Top Difference delta h comes out to 5.0 centimeters.
+    (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
+
+--- [FLU-P-04] AP Style (Experimental Design) — Measuring Unknown Fluid Density via Scale ---
+  [SCENE 1 · GIVEN NUMBERS]
+    (hook, pause 340ms): Hey! Let's walk through AP Style Experimental Design, Measuring Unknown Fluid Density via Scale together.
+    (guide, pause 360ms): AP Style Lab Linearization: Students hang a metal cylinder m equals 2 kilograms, cross-sectional area A equals 40 centimeters squared from a spring scale and lower it by depth d equals 15 centimeters into an unknown liquid rho equals 1200 kilograms per cubic meter, plotting scale reading tension force versus d. Find: the magnitude of the linear graph slope the absolute value of delta tension force over delta d and how students extract fluid density from it!
+  [SCENE 2 · KEY FORMULA]
+    (think, pause 340ms): Now pause for a second, and pick the right relationship first.
+    (formula, pause 420ms): Our key formula here is: tension force d equals m g minus fluid density times A times g d, which gives fluid density equals the absolute value of slope over A times g.
+    (hook, pause 320ms): Once you see that formula, the rest falls right into place. Let's plug in our numbers.
+  [CALCULATION · STEP 1 OF 4]
+    (hook, pause 280ms): Alright, let's jump into step one.
+    (math, pause 270ms): 1. Force balance while lowering: tension force plus F B equals m g.
+    (reveal, pause 380ms): And that gives us, tension force equals m g minus fluid density times A times g times d.
+  [CALCULATION · STEP 2 OF 4]
+    (guide, pause 280ms): Nice! Now let's handle the next step.
+    (math, pause 300ms): 2. Slope magnitude: the absolute value of slope equals fluid density times A times g equals 1200 times 0.0040 times 9.8 equals 47.0 newtons per meter.
+  [CALCULATION · STEP 3 OF 4]
+    (guide, pause 280ms): Looking good. Moving right along.
+    (math, pause 300ms): 3. Extract density: fluid density equals the absolute value of slope over A times g equals 1200 kilograms per cubic meter.
+  [CALCULATION · STEP 4 OF 4]
+    (guide, pause 280ms): Almost at the finish line! One final calculation here.
+    (math, pause 300ms): 4. Scale reading at d equals 15 centimeters: tension force equals 19.6 minus 7.06 equals 12.54 newtons.
+  [FINAL ANSWER & RECAP]
+    (reveal, pause 340ms): And there we go! Let's box up our final answer.
+    (math, pause 300ms): Graph the absolute value of Slope comes out to 47.0 newtons per meter.
+    (reveal, pause 300ms): And Final Scale tension force comes out to 12.54 newtons.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
 --- [FLU-B-01] Floating Block — Submerged Fraction (V_sub / V = ρ_obj / ρ_fluid) ---
@@ -4799,4 +4826,4 @@ STEMinAction — Complete Siri Voice Walkthrough Transcripts (All Topics)
     (reveal, pause 300ms): And Interval of Conv comes out to minus 1, 1.
     (warm, pause 240ms): Want to test yourself? Tweak any slider or click New Numbers, then open this video again to walk through fresh numbers!
 
-TOTAL PROBLEMS TRANSCRIBED: 212
+TOTAL PROBLEMS TRANSCRIBED: 213

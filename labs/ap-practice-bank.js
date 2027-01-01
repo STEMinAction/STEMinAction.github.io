@@ -288,6 +288,21 @@
           st.solved[prob.code] = Boolean(opt.correct);
           saveProgress(unitKey, st.solved);
           updateScore();
+          try {
+            window.dispatchEvent(new CustomEvent("stem:practice-answer", {
+              detail: {
+                unitKey,
+                course: bank.course,
+                unitTitle: bank.title,
+                code: prob.code,
+                topic: prob.topic,
+                prompt: prob.prompt,
+                options: prob.options,
+                explanation: prob.explanation,
+                correct: Boolean(opt.correct),
+              },
+            }));
+          } catch {}
           els.feedback.hidden = false;
           els.feedback.className = `pb-feedback ${opt.correct ? "ok" : "err"}`;
           els.feedback.innerHTML = `<strong>${opt.correct ? "✓ Correct!" : "✗ Not quite — review the AP rubric:"}</strong> ${prob.explanation}`;

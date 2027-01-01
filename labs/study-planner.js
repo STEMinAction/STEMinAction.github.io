@@ -1652,6 +1652,22 @@
       }
     }
 
+    // Allow Timed AP Diagnostic to launch a targeted weak-units study plan in 1 click!
+    window.STEM_STUDY_PLANNER.launchGoal = (goalText, days = 14) => {
+      ui.aiOpen = true;
+      ui.aiGoal = goalText || "";
+      ui.aiEndDate = addDaysStr(todayStr(), Math.max(3, days || 14));
+      ui.aiSubjectOverride = "auto";
+      if (window.STEM_ROUTER && window.STEM_ROUTER.showCourse) {
+        window.STEM_ROUTER.showCourse("home", false);
+      }
+      runAIGeneration("", false);
+      setTimeout(() => {
+        const sec = document.getElementById("study-planner");
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 80);
+    };
+
     render();
   }
 

@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles.css?v=19" />
+  <link rel="stylesheet" href="styles.css?v=20" />
 
   <!--
     ANALYTICS (enable when ready to track visitors for your CV!)
@@ -51,6 +51,8 @@
         <a href="#planner" data-select-course="home" data-scroll-planner="true" data-course-nav="planner">📅 Planner</a>
         <a href="#physics" data-select-course="physics" data-course-nav="physics">AP Physics</a>
         <a href="#calculus" data-select-course="calculus" data-course-nav="calculus">AP Calculus</a>
+        <button type="button" class="nav-icon-btn" id="navFormulaBtn" title="Open AP Formula Sheet">📐 Formulas</button>
+        <button type="button" class="nav-icon-btn" id="themeToggleBtn" title="Switch to Dark Mode" aria-label="Switch to Dark Mode">🌙</button>
         <a href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer" class="nav-cta">
           TikTok ↗
         </a>
@@ -123,6 +125,11 @@
             </article>
           </div>
         </div>
+      </section>
+
+      <!-- Mastery Tracker, Streak & Timed AP Diagnostic Hub (on Front Page) -->
+      <section class="mastery-section" aria-label="Study Mastery and Timed AP Diagnostic">
+        <div class="container" id="masteryHubMount"></div>
       </section>
 
       <!-- Smart Study Calendar & AI Plan Generator (on Front Page) -->
@@ -1189,19 +1196,20 @@
   <script src="labs/torque.js?v=3"></script>
   <script src="labs/rotenergy.js?v=3"></script>
   <script src="labs/oscillations.js?v=3"></script>
-  <script src="labs/fluids.js?v=2"></script>
+  <script src="labs/fluids.js?v=3"></script>
   <script src="labs/calc-engine.js?v=2"></script>
   <script src="labs/calc-u1-u3.js?v=3"></script>
   <script src="labs/calc-u4-u5.js?v=3"></script>
   <script src="labs/calc-u6-u8.js?v=3"></script>
   <script src="labs/calc-u9-u10.js?v=3"></script>
   <script>if (window.CALC_LAB) window.CALC_LAB.init();</script>
-  <script src="labs/ap-practice-bank.js?v=2"></script>
+  <script src="labs/ap-practice-bank.js?v=3"></script>
   <script src="labs/ap-practice-physics.js?v=2"></script>
   <script src="labs/ap-practice-calc.js?v=2"></script>
   <script>if (window.STEM_PRACTICE_BANK) window.STEM_PRACTICE_BANK.mountAll();</script>
   <script src="labs/tutor-video.js?v=4"></script>
   <script src="labs/router.js?v=9"></script>
-  <script src="labs/study-planner.js?v=3"></script>
+  <script src="labs/study-planner.js?v=4"></script>
+  <script src="labs/features-suite.js?v=1"></script>
 </body>
 </html>
