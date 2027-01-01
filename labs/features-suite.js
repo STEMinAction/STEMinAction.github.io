@@ -114,7 +114,10 @@
             <p class="fm-kicker">Interactive Reference</p>
             <h3>📐 AP Formula Sheet</h3>
           </div>
-          <button type="button" class="fm-close" id="fmCloseBtn" aria-label="Close Formula Sheet">✕</button>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <button type="button" class="btn btn-secondary btn-sm" id="fmPrintSheetBtn" title="Print 1-page cheat sheet">🖨 Print</button>
+            <button type="button" class="fm-close" id="fmCloseBtn" aria-label="Close Formula Sheet">✕</button>
+          </div>
         </div>
         <div class="fm-controls">
           <div class="fm-tabs" role="tablist">
@@ -194,6 +197,13 @@
 
     document.getElementById("fmFabBtn").addEventListener("click", () => openDrawer());
     document.getElementById("fmCloseBtn").addEventListener("click", closeDrawer);
+    const fmPrintBtn = document.getElementById("fmPrintSheetBtn");
+    if (fmPrintBtn) {
+      fmPrintBtn.addEventListener("click", () => {
+        closeDrawer();
+        if (window.STEM_CHEATSHEETS) window.STEM_CHEATSHEETS.open(activeCourse);
+      });
+    }
     backdrop.addEventListener("click", closeDrawer);
     const navFmBtn = document.getElementById("navFormulaBtn");
     if (navFmBtn) navFmBtn.addEventListener("click", () => openDrawer());
@@ -355,8 +365,10 @@
           </div>
           <div class="mh-actions">
             <button type="button" class="btn btn-primary btn-sm" id="mhOpenDiagBtn">⏱ Timed AP Diagnostic (1–5)</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="mhReviewMissedBtn" ${missedCnt ? "" : "disabled"}>🔁 Review Mistakes (${missedCnt})</button>
-            <button type="button" class="btn btn-ghost btn-sm" id="mhToggleUnitsBtn">${showUnitGrid ? "Hide Unit Mastery ▲" : "Unit Mastery (18) ▼"}</button>
+            <button type="button" class="btn btn-orange btn-sm" id="mhOpenBlitzBtn">⚡ 60s AP Blitz</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="mhOpenSheetsBtn">🖨 Cheat Sheets</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="mhReviewMissedBtn" ${missedCnt ? "" : "disabled"}>🔁 Mistakes (${missedCnt})</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="mhToggleUnitsBtn">${showUnitGrid ? "Hide Units ▲" : "Units (18) ▼"}</button>
           </div>
         </div>
         ${lastDiagHTML ? `<div class="mh-subbar">${lastDiagHTML}</div>` : ""}
@@ -380,6 +392,10 @@
 
     const diagBtn = document.getElementById("mhOpenDiagBtn");
     if (diagBtn) diagBtn.addEventListener("click", () => window.STEM_DIAGNOSTIC && window.STEM_DIAGNOSTIC.open());
+    const blitzBtn = document.getElementById("mhOpenBlitzBtn");
+    if (blitzBtn) blitzBtn.addEventListener("click", () => window.STEM_BLITZ && window.STEM_BLITZ.open());
+    const sheetsBtn = document.getElementById("mhOpenSheetsBtn");
+    if (sheetsBtn) sheetsBtn.addEventListener("click", () => window.STEM_CHEATSHEETS && window.STEM_CHEATSHEETS.open());
     const missedBtn = document.getElementById("mhReviewMissedBtn");
     if (missedBtn) missedBtn.addEventListener("click", () => openMissedReviewModal());
     const toggleBtn = document.getElementById("mhToggleUnitsBtn");
